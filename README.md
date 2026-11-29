@@ -7,7 +7,7 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 - **PR detection**: tracks estimated 1RM per exercise (Epley formula); bodyweight moves track reps.
 - **Weekly streak**: one automatic freeze per month covers a single missed week.
 - **Loot drop**: draw a random treat from your own deck after every session.
-- **Accessory dice**: roll for today's accessory exercise.
+- **Daily workouts**: a repeating plan for Tuesday, Thursday, Friday and Saturday.
 - **Boss fights**: set a target lift and deadline; beat it in a logged set.
 - **Skill tree**: custom skills to unlock.
 - **Fight-round timer**: boxing-style work/rest rounds with beeps and vibration.

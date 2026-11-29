@@ -53,6 +53,19 @@ label{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .5s}
 .bar.good i{background:var(--good)}
 .hero p{margin:6px 0 0}
+/* daily workout */
+.chips{display:flex;gap:6px;margin-top:10px}
+.chips button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:7px 0;cursor:pointer}
+.chips button.on{border-color:var(--accent);color:var(--accent)}
+.block{margin-top:12px;border-top:1px solid var(--line)}
+.moverow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.vids{display:flex;flex-direction:column;flex:none;width:58px}
+.vids a{color:var(--rest);font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;padding:7px 0 7px 6px}
+.move{display:flex;align-items:center;gap:10px;padding:8px 0;background:none;border:0;color:var(--text);font:inherit;text-align:left}
+button.move{cursor:pointer}
+.move .code{color:var(--accent);font-size:12px;font-weight:700;width:22px;flex:none}
+.move .rx{font-weight:700;white-space:nowrap}
+.move small{display:block;color:var(--muted)}
 /* sets */
 .setform{margin:12px 0}
 .sets{list-style:none;margin:0 0 12px;padding:0;counter-reset:s}
@@ -61,11 +74,6 @@ label{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
 .sets li.muted::before{content:''}
 .sets li span:first-of-type{flex:1}
 .pr{background:var(--good);color:#06240f;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}
-/* dice */
-.dice{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:48px;font-weight:600}
-.die{width:44px;height:44px;border-radius:10px;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:none}
-.die.spin{animation:spin .12s linear infinite}
-@keyframes spin{50%{transform:rotate(20deg) scale(.9)}}
 /* timer */
 .clock{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0;letter-spacing:.02em}
 .clock.work{color:var(--accent2)} .clock.rest{color:var(--rest)}
@@ -144,7 +152,7 @@ const prettyDate = s => parseISO(s).toLocaleDateString(undefined, { weekday: 'sh
 
 /* ---------- state ---------- */
 const DEFAULTS = () => ({
-  xp: 0, sessions: [], prs: {}, prCount: 0, ach: {}, lootOpened: 0, diceRolls: 0,
+  xp: 0, sessions: [], prs: {}, prCount: 0, ach: {}, lootOpened: 0,
   current: null, unit: 'lb', bosses: [],
   skills: ['Bodyweight back squat', 'First power clean', 'Strict pull-up', 'Turkish get-up, each side', '1.5× bodyweight deadlift']
     .map(name => ({ id: uid(), name, done: false })),
@@ -187,7 +195,6 @@ const DEFAULTS = () => ({
       'Laugh Boston or Wilbur comedy night for two', '1-on-1 boxing pad session', 'Coastal day hike with Otter, then a nap',
       'Float tank or contrast therapy session', 'A handmade piece from a New England maker'],
   },
-  dice: ['Farmer’s carry', 'Bulgarian split squat', 'Face pulls', 'Hanging knee raise', 'Landmine rotation', 'Push-ups'],
 });
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) return { ...DEFAULTS(), ...JSON.parse(raw) }; } catch (e) {}
@@ -245,7 +252,6 @@ const ACH = [
   { id: 'lvl5',    ico: '⭐', name: 'Level 5',          desc: 'Reach level 5',                   test: s => level(s.xp) >= 5 },
   { id: 'loot10',  ico: '💎', name: 'Treasure Hunter',  desc: 'Open 10 loot drops',              test: s => s.lootOpened >= 10 },
   { id: 'skill3',  ico: '🌳', name: 'Branching Out',    desc: 'Unlock 3 skills',                 test: s => s.skills.filter(k => k.done).length >= 3 },
-  { id: 'dice10',  ico: '🎲', name: 'High Roller',      desc: 'Roll the accessory dice 10 times',test: s => s.diceRolls >= 10 },
 ];
 function checkAch() {
   const fresh = []; let again = true;
@@ -256,11 +262,68 @@ function checkAch() {
   return fresh;
 }
 
+/* ---------- daily workouts (repeat every week) ---------- */
+const PLAN_DAYS = { 2: 'Tue', 4: 'Thu', 5: 'Fri', 6: 'Sat' };       // keyed by Date.getDay()
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// Equipment: dumbbells, pull-up bar, bands.
+// Each move: [code, exercise, sets × reps, note, form videos as [label, YouTube ID]]
+const LIFTS = {
+  2: [
+    ['A1', 'Goblet squat', '3×6', 'Dumbbell, 3 seconds down. Front squat also works', [['Form', 'zsN2WvklwDk']]],
+    ['A2', 'Banded lateral walk', '2×12 ea', '', [['Form', 'uuCaa5R1z-o']]],
+    ['A3', 'Push-up + downward dog', '2×5', '', [['Form', '-SvL90YGHYc']]],
+    ['B1', 'Single-arm DB floor press', '2×6 ea', '', [['Form', 'Q1aqB3gzQd8']]],
+    ['B2', 'Seated band push pull', '2×15 ea', 'Anchor the bands securely', [['Press', 'jXmAVsm7FyA'], ['Row', 'iNC1gN3rpH0']]],
+    ['C1', 'Single-arm DB reverse lunge', '2×12 ea', '', [['Form', 'RmVIpd9kBBM']]],
+    ['C2', 'Bent-over DB reverse fly', '2×12 ea', '', [['Form', 'D5_zfFhfyzE']]],
+    ['C3', 'Supine hold / hollow hold', '2× :30', '', [['Form', 'YiUuNJqoRdU']]],
+  ],
+  4: [
+    ['A1', 'DB Romanian deadlift', '3×6', '', [['Form', 'hQgFixeXdZo']]],
+    ['A2', 'Band crow hop rotation', '3×3 ea', 'Heavier band first set, lighter last', [['Hop', '87I0EamJS3Y'], ['Twist', 'Vm6dk8EUxww']]],
+    ['A3', 'Spider-Man + T-spine rotation', '2×10', '', [['Form', '1g7as3OKN7I']]],
+    ['B1', 'DB split squat', '2×8 ea', 'Step-up also works on a sturdy box, 24″ max', [['Form', 'Ca9P1Te6vvA']]],
+    ['B2', 'Towel slider single-leg curl', '2×10 ea', 'Smooth floor. Or a lying band curl', [['Form', 'zH40nmPFC4k']]],
+    ['C1', 'Weighted chin-up', '2×3', 'DB between feet; 2-second hold at top, 2-second lower. Bodyweight or band assist if needed', [['Form', 'rnA0VFywcuY']]],
+    ['C2', 'DB skull crusher', '2×10', 'Lying on the floor', [['Form', 'G4O-8ll_-6c']]],
+    ['C3', 'Band Pallof press', '2×10 ea', 'Anchor the band securely', [['Form', 'lqPrSGXfL1Q']]],
+  ],
+};
+
+function planBody(day) {
+  if (LIFTS[day]) {
+    const live = !!S.current;
+    const rows = LIFTS[day].map(([code, ex, rx, note, videos]) => {
+      const tag = live ? 'button' : 'div';
+      const links = videos.map(([label, id]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(`${ex}: ${label} video on YouTube`)}">▶ ${label}</a>`).join('');
+      return `${code.endsWith('1') ? '<div class="block"></div>' : ''}<div class="moverow"><${tag} class="move grow" ${live ? `type="button" data-act="pick" data-ex="${esc(ex)}" data-rx="${rx}"` : ''}><span class="code">${code}</span><span class="grow">${esc(ex)}${note ? `<small>${esc(note)}</small>` : ''}</span><span class="rx">${rx}</span></${tag}><span class="vids">${links}</span></div>`;
+    }).join('');
+    return `${rows}<p class="small muted">${live ? 'Tap an exercise to fill in the set form.' : 'Start a session, then tap an exercise to log it.'}</p>`;
+  }
+  if (day === 5) return `<p><b>Conditioning:</b> sprint outside or jump rope (a treadmill, bike or rower also works)<br>12 rounds of :20 sprint / :10 rest</p>`;
+  if (day === 6) return '<p><b>Weight management:</b> 30–60 minutes</p>';
+  if (day === 0) return '<p class="muted">Off day. Recover well.</p>';
+  return '<p class="muted">Nothing scheduled today. Pick a day above to look ahead.</p>';
+}
+function planCard() {
+  const today = new Date().getDay(), day = planDay ?? today;
+  return `<section class="card"><h3>${DAY_NAMES[day]}${day === today ? ' · today' : ''}</h3>
+    <div class="chips">${Object.entries(PLAN_DAYS).map(([d, n]) => `<button type="button" class="${+d === day ? 'on' : ''}" data-act="planday" data-day="${d}">${n}</button>`).join('')}</div>
+    ${planBody(day)}</section>`;
+}
+function pickMove(ex, rx) {
+  const reps = rx.match(/×(\d+)/);                    // timed holds have no rep count
+  $('#ex').value = ex; $('#w').value = ''; $('#r').value = reps ? reps[1] : '';
+  $('#setForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('#w').focus({ preventScroll: true });
+}
+
 function exercises() {
   const base = ['Back squat', 'Front squat', 'Deadlift', 'Romanian deadlift', 'Trap bar deadlift', 'Bench press', 'Incline bench press',
     'Overhead press', 'Push press', 'Barbell row', 'Pull-up', 'Chin-up', 'Dip', 'Hip thrust', 'Power clean', 'Kettlebell swing',
     'Goblet squat', 'Landmine press', 'Landmine rotation', 'Farmer’s carry', 'Bulgarian split squat', 'Turkish get-up'];
-  const seen = new Map(base.map(e => [norm(e), e]));
+  const planned = Object.values(LIFTS).flat().map(m => m[1]);
+  const seen = new Map([...base, ...planned].map(e => [norm(e), e]));
   S.sessions.forEach(x => x.sets.forEach(s => { if (!seen.has(norm(s.ex))) seen.set(norm(s.ex), s.ex); }));
   return [...seen.values()];
 }
@@ -276,15 +339,18 @@ function bestReps(ex) {
 }
 
 /* ---------- UI helpers ---------- */
-let tab = 'train', diceResult = null;
+let tab = 'train', planDay = null, keepDraft = false;   // planDay null = follow today
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
 const fmt = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
 function render() {
+  const draft = ['ex', 'w', 'r'].map(id => [id, $('#' + id)?.value]);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#exlist').innerHTML = exercises().map(e => `<option value="${esc(e)}">`).join('');
   const views = { train: viewTrain, quests: viewQuests, rewards: viewRewards, history: viewHistory };
   $('#main').innerHTML = `<div class="top"><h1>Iron Quest</h1><span class="tag">${{train:'Train',quests:'Quests',rewards:'Rewards',history:'History'}[tab]}</span></div>` + views[tab]();
+  if (keepDraft) draft.forEach(([id, v]) => { if (v != null && $('#' + id)) $('#' + id).value = v; });
+  keepDraft = false;
 }
 
 function headerCard() {
@@ -322,8 +388,7 @@ function viewTrain() {
       <div class="row"><button class="btn ghost" data-act="cancel">Discard</button><button class="btn grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot 🎁</button></div>
     </section>`;
   }
-  h += `<section class="card"><div class="row between"><h3>Accessory dice</h3><button class="btn small" data-act="roll">Roll 🎲</button></div>
-    <div class="dice" id="diceOut">${diceResult ? `<span class="die">${diceResult.n}</span><span>${esc(diceResult.ex)}</span>` : '<span class="muted">Let fate pick today’s accessory.</span>'}</div></section>`;
+  h += planCard();
   h += timerCard();
   return h;
 }
@@ -416,8 +481,6 @@ function viewRewards() {
     <section class="card"><h2>Loot deck</h2>
       <p class="small muted">One card per line. After every session you draw from Common 70% of the time, Uncommon 25% and Rare 5%. Opened so far: ${S.lootOpened}.</p>
       ${Object.keys(TIER_WEIGHT).map(t => `<label for="loot-${t}">${TIER_LABEL[t]} (${S.lootTiers[t].length})</label><textarea id="loot-${t}" data-tier="${t}">${esc(S.lootTiers[t].join('\n'))}</textarea>`).join('')}</section>
-    <section class="card"><h2>Accessory dice</h2><p class="small muted">Six faces. Your main lift stays fixed and the die picks the extra.</p>
-      ${S.dice.map((d, i) => `<div class="row" style="margin:6px 0"><span class="die" style="width:36px;height:36px;font-size:16px">${i + 1}</span><input data-dice="${i}" value="${esc(d)}"></div>`).join('')}</section>
     <section class="card"><h2>Units</h2><select id="unitSel"><option value="lb" ${S.unit === 'lb' ? 'selected' : ''}>Pounds (lb)</option><option value="kg" ${S.unit === 'kg' ? 'selected' : ''}>Kilograms (kg)</option></select></section>`;
 }
 
@@ -485,22 +548,6 @@ function drawLoot() {
   return { tier, text: deck[Math.floor(Math.random() * deck.length)] };
 }
 
-function roll() {
-  if (!S.dice.length) return;
-  let n = 0; const out = $('#diceOut');
-  const spin = setInterval(() => {
-    const i = Math.floor(Math.random() * 6);
-    out.innerHTML = `<span class="die spin">${i + 1}</span><span class="muted">rolling…</span>`;
-    if (++n > 10) {
-      clearInterval(spin);
-      diceResult = { n: i + 1, ex: S.dice[i] || '—' };
-      out.innerHTML = `<span class="die">${diceResult.n}</span><span>${esc(diceResult.ex)}</span>`;
-      S.diceRolls++; const fresh = checkAch(); save();
-      if (fresh.length) toast(`${fresh[0].ico} ${fresh[0].name} +${XP.achievement} XP`);
-    }
-  }, 70);
-}
-
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-tab]');
   if (t) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
@@ -512,7 +559,8 @@ document.addEventListener('click', e => {
   else if (act === 'cancel') { if (confirmLite(a, 'Tap again to discard')) { S.current = null; save(); render(); } }
   else if (act === 'finish') finish();
   else if (act === 'closemodal') $('#modal').close();
-  else if (act === 'roll') roll();
+  else if (act === 'planday') { planDay = +a.dataset.day; keepDraft = true; render(); }
+  else if (act === 'pick') pickMove(a.dataset.ex, a.dataset.rx);
   else if (act === 'tstart') tStart();
   else if (act === 'tstop') tStop();
   else if (act === 'delboss') { if (confirmLite(a, '?')) { S.bosses = S.bosses.filter(b => b.id !== a.dataset.id); save(); render(); } }
@@ -560,7 +608,6 @@ document.addEventListener('input', e => {
   const el = e.target, lines = v => v.split('\n').map(s => s.trim()).filter(Boolean);
   if (el.id === 'rewardsTA') { S.rewards = lines(el.value); save(); }
   else if (el.dataset.tier) { S.lootTiers[el.dataset.tier] = lines(el.value); save(); }
-  else if (el.dataset.dice != null) { S.dice[+el.dataset.dice] = el.value; save(); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
