@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16140f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iron Quest">
+<title>Iron Quest</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316140f'/%3E%3Crect x='10' y='26' width='6' height='12' rx='2' fill='%23f5a524'/%3E%3Crect x='48' y='26' width='6' height='12' rx='2' fill='%23f5a524'/%3E%3Crect x='16' y='20' width='6' height='24' rx='2' fill='%23f5a524'/%3E%3Crect x='42' y='20' width='6' height='24' rx='2' fill='%23f5a524'/%3E%3Crect x='22' y='30' width='20' height='4' fill='%23f5a524'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#16140f; --card:#211e18; --card2:#2a261f; --line:#3a352c;
+  --text:#f3eee4; --muted:#a59d8e; --accent:#f5a524; --accent2:#ff6b3d;
+  --good:#5ccf8f; --rest:#5aa9e6; --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;line-height:1.2}
+h1{font-size:22px;letter-spacing:.02em}
+h2{font-size:18px} h3{font-size:16px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
+.top .tag{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:8px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)} .small{font-size:13px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--accent);font-weight:600;white-space:nowrap}
+input,select,textarea{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;min-width:0}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+label{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
+.btn{appearance:none;border:0;background:var(--accent);color:#1a1207;font:inherit;font-weight:700;border-radius:12px;padding:11px 16px;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.4}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.small{padding:7px 12px;font-size:14px}
+.btn.big{width:100%;padding:16px;font-size:18px;margin-top:12px}
+.btn.danger{background:transparent;color:var(--accent2);border:1px solid var(--accent2)}
+.row .btn{flex:none}
+.x{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;padding:4px 8px;cursor:pointer}
+/* stats header */
+.stats{display:flex;gap:14px;align-items:center}
+.lvl{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffc861,var(--accent) 60%,#c97c0a);color:#1a1207;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 4px #f5a52422}
+.lvlnum{font-size:26px;font-weight:800;line-height:1}
+.lvllbl{font-size:9px;font-weight:800;letter-spacing:.15em}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .5s}
+.bar.good i{background:var(--good)}
+.hero p{margin:6px 0 0}
+/* sets */
+.setform{margin:12px 0}
+.sets{list-style:none;margin:0 0 12px;padding:0;counter-reset:s}
+.sets li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);counter-increment:s}
+.sets li::before{content:counter(s);color:var(--muted);font-size:12px;width:18px}
+.sets li.muted::before{content:''}
+.sets li span:first-of-type{flex:1}
+.pr{background:var(--good);color:#06240f;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}
+/* dice */
+.dice{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:48px;font-weight:600}
+.die{width:44px;height:44px;border-radius:10px;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:none}
+.die.spin{animation:spin .12s linear infinite}
+@keyframes spin{50%{transform:rotate(20deg) scale(.9)}}
+/* timer */
+.clock{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0;letter-spacing:.02em}
+.clock.work{color:var(--accent2)} .clock.rest{color:var(--rest)}
+.row select{flex:1}
+/* quests */
+.boss{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--card2)}
+.boss.won{border-color:var(--good)}
+.ach{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.badge{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2);opacity:.45}
+.badge.on{opacity:1;border-color:var(--accent)}
+.badge b{display:block;font-size:14px}
+.badge .ico{font-size:22px}
+.skill{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.skill input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.skill.done span{text-decoration:line-through;color:var(--muted)}
+/* history */
+.sess{padding:10px 0;border-bottom:1px solid var(--line)}
+.sess .ex{font-size:14px;color:var(--muted)}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:#16140fee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav .in{display:flex;max-width:560px;width:100%}
+nav button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;font-weight:600;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button .i{font-size:22px;filter:grayscale(1);opacity:.7}
+nav button.on{color:var(--accent)} nav button.on .i{filter:none;opacity:1}
+/* modal */
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(92vw,420px)}
+dialog::backdrop{background:#000a}
+.big-xp{font-size:44px;font-weight:800;color:var(--accent);text-align:center;margin:6px 0}
+.loot{perspective:800px;margin:16px 0;height:150px;cursor:pointer}
+.loot .inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.loot.flip .inner{transform:rotateY(180deg)}
+.loot .face{position:absolute;inset:0;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-weight:700}
+.loot .front{background:repeating-linear-gradient(45deg,#2a261f,#2a261f 10px,#332e25 10px,#332e25 20px);border:2px solid var(--accent);color:var(--accent);font-size:18px}
+.loot .back{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1207;transform:rotateY(180deg);font-size:20px}
+.loot .back.uncommon{background:linear-gradient(135deg,#5aa9e6,#8a6cf0);color:#0b1230}
+.loot .back.rare{background:linear-gradient(135deg,#ffe27a,#f5a524 40%,#ff6b3d);color:#1a1207;box-shadow:0 0 30px #f5a52488}
+.loot .tier{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
+.lvlup{background:var(--card2);border:1px solid var(--accent);border-radius:12px;padding:12px;margin:10px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:20;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<datalist id="exlist"></datalist>
+<nav><div class="in">
+  <button data-tab="train"><span class="i">🏋️</span>Train</button>
+  <button data-tab="quests"><span class="i">⚔️</span>Quests</button>
+  <button data-tab="rewards"><span class="i">🎁</span>Rewards</button>
+  <button data-tab="history"><span class="i">📜</span>History</button>
+</div></nav>
+<dialog id="modal"></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ Iron Quest — gamified lifting tracker ============
+   All data lives in this browser's localStorage. Use History → Export
+   to back it up or move it to another device. */
+
+const KEY = 'ironquest.v1';
+const XP_PER_LEVEL = 700;
+const XP = { session: 10, set: 1, pr: 10, achievement: 25, skill: 50, boss: 100 };
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').trim().toLowerCase();
+const $ = s => document.querySelector(s);
+
+/* ---------- dates (local time) ---------- */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayISO = () => iso(new Date());
+const parseISO = s => new Date(s + 'T00:00:00');
+const addDays = (s, n) => { const d = parseISO(s); d.setDate(d.getDate() + n); return iso(d); };
+const weekKey = s => { const d = parseISO(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
+const prettyDate = s => parseISO(s).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+
+/* ---------- state ---------- */
+const DEFAULTS = () => ({
+  xp: 0, sessions: [], prs: {}, prCount: 0, ach: {}, lootOpened: 0, diceRolls: 0,
+  current: null, unit: 'lb', bosses: [],
+  skills: ['Bodyweight back squat', 'First power clean', 'Strict pull-up', 'Turkish get-up, each side', '1.5× bodyweight deadlift']
+    .map(name => ({ id: uid(), name, done: false })),
+  rewards: [
+    'One-day creative workshop: pottery, letterpress or blacksmithing',
+    'Boutique hotel staycation night with a soaking tub',
+    'Custom boxing gear upgrade',
+    'Tabletop splurge: deluxe dice, terrain or a commissioned illustration',
+    'Great seats: Celtics, Bruins, Red Sox or a live boxing card',
+    'Dog-friendly cabin weekend with Otter'],
+  lootTiers: {
+    common: [
+      'Hot bath or shower with a nice body wash', '30 minutes of a book, guilt-free', 'One saved episode of a show',
+      'Foam roll or massage-ball session in front of the TV', 'Walk with Otter somewhere new', 'Face mask or skincare night',
+      'Early bedtime: fresh sheets, phone in another room', 'New album, start to finish', '10-minute stretch with music',
+      'Light a candle and do nothing for 20 minutes', 'Fun lifting socks or sweat headbands', 'New hand wraps',
+      'Lightweight speed rope', 'Ankle supports or boxing socks', 'Learn one new combo from YouTube',
+      'Film your bag work and review it', 'Mirror session for defense', 'Read a fighter’s story',
+      'Pick the combo to drill next session', 'Plan a sparring goal for Sunday', 'An hour with a design book or magazine',
+      'Sketch session in a new notebook', 'Moodboard for a gym outfit or home space', 'Watch a design documentary',
+      'New route with Otter: a new Fells trailhead or block', 'Procreate warm-up: 25 minutes drawing for fun',
+      'B-movie riff session: 30 minutes, phone away', 'Footwork drill: study one pro’s pivot, practice it 10 minutes',
+      'Eucalyptus shower steam after lifting', 'Mystery audiobook chapter, lying flat on the floor',
+      'Otter sniffari: 20 minutes, Otter sets the pace', 'Southpaw round: one full round in the opposite stance',
+      'Typography walk: photograph vintage storefront lettering', 'Clay play: sculpt a tiny weird creature',
+      'A classic album on good headphones, nothing else', 'Hand-letter a sparring cue card for Sunday',
+      'Fresh athletic tape in a bright color', 'Hand-care reset: soak, file calluses, good hand cream',
+      'Comedy special half-hour, no multitasking'],
+    uncommon: [
+      'Solo coffee-shop hour', 'Flowers from a florist, or a new plant', 'Nice pen, markers or a fresh notebook',
+      'Skip-a-chore card', 'New book or audiobook', 'Design ebook or course', 'Mystery item from a museum gift shop',
+      'Ceramic mug from a local maker', 'Small jewelry or keychain charm', 'Mailbox surprise: order something small and forget it',
+      'Local bookstore haul', '$25 at the ICA or Harvard Art Museums shop', 'Notebook just for sparring breakdowns',
+      'Boutique bath soak from a local apothecary', 'Scent-work game: hide treats for Otter to track',
+      'Indie horror or sci-fi paperback run', 'Miniature painting session', 'Specialty loose-leaf tea tin',
+      'Retro graphic tee or henley'],
+    rare: [
+      'Professional massage', 'Stretch or mobility class', 'Comedy, improv or concert tickets',
+      'Cozy hoodie or new training leggings', '$25 into your gear fund', 'Boston design or architecture walking tour',
+      'Laugh Boston or Wilbur comedy night for two', '1-on-1 boxing pad session', 'Coastal day hike with Otter, then a nap',
+      'Float tank or contrast therapy session', 'A handmade piece from a New England maker'],
+  },
+  dice: ['Farmer’s carry', 'Bulgarian split squat', 'Face pulls', 'Hanging knee raise', 'Landmine rotation', 'Push-ups'],
+});
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return { ...DEFAULTS(), ...JSON.parse(raw) }; } catch (e) {}
+  return DEFAULTS();
+}
+let S = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save — storage blocked'); } }
+
+/* ---------- game math ---------- */
+const level = xp => Math.floor(xp / XP_PER_LEVEL) + 1;
+const e1rm = (w, r) => r <= 1 ? w : w * (1 + r / 30);           // Epley estimate
+const prKey = s => norm(s.ex) + ((+s.w > 0) ? '' : '|bw');        // bodyweight sets track reps
+const score = s => (+s.w > 0) ? e1rm(+s.w, +s.r) : +s.r;
+const vol = sess => sess.sets.reduce((a, s) => a + (+s.w || 0) * (+s.r || 0), 0);
+
+function sessionPRs(c) {
+  const best = { ...S.prs }, out = new Set();
+  c.sets.forEach((s, i) => {
+    const k = prKey(s), v = score(s);
+    if (best[k] != null && v > best[k] + 1e-9) out.add(i);
+    if (best[k] == null || v > best[k]) best[k] = v;
+  });
+  return out;
+}
+const prKeysOf = c => new Set([...sessionPRs(c)].map(i => prKey(c.sets[i])));
+const previewXP = c => XP.session + c.sets.length * XP.set + prKeysOf(c).size * XP.pr;
+
+function streak(s) {
+  // Weekly streak. One automatic "freeze" per calendar month bridges a single missed week.
+  const weeks = new Set(s.sessions.map(x => weekKey(x.date)));
+  let wk = weekKey(todayISO()), n = 0; const used = new Set();
+  if (!weeks.has(wk)) wk = addDays(wk, -7);  // this week isn't over yet
+  for (let i = 0; i < 600; i++) {
+    if (weeks.has(wk)) n++;
+    else {
+      const m = wk.slice(0, 7);
+      if (!used.has(m) && weeks.has(addDays(wk, -7))) used.add(m); else break;
+    }
+    wk = addDays(wk, -7);
+  }
+  return n;
+}
+
+const ACH = [
+  { id: 'first',   ico: '🥇', name: 'First Rep',        desc: 'Log your first session',          test: s => s.sessions.length >= 1 },
+  { id: 'ten',     ico: '🔟', name: 'Regular',          desc: 'Log 10 sessions',                 test: s => s.sessions.length >= 10 },
+  { id: 'fifty',   ico: '🏛️', name: 'Iron Habit',       desc: 'Log 50 sessions',                 test: s => s.sessions.length >= 50 },
+  { id: 'month10', ico: '📅', name: 'Ten in a Month',   desc: '10 sessions in one month',        test: s => { const c = {}; return s.sessions.some(x => (c[x.date.slice(0,7)] = (c[x.date.slice(0,7)] || 0) + 1) >= 10); } },
+  { id: 'pr1',     ico: '📈', name: 'Personal Best',    desc: 'Set your first PR',               test: s => s.prCount >= 1 },
+  { id: 'pr10',    ico: '🚀', name: 'PR Machine',       desc: 'Set 10 PRs',                      test: s => s.prCount >= 10 },
+  { id: 'streak4', ico: '🔥', name: 'On a Roll',        desc: '4-week streak',                   test: s => streak(s) >= 4 },
+  { id: 'streak12',ico: '🌋', name: 'Unbreakable',      desc: '12-week streak',                  test: s => streak(s) >= 12 },
+  { id: 'vol10k',  ico: '🏔️', name: 'Ten Thousand',     desc: '10,000 lb/kg in one session',     test: s => s.sessions.some(x => vol(x) >= 10000) },
+  { id: 'boss1',   ico: '🐉', name: 'Boss Slayer',      desc: 'Beat a boss fight',               test: s => s.bosses.some(b => b.beaten) },
+  { id: 'lvl5',    ico: '⭐', name: 'Level 5',          desc: 'Reach level 5',                   test: s => level(s.xp) >= 5 },
+  { id: 'loot10',  ico: '💎', name: 'Treasure Hunter',  desc: 'Open 10 loot drops',              test: s => s.lootOpened >= 10 },
+  { id: 'skill3',  ico: '🌳', name: 'Branching Out',    desc: 'Unlock 3 skills',                 test: s => s.skills.filter(k => k.done).length >= 3 },
+  { id: 'dice10',  ico: '🎲', name: 'High Roller',      desc: 'Roll the accessory dice 10 times',test: s => s.diceRolls >= 10 },
+];
+function checkAch() {
+  const fresh = []; let again = true;
+  while (again) {
+    again = false;
+    for (const a of ACH) if (!S.ach[a.id] && a.test(S)) { S.ach[a.id] = todayISO(); S.xp += XP.achievement; fresh.push(a); again = true; }
+  }
+  return fresh;
+}
+
+function exercises() {
+  const base = ['Back squat', 'Front squat', 'Deadlift', 'Romanian deadlift', 'Trap bar deadlift', 'Bench press', 'Incline bench press',
+    'Overhead press', 'Push press', 'Barbell row', 'Pull-up', 'Chin-up', 'Dip', 'Hip thrust', 'Power clean', 'Kettlebell swing',
+    'Goblet squat', 'Landmine press', 'Landmine rotation', 'Farmer’s carry', 'Bulgarian split squat', 'Turkish get-up'];
+  const seen = new Map(base.map(e => [norm(e), e]));
+  S.sessions.forEach(x => x.sets.forEach(s => { if (!seen.has(norm(s.ex))) seen.set(norm(s.ex), s.ex); }));
+  return [...seen.values()];
+}
+function bestAt(ex, reps) {  // heaviest weight moved for at least `reps` reps
+  let best = 0;
+  S.sessions.forEach(x => x.sets.forEach(s => { if (norm(s.ex) === norm(ex) && +s.r >= reps) best = Math.max(best, +s.w || 0); }));
+  return best;
+}
+function bestReps(ex) {
+  let best = 0;
+  S.sessions.forEach(x => x.sets.forEach(s => { if (norm(s.ex) === norm(ex)) best = Math.max(best, +s.r || 0); }));
+  return best;
+}
+
+/* ---------- UI helpers ---------- */
+let tab = 'train', diceResult = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+const fmt = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+
+function render() {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#exlist').innerHTML = exercises().map(e => `<option value="${esc(e)}">`).join('');
+  const views = { train: viewTrain, quests: viewQuests, rewards: viewRewards, history: viewHistory };
+  $('#main').innerHTML = `<div class="top"><h1>Iron Quest</h1><span class="tag">${{train:'Train',quests:'Quests',rewards:'Rewards',history:'History'}[tab]}</span></div>` + views[tab]();
+}
+
+function headerCard() {
+  const L = level(S.xp), p = S.xp % XP_PER_LEVEL, st = streak(S), next = S.rewards[L - 1];
+  return `<section class="card stats">
+    <div class="lvl"><div class="lvlnum">${L}</div><div class="lvllbl">LEVEL</div></div>
+    <div class="grow">
+      <div class="row between small"><span>${p} / ${XP_PER_LEVEL} XP</span><span>🔥 ${st}-week streak</span></div>
+      <div class="bar"><i style="width:${p / XP_PER_LEVEL * 100}%"></i></div>
+      <div class="small muted">Level ${L + 1} unlocks: <b style="color:var(--text)">${esc(next || 'set a reward in Rewards')}</b></div>
+    </div></section>`;
+}
+
+/* ---------- Train ---------- */
+function viewTrain() {
+  const c = S.current;
+  let h = headerCard();
+  if (!c) {
+    h += `<section class="card hero"><h2>Ready to earn some XP?</h2>
+      <p class="muted">+${XP.session} per session, +${XP.set} per set, +${XP.pr} per PR, and a loot drop when you finish.</p>
+      <button class="btn big" data-act="start">Start session</button></section>`;
+  } else {
+    const prs = sessionPRs(c), last = c.sets[c.sets.length - 1];
+    h += `<section class="card">
+      <div class="row between"><h2>Today’s session</h2><span class="chip">+${previewXP(c)} XP so far</span></div>
+      <form id="setForm" class="setform stack">
+        <input id="ex" list="exlist" placeholder="Exercise" autocomplete="off" value="${esc(last?.ex || '')}" required>
+        <div class="row">
+          <input id="w" type="number" inputmode="decimal" step="any" min="0" placeholder="${S.unit} (blank = bodyweight)" value="${last && +last.w ? last.w : ''}">
+          <input id="r" type="number" inputmode="numeric" min="1" placeholder="reps" value="${last?.r ?? ''}" required style="max-width:90px">
+          <button class="btn">Add</button>
+        </div>
+      </form>
+      <ol class="sets">${c.sets.map((s, i) => `<li><span>${esc(s.ex)}</span><span>${+s.w ? `${s.w} ${S.unit}` : 'BW'} × ${s.r}${prs.has(i) ? '<b class="pr">PR</b>' : ''}</span><button class="x" data-act="delset" data-i="${i}" aria-label="Delete set">×</button></li>`).join('') || '<li class="muted">No sets yet. Log your first one above.</li>'}</ol>
+      <div class="row"><button class="btn ghost" data-act="cancel">Discard</button><button class="btn grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot 🎁</button></div>
+    </section>`;
+  }
+  h += `<section class="card"><div class="row between"><h3>Accessory dice</h3><button class="btn small" data-act="roll">Roll 🎲</button></div>
+    <div class="dice" id="diceOut">${diceResult ? `<span class="die">${diceResult.n}</span><span>${esc(diceResult.ex)}</span>` : '<span class="muted">Let fate pick today’s accessory.</span>'}</div></section>`;
+  h += timerCard();
+  return h;
+}
+
+/* ---------- Round timer ---------- */
+const T = { work: 180, rest: 60, phase: 'idle', end: 0, round: 0, left: 180, int: null, lastBeep: -1 };
+let actx = null;
+function beep(freq = 880, dur = .15) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + dur);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+function timerCard() {
+  const opt = (vals, cur, lab) => vals.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${lab(v)}</option>`).join('');
+  return `<section class="card"><div class="row between"><h3>Fight rounds</h3><span class="small muted" id="tLabel">${timerLabel()}</span></div>
+    <div class="clock ${T.phase}" id="tClock">${fmt(T.phase === 'idle' ? T.work : T.left)}</div>
+    <div class="row">
+      <select id="tWork" ${T.phase !== 'idle' ? 'disabled' : ''}>${opt([60, 120, 180, 240, 300], T.work, v => `${v / 60} min work`)}</select>
+      <select id="tRest" ${T.phase !== 'idle' ? 'disabled' : ''}>${opt([30, 45, 60, 90, 120], T.rest, v => `${v}s rest`)}</select>
+    </div>
+    <button class="btn big ${T.phase !== 'idle' ? 'ghost' : ''}" data-act="${T.phase === 'idle' ? 'tstart' : 'tstop'}" id="tBtn">${T.phase === 'idle' ? 'Start rounds' : 'Stop'}</button>
+  </section>`;
+}
+const timerLabel = () => T.phase === 'idle' ? 'Lift like it’s a fight' : `Round ${T.round} · ${T.phase === 'work' ? 'WORK' : 'REST'}`;
+function updTimer() {
+  const c = $('#tClock'); if (!c) return;
+  c.textContent = fmt(T.phase === 'idle' ? T.work : T.left);
+  c.className = 'clock ' + T.phase; $('#tLabel').textContent = timerLabel();
+}
+function tStart() {
+  beep(880); T.round = 1; T.phase = 'work'; T.end = Date.now() + T.work * 1000; T.left = T.work;
+  clearInterval(T.int); T.int = setInterval(tTick, 200); render();
+}
+function tStop() { clearInterval(T.int); T.phase = 'idle'; render(); }
+function tTick() {
+  T.left = Math.max(0, Math.ceil((T.end - Date.now()) / 1000));
+  if (T.left <= 0) {
+    if (T.phase === 'work') { T.phase = 'rest'; T.end = Date.now() + T.rest * 1000; T.left = T.rest; beep(440, .5); buzz([300]); }
+    else { T.round++; T.phase = 'work'; T.end = Date.now() + T.work * 1000; T.left = T.work; beep(880); setTimeout(() => beep(880), 220); buzz([100, 80, 100]); }
+  } else if (T.left <= 3 && T.lastBeep !== T.left) { T.lastBeep = T.left; beep(660, .08); }
+  updTimer();
+}
+
+/* ---------- Quests ---------- */
+function viewQuests() {
+  const bosses = S.bosses.map(b => {
+    const bw = !(+b.w > 0);
+    const best = bw ? bestReps(b.ex) : bestAt(b.ex, b.r);
+    const goal = bw ? b.r : b.w, pct = Math.min(100, goal ? best / goal * 100 : 0);
+    const days = b.due ? Math.round((parseISO(b.due) - parseISO(todayISO())) / 864e5) : null;
+    return `<div class="boss ${b.beaten ? 'won' : ''}">
+      <div class="row between"><b>${b.beaten ? '🏆' : '🐉'} ${esc(b.name)}</b><button class="x" data-act="delboss" data-id="${b.id}" aria-label="Delete boss">×</button></div>
+      <div class="small muted">${esc(b.ex)}: ${bw ? `${b.r} reps` : `${b.w} ${S.unit} × ${b.r}`}${b.beaten ? ` · defeated ${prettyDate(b.beaten)}` : days != null ? ` · ${days >= 0 ? `${days} days left` : `${-days} days overdue`}` : ''}</div>
+      <div class="bar ${b.beaten ? 'good' : ''}"><i style="width:${b.beaten ? 100 : pct}%"></i></div>
+      <div class="small muted">Best so far: ${bw ? `${best} reps` : `${best} ${S.unit} for ${b.r}+`}</div>
+    </div>`;
+  }).join('');
+  const skills = S.skills.map(k => `<div class="skill ${k.done ? 'done' : ''}">
+      <input type="checkbox" data-act="skill" data-id="${k.id}" ${k.done ? 'checked' : ''}><span class="grow">${esc(k.name)}</span>
+      <span class="small muted">+${XP.skill}</span><button class="x" data-act="delskill" data-id="${k.id}" aria-label="Delete skill">×</button></div>`).join('');
+  const got = ACH.filter(a => S.ach[a.id]).length;
+  return `<section class="card"><h2>Boss fights</h2>
+      <p class="small muted">Pick a test with a deadline. Hit it in any logged set to win +${XP.boss} XP.</p>
+      ${bosses || ''}
+      <form id="bossForm" class="stack" style="margin-top:10px">
+        <input id="bName" placeholder="Boss name, e.g. The Deadlift Dragon" required>
+        <input id="bEx" list="exlist" placeholder="Exercise" autocomplete="off" required>
+        <div class="row"><input id="bW" type="number" inputmode="decimal" step="any" min="0" placeholder="${S.unit} (blank = BW)"><input id="bR" type="number" inputmode="numeric" min="1" placeholder="reps" required></div>
+        <label for="bDue" style="margin:0">Deadline (optional)</label><input id="bDue" type="date">
+        <button class="btn">Summon boss</button>
+      </form></section>
+    <section class="card"><h2>Skill tree</h2><p class="small muted">Skills you want to unlock. Check one off for +${XP.skill} XP.</p>
+      ${skills}
+      <form id="skillForm" class="row" style="margin-top:10px"><input id="skName" placeholder="Add a skill, e.g. Muscle-up" required><button class="btn">Add</button></form></section>
+    <section class="card"><div class="row between"><h2>Achievements</h2><span class="chip">${got}/${ACH.length}</span></div>
+      <div class="ach">${ACH.map(a => `<div class="badge ${S.ach[a.id] ? 'on' : ''}"><span class="ico">${a.ico}</span><b>${a.name}</b><span class="small muted">${a.desc}</span></div>`).join('')}</div></section>`;
+}
+
+/* ---------- Rewards ---------- */
+function viewRewards() {
+  const L = level(S.xp);
+  return `<section class="card"><h2>Level-up rewards</h2>
+      <p class="small muted">One per line. Line 1 is your reward for reaching level 2, line 2 for level 3, and so on. You’re level ${L}.</p>
+      <textarea id="rewardsTA">${esc(S.rewards.join('\n'))}</textarea></section>
+    <section class="card"><h2>Loot deck</h2>
+      <p class="small muted">One card per line. After every session you draw from Common 70% of the time, Uncommon 25% and Rare 5%. Opened so far: ${S.lootOpened}.</p>
+      ${Object.keys(TIER_WEIGHT).map(t => `<label for="loot-${t}">${TIER_LABEL[t]} (${S.lootTiers[t].length})</label><textarea id="loot-${t}" data-tier="${t}">${esc(S.lootTiers[t].join('\n'))}</textarea>`).join('')}</section>
+    <section class="card"><h2>Accessory dice</h2><p class="small muted">Six faces. Your main lift stays fixed and the die picks the extra.</p>
+      ${S.dice.map((d, i) => `<div class="row" style="margin:6px 0"><span class="die" style="width:36px;height:36px;font-size:16px">${i + 1}</span><input data-dice="${i}" value="${esc(d)}"></div>`).join('')}</section>
+    <section class="card"><h2>Units</h2><select id="unitSel"><option value="lb" ${S.unit === 'lb' ? 'selected' : ''}>Pounds (lb)</option><option value="kg" ${S.unit === 'kg' ? 'selected' : ''}>Kilograms (kg)</option></select></section>`;
+}
+
+/* ---------- History ---------- */
+function viewHistory() {
+  const sess = [...S.sessions].reverse().map(x => {
+    const by = {};
+    x.sets.forEach(s => (by[s.ex] = by[s.ex] || []).push(+s.w ? `${s.w}×${s.r}` : `BW×${s.r}`));
+    return `<div class="sess"><div class="row between"><b>${prettyDate(x.date)}</b><span class="chip">+${x.xp} XP${x.prs ? ` · ${x.prs} PR` : ''}</span></div>
+      <div class="ex">${Object.entries(by).map(([e, v]) => `${esc(e)}: ${v.join(', ')}`).join('<br>')}</div>
+      <div class="small muted">Volume ${Math.round(vol(x)).toLocaleString()} ${S.unit}</div></div>`;
+  }).join('');
+  const names = new Map(); S.sessions.forEach(x => x.sets.forEach(s => names.set(norm(s.ex), s.ex)));
+  const prs = Object.entries(S.prs).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => {
+    const bw = k.endsWith('|bw'), n = names.get(bw ? k.slice(0, -3) : k) || k;
+    return `<div class="row between sess"><span>${esc(n)}</span><b>${bw ? `${v} reps` : `~${Math.round(v)} ${S.unit} est. 1RM`}</b></div>`;
+  }).join('');
+  return `<section class="card"><h2>Personal records</h2>${prs || '<p class="muted">Log a few sessions to set baselines. Beat them for PRs.</p>'}</section>
+    <section class="card"><h2>Sessions (${S.sessions.length})</h2>${sess || '<p class="muted">Nothing yet.</p>'}</section>
+    <section class="card"><h2>Backup</h2><p class="small muted">Your data is stored only in this browser. Export it now and then, or to move to another device.</p>
+      <div class="row"><button class="btn" data-act="export">Export</button><button class="btn ghost" data-act="import">Import</button><button class="btn danger" data-act="reset">Reset</button></div>
+      <input type="file" id="importFile" accept="application/json" hidden></section>`;
+}
+
+/* ---------- actions ---------- */
+function finish() {
+  const c = S.current, before = level(S.xp), keys = prKeysOf(c);
+  c.sets.forEach(s => { const k = prKey(s), v = score(s); if (S.prs[k] == null || v > S.prs[k]) S.prs[k] = v; });
+  let xp = XP.session + c.sets.length * XP.set + keys.size * XP.pr;
+  const beaten = [];
+  S.bosses.forEach(b => {
+    if (b.beaten) return;
+    const bw = !(+b.w > 0);
+    if (c.sets.some(s => norm(s.ex) === norm(b.ex) && +s.r >= +b.r && (bw || (+s.w || 0) >= +b.w))) { b.beaten = todayISO(); beaten.push(b); xp += XP.boss; }
+  });
+  S.sessions.push({ id: uid(), date: c.date, sets: c.sets, xp, prs: keys.size });
+  S.prCount += keys.size; S.xp += xp; S.current = null;
+  const loot = drawLoot();
+  S.lootOpened++;
+  const fresh = checkAch();
+  save(); render();
+  const after = level(S.xp), ups = [];
+  for (let l = before + 1; l <= after; l++) ups.push(`<div class="lvlup">⭐ <b>LEVEL ${l}!</b><br>You’ve earned: <b>${esc(S.rewards[l - 2] || 'a treat of your choice')}</b></div>`);
+  const m = $('#modal');
+  m.innerHTML = `<div class="small muted" style="text-align:center">SESSION COMPLETE</div>
+    <div class="big-xp">+${xp + fresh.length * XP.achievement} XP</div>
+    <div class="small muted" style="text-align:center">${c.sets.length} sets${keys.size ? ` · ${keys.size} PR${keys.size > 1 ? 's' : ''} 📈` : ''}</div>
+    ${beaten.map(b => `<div class="lvlup">🏆 You defeated <b>${esc(b.name)}</b>! +${XP.boss} XP</div>`).join('')}
+    ${fresh.map(a => `<div class="lvlup">${a.ico} Achievement: <b>${a.name}</b> +${XP.achievement} XP</div>`).join('')}
+    ${ups.join('')}
+    <div class="loot" id="lootCard"><div class="inner"><div class="face front">🎁 Tap to open your loot</div><div class="face back ${loot.tier}"><div><div class="tier">${TIER_LABEL[loot.tier]}</div>${esc(loot.text)}</div></div></div></div>
+    <button class="btn big" data-act="closemodal">Nice</button>`;
+  m.showModal(); beep(660); setTimeout(() => beep(990), 150);
+}
+
+// Weighted draw: pick a tier first, then a random card from it.
+const TIER_WEIGHT = { common: 70, uncommon: 25, rare: 5 };
+const TIER_LABEL = { common: 'Common', uncommon: '✦ Uncommon', rare: '★ RARE ★' };
+function drawLoot() {
+  const tiers = Object.keys(TIER_WEIGHT).filter(t => S.lootTiers[t]?.length);
+  if (!tiers.length) return { tier: 'common', text: 'Your deck is empty. Add some loot in Rewards!' };
+  let r = Math.random() * tiers.reduce((a, t) => a + TIER_WEIGHT[t], 0), tier = tiers[0];
+  for (const t of tiers) { r -= TIER_WEIGHT[t]; if (r < 0) { tier = t; break; } }
+  const deck = S.lootTiers[tier];
+  return { tier, text: deck[Math.floor(Math.random() * deck.length)] };
+}
+
+function roll() {
+  if (!S.dice.length) return;
+  let n = 0; const out = $('#diceOut');
+  const spin = setInterval(() => {
+    const i = Math.floor(Math.random() * 6);
+    out.innerHTML = `<span class="die spin">${i + 1}</span><span class="muted">rolling…</span>`;
+    if (++n > 10) {
+      clearInterval(spin);
+      diceResult = { n: i + 1, ex: S.dice[i] || '—' };
+      out.innerHTML = `<span class="die">${diceResult.n}</span><span>${esc(diceResult.ex)}</span>`;
+      S.diceRolls++; const fresh = checkAch(); save();
+      if (fresh.length) toast(`${fresh[0].ico} ${fresh[0].name} +${XP.achievement} XP`);
+    }
+  }, 70);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  const lc = e.target.closest('#lootCard'); if (lc) { lc.classList.add('flip'); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'start') { S.current = { date: todayISO(), sets: [] }; save(); render(); $('#ex')?.focus(); }
+  else if (act === 'delset') { S.current.sets.splice(+a.dataset.i, 1); save(); render(); }
+  else if (act === 'cancel') { if (confirmLite(a, 'Tap again to discard')) { S.current = null; save(); render(); } }
+  else if (act === 'finish') finish();
+  else if (act === 'closemodal') $('#modal').close();
+  else if (act === 'roll') roll();
+  else if (act === 'tstart') tStart();
+  else if (act === 'tstop') tStop();
+  else if (act === 'delboss') { if (confirmLite(a, '?')) { S.bosses = S.bosses.filter(b => b.id !== a.dataset.id); save(); render(); } }
+  else if (act === 'delskill') { if (confirmLite(a, '?')) { const k = S.skills.find(k => k.id === a.dataset.id); if (k?.done) S.xp = Math.max(0, S.xp - XP.skill); S.skills = S.skills.filter(k => k.id !== a.dataset.id); save(); render(); } }
+  else if (act === 'skill') {
+    const k = S.skills.find(k => k.id === a.dataset.id); if (!k) return;
+    k.done = a.checked; S.xp = Math.max(0, S.xp + (k.done ? XP.skill : -XP.skill));
+    const fresh = checkAch(); save(); render();
+    toast(k.done ? `🌳 Skill unlocked: ${k.name} +${XP.skill} XP` + (fresh.length ? ` · ${fresh[0].name}!` : '') : 'Skill re-locked');
+  }
+  else if (act === 'export') {
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `iron-quest-backup-${todayISO()}.json`; link.click();
+  }
+  else if (act === 'import') $('#importFile').click();
+  else if (act === 'reset') { if (confirmLite(a, 'Tap again to erase everything')) { S = DEFAULTS(); save(); render(); toast('Fresh start'); } }
+});
+
+// "Tap twice to confirm" instead of browser confirm() dialogs
+function confirmLite(el, msg) {
+  if (el.dataset.armed) return true;
+  el.dataset.armed = '1'; const old = el.textContent; el.textContent = msg;
+  setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.textContent = old; } }, 2500);
+  return false;
+}
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const id = e.target.id;
+  if (id === 'setForm') {
+    const ex = $('#ex').value.trim(), w = parseFloat($('#w').value) || 0, r = parseInt($('#r').value, 10);
+    if (!ex || !(r > 0)) return;
+    const wasPR = sessionPRs(S.current).size;
+    S.current.sets.push({ ex, w, r }); save(); render();
+    if (sessionPRs(S.current).size > wasPR) { toast('📈 New PR! +' + XP.pr + ' XP'); beep(990); }
+  } else if (id === 'bossForm') {
+    S.bosses.push({ id: uid(), name: $('#bName').value.trim(), ex: $('#bEx').value.trim(), w: parseFloat($('#bW').value) || 0, r: parseInt($('#bR').value, 10) || 1, due: $('#bDue').value || null, beaten: null });
+    save(); render(); toast('🐉 A boss appears…');
+  } else if (id === 'skillForm') {
+    S.skills.push({ id: uid(), name: $('#skName').value.trim(), done: false }); save(); render();
+  }
+});
+
+document.addEventListener('input', e => {
+  const el = e.target, lines = v => v.split('\n').map(s => s.trim()).filter(Boolean);
+  if (el.id === 'rewardsTA') { S.rewards = lines(el.value); save(); }
+  else if (el.dataset.tier) { S.lootTiers[el.dataset.tier] = lines(el.value); save(); }
+  else if (el.dataset.dice != null) { S.dice[+el.dataset.dice] = el.value; save(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'unitSel') { S.unit = el.value; save(); }
+  else if (el.id === 'tWork') { T.work = +el.value; updTimer(); }
+  else if (el.id === 'tRest') { T.rest = +el.value; }
+  else if (el.id === 'importFile' && el.files[0]) {
+    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt) }; save(); render(); toast('Backup restored'); })
+      .catch(() => toast('That file didn’t look like a backup'));
+  }
+});
+
+render();
+</script>
+</body>
+</html>

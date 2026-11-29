@@ -1,2 +1,25 @@
-# iron-quest
-Repo for gamified weight lifting app. 
+# Iron Quest
+
+A gamified weightlifting tracker in a single HTML file. No accounts, no server, no build step.
+
+## Features
+- **XP & levels**: +10 per session, +1 per set, +10 per PR, +25 per achievement, +50 per skill, +100 per boss. Level up every 700 XP (roughly every 6 weeks at two lifting sessions a week) and unlock rewards you set yourself.
+- **PR detection**: tracks estimated 1RM per exercise (Epley formula); bodyweight moves track reps.
+- **Weekly streak**: one automatic freeze per month covers a single missed week.
+- **Loot drop**: draw a random treat from your own deck after every session.
+- **Accessory dice**: roll for today's accessory exercise.
+- **Boss fights**: set a target lift and deadline; beat it in a logged set.
+- **Skill tree**: custom skills to unlock.
+- **Fight-round timer**: boxing-style work/rest rounds with beeps and vibration.
+- **Backup**: export/import JSON. Data lives in your browser's localStorage.
+
+## Run it from anywhere (GitHub Pages)
+1. Create a new public repo on GitHub, e.g. `iron-quest`.
+2. Upload `index.html` (and this README) with **Add file → Upload files**, then commit.
+3. Go to **Settings → Pages**, set Source to **Deploy from a branch**, branch `main`, folder `/ (root)`, and save.
+4. After a minute or so it's live at `https://<your-username>.github.io/iron-quest/`.
+5. On your phone, open that link and use **Share → Add to Home Screen** so it works like an app.
+
+## Notes
+- Data is per device and per browser. Use Export/Import to move it.
+- Clearing Safari website data will erase it, so export now and then.
