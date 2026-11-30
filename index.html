@@ -66,21 +66,6 @@ main{max-width:1080px;margin:0 auto;padding:18px 14px calc(170px + var(--safe-b)
 .chip.ghost{background:var(--paper)}
 .dark .chip.ghost{background:transparent;color:#F4F4F0;border-color:#F4F4F0}
 
-.bento-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-template-areas:"s1 s2" "log log" "s3 s4" "q q" "b b" "plan plan" "t t"}
-@media (min-width:760px){.bento-grid{gap:18px;grid-template-columns:repeat(6,minmax(0,1fr));
-  grid-template-areas:"log log log log s1 s2" "log log log log s3 s4" "log log log log q q" "b b plan plan plan plan" "t t plan plan plan plan"}}
-.tile{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:150px;padding:14px}
-.tile .num{font-family:var(--mono);font-weight:800;font-size:48px;line-height:.9;letter-spacing:-.04em}
-.tile .unit{font-size:16px;margin-left:4px;letter-spacing:0}
-.tile.orange{background:var(--orange);color:#fff} .tile.orange .lbl{color:#fff}
-.tile.cobaltt{background:var(--cobalt);color:#fff} .tile.cobaltt .lbl{color:#DCE6FF}
-.tile .btn.sm{align-self:flex-start}
-.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}
-.minis{display:flex;gap:5px}
-.mini{width:30px;height:24px;border:2px solid #F4F4F0;font-family:var(--mono);font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center}
-.mini.on{background:var(--lime);color:var(--ink);border-color:var(--lime)}
-
 /* ---------- buttons & inputs ---------- */
 .btn{appearance:none;border:var(--b);background:var(--paper);box-shadow:var(--sh-s);padding:12px 16px;min-height:48px;font-family:var(--head);font-size:15px;text-transform:uppercase;letter-spacing:.01em;cursor:pointer;transition:transform .14s var(--spring),box-shadow .14s;white-space:nowrap;border-radius:0}
 .btn:active,.tbtn:active,.tab:active,.chips button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
@@ -168,9 +153,6 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 
 /* ---------- telemetry: rounds + rest ---------- */
 .clock{font-family:var(--mono);font-weight:800;font-size:60px;text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin:10px 0 14px;letter-spacing:-.02em}
-.timer{display:flex;flex-direction:column}
-.timer .clock{flex:1;display:flex;align-items:center;justify-content:center}
-.timer select{font-size:15px;padding:6px 8px}
 .clock.work{color:var(--orange)} .clock.rest{color:var(--lime)}
 .restbar{position:fixed;left:0;right:0;bottom:calc(78px + var(--safe-b));z-index:7;background:var(--ink);color:#F4F4F0;border-top:var(--b);border-bottom:2px solid var(--lime)}
 .restbar .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;font-family:var(--mono);font-weight:800}
@@ -579,41 +561,10 @@ function updViz() { const v = $('#viz'); if (v) v.innerHTML = dbSVG($('#w').valu
 
 /* ---------- Train ---------- */
 function viewTrain() {
-  const at = (area, html) => html.replace('<section ', `<section style="grid-area:${area}" `);
-  return `<div class="bento-grid">
-    ${at('s1', levelTile())}${at('s2', streakTile())}
-    ${at('log', sessionModule())}
-    ${at('s3', spinTile())}${at('s4', prTile())}
-    ${at('q', questsSide())}${at('b', bountiesSide())}
-    ${at('plan', planCard())}${at('t', timerCard())}
+  return `<div class="bento">
+    <div class="col">${sessionModule()}${planCard()}</div>
+    <div class="col">${questsSide()}${bountiesSide()}${timerCard()}</div>
   </div>`;
-}
-
-/* ---------- small stat tiles ---------- */
-function levelTile() {
-  const L = level(S.xp), left = XP_PER_LEVEL - S.xp % XP_PER_LEVEL;
-  return `<section class="mod lime tile"><span class="lbl" style="color:var(--ink)">Level</span>
-    <div class="num">${L}</div>
-    <div><div class="mono small">${left} XP TO LV ${L + 1}</div><div class="clamp small">${esc(S.rewards[L - 1] || 'Treat of your choice')}</div></div></section>`;
-}
-function streakTile() {
-  const n = currentFullStreak(), wk = weekKey(todayISO()), toBig = BIG_EVERY - (n % BIG_EVERY);
-  const ticks = Object.entries(PLAN_DAYS).map(([d, name]) => `<span class="mini ${sessionOn(dayInWeek(wk, +d)) ? 'on' : ''}" title="${name}">${name.slice(0, 2).toUpperCase()}</span>`).join('');
-  return `<section class="mod dark tile"><span class="lbl">Full weeks</span>
-    <div class="num">${n}<span class="unit">WK</span></div>
-    <div><div class="minis">${ticks}</div><div class="mono small" style="margin-top:6px">${toBig} TO BIG PRIZE</div></div></section>`;
-}
-function spinTile() {
-  return `<section class="mod tile cobaltt"><span class="lbl">Mystery spins</span>
-    <div class="num">${S.spinTokens}</div>
-    <button class="btn sm lime" data-tab="rewards" ${S.spinTokens ? '' : 'disabled'}>Spin</button></section>`;
-}
-function prTile() {
-  let last = null;
-  S.sessions.forEach(x => { if (x.prs) last = x; });
-  return `<section class="mod tile orange"><span class="lbl">Personal records</span>
-    <div class="num">${S.prCount}</div>
-    <div class="mono small">${last ? `LAST ${shortDate(last.date)}` : 'BEAT A BASELINE'}</div></section>`;
 }
 
 function sessionModule() {
@@ -698,9 +649,11 @@ function bossCard(b) {
 
 function questsSide() {
   const open = S.bosses.filter(b => !b.beaten).slice(0, 3);
+  const n = currentFullStreak(), into = n % BIG_EVERY;
   const skillsDone = S.skills.filter(k => k.done).length;
   return `<section class="mod"><div class="mod-h"><h3>Active quests</h3><button class="btn sm" data-tab="quests">All</button></div>
     ${open.map(bossCard).join('')}
+    <div class="quest"><span class="qname">Big prize streak</span><div class="lbl" style="margin-top:4px">${into}/${BIG_EVERY} full weeks · next ${PRIZE_CAPS[prizeTier(n - into + BIG_EVERY)]}</div>${bar(into / BIG_EVERY * 100, 'cobalt')}</div>
     <div class="quest ${skillsDone === S.skills.length && S.skills.length ? 'done' : ''}">${skillsDone === S.skills.length && S.skills.length ? '<span class="stamp">COMPLETE</span>' : ''}<span class="qname">Skill tree</span><div class="lbl" style="margin-top:4px">${skillsDone}/${S.skills.length} unlocked · +${XP.skill} XP each</div>${bar(S.skills.length ? skillsDone / S.skills.length * 100 : 0)}</div>
     ${open.length ? '' : '<p class="small muted">No open boss fights. Summon one in Quests.</p>'}
   </section>`;
@@ -719,10 +672,11 @@ function bountiesSide() {
     const done = sessionOn(todayISO());
     body = `<div class="bounty ${done ? 'done' : ''}"><span class="box">${done ? ICON.check : ''}</span><span class="t grow">${NO_SET_DAYS[today]}</span></div>`;
   } else body = '<p class="small muted">No bounty today. Rest counts as training.</p>';
+  const ticks = Object.entries(PLAN_DAYS).map(([d, name]) => { const ok = sessionOn(dayInWeek(wk, +d)); return `<span class="tick ${ok ? 'done' : ''}">${ok ? '✓ ' : ''}${name.toUpperCase()}</span>`; }).join('');
   const waiting = S.bonuses.filter(b => !b.claimed).map(b => `<div class="prize">${bonusHTML(b)}<br><button class="btn sm lime" data-act="claim" data-week="${b.week}" style="margin-top:8px">Claimed it</button></div>`).join('');
   return `<section class="mod"><div class="mod-h"><h3>Daily bounties</h3><span class="chip ghost">${DAY_NAMES[today].slice(0, 3).toUpperCase()}</span></div>
     ${body}
-    ${waiting}</section>`;
+    <div class="lbl" style="margin-top:14px">This week · all four = treat + spin</div><div class="ticks">${ticks}</div>${waiting}</section>`;
 }
 
 /* ---------- Fight rounds ---------- */
@@ -740,10 +694,10 @@ function beep(freq = 880, dur = .15) {
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 function timerCard() {
   const opt = (vals, cur, lab) => vals.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${lab(v)}</option>`).join('');
-  return `<section class="mod dark timer"><div class="mod-h"><h3>Fight rounds</h3><span class="lbl" id="tLabel">${timerLabel()}</span></div>
+  return `<section class="mod dark"><div class="mod-h"><h3>Fight rounds</h3><span class="lbl" id="tLabel">${timerLabel()}</span></div>
     <div class="clock ${T.phase}" id="tClock">${fmt2(T.phase === 'idle' ? T.work : T.left)}</div>
     <div class="row">
-      <select id="tWork" ${T.phase !== 'idle' ? 'disabled' : ''} aria-label="Work length">${opt([60, 120, 180, 240, 300], T.work, v => `${v / 60}M WORK`)}</select>
+      <select id="tWork" ${T.phase !== 'idle' ? 'disabled' : ''} aria-label="Work length">${opt([60, 120, 180, 240, 300], T.work, v => `${v / 60} MIN WORK`)}</select>
       <select id="tRest" ${T.phase !== 'idle' ? 'disabled' : ''} aria-label="Rest length">${opt([30, 45, 60, 90, 120], T.rest, v => `${v}S REST`)}</select>
     </div>
     <button class="btn xl ${T.phase === 'idle' ? 'lime' : 'orange'}" style="margin-top:12px" data-act="${T.phase === 'idle' ? 'tstart' : 'tstop'}">${T.phase === 'idle' ? 'Start rounds' : 'Stop'}</button>
