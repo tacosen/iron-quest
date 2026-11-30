@@ -76,6 +76,8 @@ main{max-width:1080px;margin:0 auto;padding:18px 14px calc(170px + var(--safe-b)
 .btn[disabled]{opacity:.35;pointer-events:none}
 .dark .btn{box-shadow:3px 3px 0 var(--lime);border-color:#F4F4F0;color:#F4F4F0;background:transparent}
 .dark .btn.lime{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+/* anything lime always gets dark text, wherever it sits */
+.btn.lime,.chip:not(.orange):not(.ghost),.tab.on,.chips button.on,.note.lime,.tick.done,.badge.on,.badge-x,.token{color:var(--ink)!important}
 .dark .btn.orange{background:var(--orange);color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 #F4F4F0}
 input,select{border:var(--b);background:var(--paper);padding:10px 12px;min-height:48px;width:100%;border-radius:0;min-width:0;font-size:18px}
 input:focus,select:focus{outline:3px solid var(--lime);outline-offset:0}
