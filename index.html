@@ -812,15 +812,15 @@ function viewRewards() {
         <div class="reel" id="reel"><span class="t">${S.spinTokens ? 'Press spin' : 'No tokens yet'}</span></div>
         <button class="btn xl lime" data-act="spin" ${S.spinTokens ? '' : 'disabled'}>Spin · 1 token</button></section>
       <section class="mod"><div class="mod-h"><h2>Level-up rewards</h2><span class="chip">YOU’RE LV ${L}</span></div>
-        ${tickets(S.rewards, 'ink', 2)}</section>
+        <details><summary>All ${S.rewards.length} rewards</summary>${tickets(S.rewards, 'ink', 2)}</details></section>
       <section class="mod"><div class="mod-h"><h2>Loot deck</h2><span class="chip ghost">${S.lootOpened} OPENED</span></div>
         <p class="small muted">After every session: Common 70%, Uncommon 25%, Rare 5%.</p>
-        ${Object.keys(TIER_WEIGHT).map(t => `<details ${t === 'rare' ? 'open' : ''}><summary>${TIER_LABEL[t]} · ${S.lootTiers[t].length}</summary>${tickets(S.lootTiers[t], { common: '', uncommon: 'cobalt', rare: 'orange' }[t])}</details>`).join('')}</section>
+        ${Object.keys(TIER_WEIGHT).map(t => `<details><summary>${TIER_LABEL[t]} · ${S.lootTiers[t].length}</summary>${tickets(S.lootTiers[t], { common: '', uncommon: 'cobalt', rare: 'orange' }[t])}</details>`).join('')}</section>
     </div>
     <div class="col">
       <section class="mod"><div class="mod-h"><h3>Streak prizes</h3></div>
         <p class="small muted">Log Tue, Thu, Fri and Sat in one week.</p>
-        <details open><summary>Every full week · under $10</summary>${tickets(S.treats)}</details>
+        <details><summary>Every full week · under $10</summary>${tickets(S.treats)}</details>
         ${PRIZE_CAPS.map((cap, i) => `<details><summary>${(i + 1) * BIG_EVERY} weeks · ${cap}</summary>${tickets(S.bigTreats[i], ['', 'cobalt', 'orange', 'ink'][i])}</details>`).join('')}
         <p class="small muted">After week 16, every 4th week uses the ${PRIZE_CAPS[2]} list, and every 16th the top list.</p></section>
       <section class="mod"><p class="small" style="margin:0">These lists live in the app’s file. To change them, edit <b>index.html</b> on GitHub or ask Claude.</p></section>
