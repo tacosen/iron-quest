@@ -297,6 +297,12 @@ const prettyDate = s => parseISO(s).toLocaleDateString(undefined, { weekday: 'sh
 const shortDate = s => parseISO(s).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' });
 
 /* ---------- state ---------- */
+// Equipment on hand: bodyweight, dumbbells, bands and a pull-up bar. Skills must use only these.
+const STARTER_SKILLS = [
+  'Strict pull-up', '5 strict pull-ups in a row', '10 hanging knee raises', '20 strict push-ups',
+  'Pistol squat to a box, each leg', '60-second hollow hold', 'Turkish get-up with a dumbbell, each side',
+  'Single-arm DB overhead press at ¼ bodyweight × 5', 'Single-leg DB Romanian deadlift × 10, each leg'];
+const RETIRED_SKILLS = ['Bodyweight back squat', 'First power clean', '1.5× bodyweight deadlift', 'Turkish get-up, each side'];
 const DEFAULTS = () => ({
   xp: 0, sessions: [], prs: {}, prCount: 0, ach: {}, lootOpened: 0,
   current: null, unit: 'lb', bosses: [], bonuses: [],
@@ -321,8 +327,7 @@ const DEFAULTS = () => ({
       'Day-spa pass (sauna, cold plunge, steam room)', 'Weekend boutique hotel stay or scenic New England getaway',
       'Concert, theater, or sports tickets', 'Custom commissioned art or pet portrait'],
   ],
-  skills: ['Bodyweight back squat', 'First power clean', 'Strict pull-up', 'Turkish get-up, each side', '1.5× bodyweight deadlift']
-    .map(name => ({ id: uid(), name, done: false })),
+  skills: STARTER_SKILLS.map(name => ({ id: uid(), name, done: false })), skillsV: 2,
   rewards: [
     'One-day creative workshop: pottery, letterpress or blacksmithing',
     'Boutique hotel staycation night with a soaking tub',
@@ -369,9 +374,16 @@ function load() {
   const def = DEFAULTS();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const s = { ...def, ...JSON.parse(raw) }; LIST_KEYS.forEach(k => { s[k] = def[k]; }); return s; }
+    if (raw) { const saved = JSON.parse(raw), s = { ...def, ...saved }; LIST_KEYS.forEach(k => { s[k] = def[k]; }); if (!(saved.skillsV >= 2)) migrateSkills(s); return s; }
   } catch (e) {}
   return def;
+}
+// One-time swap of the old barbell skills for equipment-appropriate ones. Skills already checked off are kept.
+function migrateSkills(s) {
+  s.skills = s.skills.filter(k => k.done || !RETIRED_SKILLS.includes(k.name));
+  const have = new Set(s.skills.map(k => norm(k.name)));
+  STARTER_SKILLS.forEach(name => { if (!have.has(norm(name))) s.skills.push({ id: uid(), name, done: false }); });
+  s.skillsV = 2;
 }
 let S = load();
 if (S.spinTokens == null) S.spinTokens = 1;           // one starter spin
