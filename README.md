@@ -3,7 +3,7 @@
 A gamified weightlifting tracker in a single HTML file. No accounts, no server, no build step.
 
 ## Features
-- **XP & levels**: +10 per session, +1 per set, +10 per PR, +25 per achievement, +50 per skill, +100 per boss. Level up every 700 XP (roughly every 6 weeks at two lifting sessions a week) and unlock rewards you set yourself.
+- **XP & levels**: +10 per session, +1 per set (combo up to 2x), +10 per PR, +25 per achievement, +50 per skill, +100 per boss. Level up every 700 XP (roughly every 6 weeks).
 - **PR detection**: tracks estimated 1RM per exercise (Epley formula); bodyweight moves track reps.
 - **Weekly streak**: one automatic freeze per month covers a single missed week.
 - **Full-week streak bonus**: log Tuesday, Thursday, Friday and Saturday in one week for a treat under $10; every 4th full week in a row earns a bigger prize that grows with the streak.
