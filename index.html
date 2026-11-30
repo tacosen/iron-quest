@@ -88,7 +88,7 @@ main{max-width:1080px;margin:0 auto;padding:18px 14px calc(170px + var(--safe-b)
 .dark .btn{box-shadow:3px 3px 0 var(--lime);border-color:#F4F4F0;color:#F4F4F0;background:transparent}
 .dark .btn.lime{background:var(--lime);color:var(--ink);border-color:var(--ink)}
 /* anything lime always gets dark text, wherever it sits */
-.btn.lime,.chip:not(.orange):not(.ghost),.tab.on,.chips button.on,.note.lime,.tick.done,.badge.on,.badge-x,.token{color:var(--ink)!important}
+.btn.lime,.chip:not(.orange):not(.ghost),.tab.on,.chips button.on,.note.lime,.tick.done,.badge.on,.badge-x{color:var(--ink)!important}
 .dark .btn.orange{background:var(--orange);color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 #F4F4F0}
 input,select{border:var(--b);background:var(--paper);padding:10px 12px;min-height:48px;width:100%;border-radius:0;min-width:0;font-size:18px}
 input:focus,select:focus{outline:3px solid var(--lime);outline-offset:0}
@@ -191,19 +191,6 @@ summary{cursor:pointer;font-family:var(--head);text-transform:uppercase;font-siz
 summary::-webkit-details-marker{display:none}
 summary::after{content:'+';font-family:var(--mono);font-weight:800;font-size:20px}
 details[open] summary::after{content:'−'}
-.reel{position:relative;height:110px;border:var(--b);background:var(--ink);color:var(--lime);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 18px;overflow:hidden;font-family:var(--head);font-size:21px;text-transform:uppercase;line-height:1.1;margin:12px 0}
-.reel::before,.reel::after{content:'';position:absolute;left:0;right:0;height:22px;pointer-events:none}
-.reel::before{top:0;background:linear-gradient(#121212,#12121200)} .reel::after{bottom:0;background:linear-gradient(#12121200,#121212)}
-.reel .t{animation:tick .09s linear}
-@keyframes tick{0%{transform:translateY(-45%);opacity:.3}100%{transform:none;opacity:1}}
-.reel.win{animation:win .6s var(--spring)} .reel.win.rare{color:var(--orange)} .reel.win.uncommon{color:#7FA8FF}
-@keyframes win{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
-.reel .tier{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:#F4F4F0;margin-bottom:6px}
-.burst{position:fixed;left:50%;top:45%;pointer-events:none;z-index:30}
-.burst span{position:absolute;width:12px;height:12px;border:2px solid var(--ink);animation:burst .9s cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes burst{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-.tokens{display:flex;gap:6px;flex-wrap:wrap}
-.token{width:26px;height:26px;border:var(--b);background:var(--lime);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:12px}
 
 /* ---------- history ---------- */
 .chart svg{width:100%;height:auto;max-height:260px;display:block;margin:0 auto}
@@ -306,66 +293,70 @@ const RETIRED_SKILLS = ['Bodyweight back squat', 'First power clean', '1.5× bod
 const DEFAULTS = () => ({
   xp: 0, sessions: [], prs: {}, prCount: 0, ach: {}, lootOpened: 0,
   current: null, unit: 'lb', bosses: [], bonuses: [],
-  treats: ['A special drink or smoothie', 'A lottery ticket', 'Something else under $10'],
+  // Each system has one kind of prize: streaks are things you buy, level-ups are
+  // big experiences, loot is free. A prize belongs in only one list.
+  treats: ['A special drink or smoothie', 'A lottery ticket',
+    'Single gourmet donut or local bakery pastry', 'Specialty loose-leaf tea drink or iced herbal refresher',
+    'Small-batch chocolate bar or fancy single candy', 'Single shower steamer or bath bomb', 'Movie rental on streaming',
+    'Single digital comic issue or deeply discounted indie game', 'Grocery store mini bouquet of flowers',
+    'High-protein treat or single craft zero-sugar soda', 'Fresh athletic tape in a bright color',
+    'Something else under $10'],
   bigTreats: [
     ['Psychic bath bomb', 'Laid Out in Lavender coffin bath bomb', 'Halo II pullover headband',
       'Halo Anti-Freeze ear cover headband', 'Keap Scent-To-Home sampler set', 'Androgynous Fox gift card',
-      'Specialty bakery or donut run', 'Indie game on Steam or Switch (on sale)', 'Single-origin coffee beans or loose-leaf tea',
-      'Digital comic volume or horror/sci-fi ebook', 'Procreate brush pack or pixel-art asset pack', 'Movie rental or B-movie stream',
-      'Single high-end bath soak or shower steamer', 'Zero-sugar craft soda or mocktail four-pack'],
+      'Single-origin coffee beans or loose-leaf tea', 'Digital comic volume or horror/sci-fi ebook',
+      'Procreate brush pack or pixel-art asset pack', 'New hand wraps', 'Lightweight speed rope',
+      'Ankle supports or boxing socks', 'Fun lifting socks', 'A new plant', 'Nice pen, markers or a fresh notebook',
+      '$25 at the ICA or Harvard Art Museums shop', 'Small jewelry or keychain charm',
+      'Mailbox surprise: order something small and forget it', '$25 into your gear fund'],
     ['Bon Bon Bon gift card', '“What Good” enamel steel sign', 'Laws Are Threats needlepoint pillow',
       'Goest candle gifting set', 'Raye & the Heritage Orchestra, My 21st Century Symphony',
-      'NormaTec compression boot recovery session', 'Drop-in pottery painting session',
-      'Botanical spirit or gin cocktail flight at a local distillery', 'Full-price indie or mid-tier video game',
-      'Gourmet takeout night', 'Tickets to a local comedy show or live podcast taping'],
+      'Full-price indie or mid-tier video game', 'Gourmet takeout night', 'Local bookstore haul',
+      'Design ebook or course', 'Retro graphic tee or henley'],
     ['Himekuri calendar 2027', 'Malin + Goetz dark rum candle', 'Chicago Cubs hot dog bag',
       'Swiftwick socks gift card', 'Makeup organizer with mirror',
-      '60-minute sports massage', 'One-time wheel-throwing or hand-building pottery workshop', 'Private boxing pad-work session',
-      'Fresh running shoes or replacement gym consumables', 'Casual-upscale dinner out for two'],
-    ['Setup Cockpit monitor stand, large', 'Tree Napper',
-      '90-minute or 2-hour full-body sports massage and bodywork session', 'Half-day blacksmithing or bladesmithing workshop',
-      'Day-spa pass (sauna, cold plunge, steam room)', 'Weekend boutique hotel stay or scenic New England getaway',
-      'Concert, theater, or sports tickets', 'Custom commissioned art or pet portrait'],
+      'Fresh running shoes or replacement gym consumables', 'Cozy hoodie or new training leggings',
+      'A handmade piece from a New England maker'],
+    ['Setup Cockpit monitor stand, large', 'Tree Napper', 'Custom commissioned art or pet portrait',
+      'Tabletop splurge: deluxe dice or terrain'],
   ],
   skills: STARTER_SKILLS.map(name => ({ id: uid(), name, done: false })), skillsV: 2,
   rewards: [
-    'One-day creative workshop: pottery, letterpress or blacksmithing',
-    'Boutique hotel staycation night with a soaking tub',
+    'Boston design or architecture walking tour',
+    'Stretch or mobility class',
+    '1-on-1 boxing pad-work session',
+    'Night out: dinner for two, or a gin flight at a local distillery',
+    'Sports massage and bodywork, 60 to 120 minutes',
+    'Creative workshop: pottery, letterpress, blacksmithing or bladesmithing',
+    'Animal encounter',
+    'Recovery day: spa pass, float tank or compression boots',
+    'Great seats: Celtics, Bruins, Red Sox, boxing, comedy, a concert or theater',
     'Custom boxing gear upgrade',
-    'Tabletop splurge: deluxe dice, terrain or a commissioned illustration',
-    'Great seats: Celtics, Bruins, Red Sox or a live boxing card',
-    'Dog-friendly cabin weekend with Otter'],
+    'Getaway: boutique hotel weekend, or a dog-friendly cabin with Otter'],
   lootTiers: {
     common: [
       'Hot bath or shower with a nice body wash', '30 minutes of a book, guilt-free', 'One saved episode of a show',
       'Foam roll or massage-ball session in front of the TV', 'Walk with Otter somewhere new', 'Face mask or skincare night',
       'Early bedtime: fresh sheets, phone in another room', 'New album, start to finish', '10-minute stretch with music',
-      'Light a candle and do nothing for 20 minutes', 'Fun lifting socks or sweat headbands', 'New hand wraps',
-      'Lightweight speed rope', 'Ankle supports or boxing socks', 'Learn one new combo from YouTube',
+      'Light a candle and do nothing for 20 minutes', 'Learn one new combo from YouTube',
       'Film your bag work and review it', 'Mirror session for defense', 'Read a fighter’s story',
       'Pick the combo to drill next session', 'Plan a sparring goal for Sunday', 'An hour with a design book or magazine',
-      'Sketch session in a new notebook', 'Moodboard for a gym outfit or home space', 'Watch a design documentary',
+      'Sketch session in a notebook', 'Moodboard for a gym outfit or home space', 'Watch a design documentary',
       'New route with Otter: a new Fells trailhead or block', 'Procreate warm-up: 25 minutes drawing for fun',
       'B-movie riff session: 30 minutes, phone away', 'Footwork drill: study one pro’s pivot, practice it 10 minutes',
-      'Eucalyptus shower steam after lifting', 'Mystery audiobook chapter, lying flat on the floor',
+      'Mystery audiobook chapter, lying flat on the floor',
       'Otter sniffari: 20 minutes, Otter sets the pace', 'Southpaw round: one full round in the opposite stance',
       'Typography walk: photograph vintage storefront lettering', 'Clay play: sculpt a tiny weird creature',
       'A classic album on good headphones, nothing else', 'Hand-letter a sparring cue card for Sunday',
-      'Fresh athletic tape in a bright color', 'Hand-care reset: soak, file calluses, good hand cream',
+      'Hand-care reset: soak, file calluses, good hand cream',
       'Comedy special half-hour, no multitasking'],
     uncommon: [
-      'Solo coffee-shop hour', 'Flowers from a florist, or a new plant', 'Nice pen, markers or a fresh notebook',
-      'Skip-a-chore card', 'New book or audiobook', 'Design ebook or course', 'Mystery item from a museum gift shop',
-      'Ceramic mug from a local maker', 'Small jewelry or keychain charm', 'Mailbox surprise: order something small and forget it',
-      'Local bookstore haul', '$25 at the ICA or Harvard Art Museums shop', 'Notebook just for sparring breakdowns',
-      'Boutique bath soak from a local apothecary', 'Scent-work game: hide treats for Otter to track',
-      'Indie horror or sci-fi paperback run', 'Miniature painting session', 'Specialty loose-leaf tea tin',
-      'Retro graphic tee or henley'],
+      'Skip-a-chore card', 'Scent-work game: hide treats for Otter to track', 'Miniature painting session',
+      'Sleep in, no alarm', 'An uninterrupted afternoon for a creative project',
+      'Library trip: borrow anything that catches your eye', 'You pick dinner, no debate'],
     rare: [
-      'Professional massage', 'Stretch or mobility class', 'Comedy, improv or concert tickets',
-      'Cozy hoodie or new training leggings', '$25 into your gear fund', 'Boston design or architecture walking tour',
-      'Laugh Boston or Wilbur comedy night for two', '1-on-1 boxing pad session', 'Coastal day hike with Otter, then a nap',
-      'Float tank or contrast therapy session', 'A handmade piece from a New England maker'],
+      'Coastal day hike with Otter, then a nap', 'A full day with no plans and no guilt',
+      'Free museum or gallery day'],
   },
 });
 // Reward lists are defined only in this file (read-only in the app), so they always load from here.
@@ -386,7 +377,6 @@ function migrateSkills(s) {
   s.skillsV = 2;
 }
 let S = load();
-if (S.spinTokens == null) S.spinTokens = 1;           // one starter spin
 if (!S.restSec) S.restSec = 90;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save — storage blocked'); } }
 
@@ -447,7 +437,6 @@ function awardBonus(date) {                                       // at most one
   if (!fullWeek(week) || S.bonuses.some(b => b.week === week)) return null;
   const n = fullStreak(week), bonus = { week, n, big: n % BIG_EVERY === 0, claimed: false };
   S.bonuses.push(bonus);
-  S.spinTokens++;                                                 // every full week also earns a Mystery Spin
   return bonus;
 }
 function bonusHTML(b) {
@@ -710,7 +699,7 @@ function bountiesSide() {
   const waiting = S.bonuses.filter(b => !b.claimed).map(b => `<div class="prize">${bonusHTML(b)}<br><button class="btn sm lime" data-act="claim" data-week="${b.week}" style="margin-top:8px">Claimed it</button></div>`).join('');
   return `<section class="mod"><div class="mod-h"><h3>Daily bounties</h3><span class="chip ghost">${DAY_NAMES[today].slice(0, 3).toUpperCase()}</span></div>
     ${body}
-    <div class="lbl" style="margin-top:14px">This week · all four = treat + spin</div><div class="ticks">${ticks}</div>${waiting}</section>`;
+    <div class="lbl" style="margin-top:14px">This week · all four = treat</div><div class="ticks">${ticks}</div>${waiting}</section>`;
 }
 
 /* ---------- Fight rounds ---------- */
@@ -807,7 +796,7 @@ function viewQuests() {
       <section class="mod dark"><div class="mod-h"><h3>Full-week streak</h3><span class="chip">${n} WK</span></div>
         <div class="ticks">${Object.entries(PLAN_DAYS).map(([d, name]) => { const ok = sessionOn(dayInWeek(weekKey(todayISO()), +d)); return `<span class="tick ${ok ? 'done' : ''}">${name.toUpperCase()}</span>`; }).join('')}</div>
         ${bar((BIG_EVERY - toBig) / BIG_EVERY * 100)}
-        <p class="small muted">Log all four on their own days for a treat under $10 and a Mystery Spin. ${toBig === 1 ? 'The next full week' : `${toBig} more full weeks in a row`} earns a prize ${PRIZE_CAPS[prizeTier(n + toBig)]}.</p></section>
+        <p class="small muted">Log all four on their own days for a treat under $10. ${toBig === 1 ? 'The next full week' : `${toBig} more full weeks in a row`} earns a prize ${PRIZE_CAPS[prizeTier(n + toBig)]}.</p></section>
     </div></div>`;
 }
 
@@ -819,14 +808,10 @@ function viewRewards() {
     : '<p class="small muted">Nothing here yet.</p>';
   return `<div class="bento">
     <div class="col">
-      <section class="mod dark" id="spinMod"><div class="mod-h"><h2>Mystery spin</h2><div class="tokens">${Array.from({ length: Math.min(S.spinTokens, 8) }, () => '<span class="token">1</span>').join('')}${S.spinTokens > 8 ? `<span class="mono">+${S.spinTokens - 8}</span>` : ''}</div></div>
-        <p class="small muted">Spend a token to spin the loot deck. Earn one for every full week. Spins never cost XP.</p>
-        <div class="reel" id="reel"><span class="t">${S.spinTokens ? 'Press spin' : 'No tokens yet'}</span></div>
-        <button class="btn xl lime" data-act="spin" ${S.spinTokens ? '' : 'disabled'}>Spin · 1 token</button></section>
       <section class="mod"><div class="mod-h"><h2>Level-up rewards</h2><span class="chip">YOU’RE LV ${L}</span></div>
         <details><summary>All ${S.rewards.length} rewards</summary>${tickets(S.rewards, 'ink', 2)}</details></section>
       <section class="mod"><div class="mod-h"><h2>Loot deck</h2><span class="chip ghost">${S.lootOpened} OPENED</span></div>
-        <p class="small muted">After every session: Common 70%, Uncommon 25%, Rare 5%.</p>
+        <p class="small muted">Free treats. After every session: Common 70%, Uncommon 25%, Rare 5%.</p>
         ${Object.keys(TIER_WEIGHT).map(t => `<details><summary>${TIER_LABEL[t]} · ${S.lootTiers[t].length}</summary>${tickets(S.lootTiers[t], { common: '', uncommon: 'cobalt', rare: 'orange' }[t])}</details>`).join('')}</section>
     </div>
     <div class="col">
@@ -838,34 +823,6 @@ function viewRewards() {
       <section class="mod"><p class="small" style="margin:0">These lists live in the app’s file. To change them, edit <b>index.html</b> on GitHub or ask Claude.</p></section>
       <section class="mod"><label class="lbl" for="unitSel">Units</label><select id="unitSel" style="margin-top:6px"><option value="lb" ${S.unit === 'lb' ? 'selected' : ''}>Pounds (lb)</option><option value="kg" ${S.unit === 'kg' ? 'selected' : ''}>Kilograms (kg)</option></select></section>
     </div></div>`;
-}
-
-function spin() {
-  if (S.spinTokens < 1) return;
-  const pool = Object.values(S.lootTiers).flat(); if (!pool.length) return;
-  S.spinTokens--; save();
-  const btn = $('[data-act=spin]'); btn.disabled = true;
-  const reel = $('#reel'), result = drawLoot();
-  reel.classList.remove('win', 'rare', 'uncommon');
-  let i = 0; const total = 26;
-  (function tickOnce() {
-    i++;
-    const text = i < total ? pool[Math.floor(Math.random() * pool.length)] : result.text;
-    reel.innerHTML = i < total ? `<span class="t">${esc(text)}</span>` : `<span class="t"><span class="tier">${TIER_LABEL[result.tier]}</span>${esc(text)}</span>`;
-    beep(i < total ? 300 + i * 18 : 1046, i < total ? .03 : .25);
-    if (i < total) setTimeout(tickOnce, 40 + Math.pow(i / total, 3) * 380);
-    else { reel.classList.add('win', result.tier); burst(result.tier); setTimeout(() => render(), 2200); }
-  })();
-}
-function burst(tier) {
-  const b = document.createElement('div'); b.className = 'burst';
-  const colors = tier === 'rare' ? ['#FF4D00', '#CCFF00', '#FFFFFF'] : tier === 'uncommon' ? ['#2563EB', '#CCFF00'] : ['#CCFF00', '#FFFFFF'];
-  for (let k = 0; k < 22; k++) {
-    const s = document.createElement('span'), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 140;
-    s.style.cssText = `background:${colors[k % colors.length]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--r:${Math.random() * 540}deg`;
-    b.appendChild(s);
-  }
-  document.body.appendChild(b); setTimeout(() => b.remove(), 1000);
 }
 
 /* ---------- History ---------- */
@@ -944,7 +901,7 @@ function finish(c = S.current, label) {
     ${beaten.map(b => `<div class="note orange">Boss defeated: <b>${esc(b.name)}</b> +${XP.boss} XP</div>`).join('')}
     ${fresh.map(a => `<div class="note">Achievement: <b>${a.name}</b> +${XP.achievement} XP</div>`).join('')}
     ${ups.join('')}
-    ${bonus ? `<div class="note lime">${bonusHTML(bonus)}<br><b>+1 Mystery Spin token</b></div>` : ''}
+    ${bonus ? `<div class="note lime">${bonusHTML(bonus)}</div>` : ''}
     <div class="loot" id="lootCard"><div class="inner"><div class="face front">Tap to open your loot</div><div class="face back ${loot.tier}"><div><span class="tier">${TIER_LABEL[loot.tier]}</span>${esc(loot.text)}</div></div></div></div>
     <button class="btn ink xl" data-act="closemodal">Nice</button>`;
   m.showModal(); beep(660); setTimeout(() => beep(990), 150);
@@ -1002,7 +959,6 @@ document.addEventListener('click', e => {
   else if (act === 'closemodal') $('#modal').close();
   else if (act === 'planday') { planDay = +a.dataset.day; keepDraft = true; render(); }
   else if (act === 'pick') pickMove(a.dataset.ex, a.dataset.rx);
-  else if (act === 'spin') spin();
   else if (act === 'tstart') tStart();
   else if (act === 'tstop') tStop();
   else if (act === 'delboss') { if (confirmLite(a, '?')) { S.bosses = S.bosses.filter(b => b.id !== a.dataset.id); save(); render(); } }
@@ -1018,7 +974,7 @@ document.addEventListener('click', e => {
     const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `iron-quest-backup-${todayISO()}.json`; link.click();
   }
   else if (act === 'import') $('#importFile').click();
-  else if (act === 'reset') { if (confirmLite(a, 'Tap again to erase')) { S = { ...DEFAULTS(), spinTokens: 1, restSec: 90 }; shownXP = null; save(); render(); toast('Fresh start'); } }
+  else if (act === 'reset') { if (confirmLite(a, 'Tap again to erase')) { S = { ...DEFAULTS(), restSec: 90 }; shownXP = null; save(); render(); toast('Fresh start'); } }
 });
 
 // "Tap twice to confirm" instead of browser confirm() dialogs
@@ -1048,7 +1004,7 @@ document.addEventListener('change', e => {
   else if (el.id === 'tWork') { T.work = +el.value; updTimer(); }
   else if (el.id === 'tRest') { T.rest = +el.value; }
   else if (el.id === 'importFile' && el.files[0]) {
-    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt) }; LIST_KEYS.forEach(k => { S[k] = DEFAULTS()[k]; }); if (S.spinTokens == null) S.spinTokens = 1; if (!S.restSec) S.restSec = 90; shownXP = null; save(); render(); toast('Backup restored'); })
+    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt) }; LIST_KEYS.forEach(k => { S[k] = DEFAULTS()[k]; }); if (!S.restSec) S.restSec = 90; shownXP = null; save(); render(); toast('Backup restored'); })
       .catch(() => toast('That file didn’t look like a backup'));
   }
 });

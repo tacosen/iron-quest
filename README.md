@@ -7,7 +7,7 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 - **PR detection**: tracks estimated 1RM per exercise (Epley formula); bodyweight moves track reps.
 - **Weekly streak**: one automatic freeze per month covers a single missed week.
 - **Full-week streak bonus**: log Tuesday, Thursday, Friday and Saturday in one week for a treat under $10; every 4th full week in a row earns a bigger prize that grows with the streak.
-- **Loot drop**: draw a random treat from your own deck after every session.
+- **Loot drop**: draw a random free treat after every session.
 - **Daily workouts**: a repeating plan for Tuesday, Thursday, Friday and Saturday.
 - **Boss fights**: set a target lift and deadline; beat it in a logged set.
 - **Skill tree**: custom skills to unlock.
