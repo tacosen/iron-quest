@@ -775,6 +775,9 @@ function viewQuests() {
   const n = currentFullStreak(), toBig = BIG_EVERY - (n % BIG_EVERY);
   return `<div class="bento">
     <div class="col">
+      <section class="mod"><div class="mod-h"><h2>Skill tree</h2><span class="chip">+${XP.skill} XP</span></div>
+        ${skills}
+        <form id="skillForm" class="row" style="margin-top:12px"><input id="skName" placeholder="Add a skill" required><button class="btn lime">Add</button></form></section>
       <section class="mod"><div class="mod-h"><h2>Boss fights</h2><span class="chip orange">+${XP.boss} XP EACH</span></div>
         <p class="small muted">Pick a test with a deadline. Hit it in any logged set to win.</p>
         ${S.bosses.map(bossCard).join('')}
@@ -793,9 +796,6 @@ function viewQuests() {
         <div class="ticks">${Object.entries(PLAN_DAYS).map(([d, name]) => { const ok = sessionOn(dayInWeek(weekKey(todayISO()), +d)); return `<span class="tick ${ok ? 'done' : ''}">${name.toUpperCase()}</span>`; }).join('')}</div>
         ${bar((BIG_EVERY - toBig) / BIG_EVERY * 100)}
         <p class="small muted">Log all four on their own days for a treat under $10 and a Mystery Spin. ${toBig === 1 ? 'The next full week' : `${toBig} more full weeks in a row`} earns a prize ${PRIZE_CAPS[prizeTier(n + toBig)]}.</p></section>
-      <section class="mod"><div class="mod-h"><h3>Skill tree</h3><span class="chip">+${XP.skill} XP</span></div>
-        ${skills}
-        <form id="skillForm" class="row" style="margin-top:12px"><input id="skName" placeholder="Add a skill" required><button class="btn lime">Add</button></form></section>
     </div></div>`;
 }
 
