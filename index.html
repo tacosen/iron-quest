@@ -120,6 +120,8 @@ dialog::backdrop{background:#000a}
 .loot .back.uncommon{background:linear-gradient(135deg,#5aa9e6,#8a6cf0);color:#0b1230}
 .loot .back.rare{background:linear-gradient(135deg,#ffe27a,#f5a524 40%,#ff6b3d);color:#1a1207;box-shadow:0 0 30px #f5a52488}
 .loot .tier{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;margin-bottom:6px}
+.plist{margin:4px 0 8px;padding-left:22px}
+.plist li{padding:3px 0}
 .lvlup{background:var(--card2);border:1px solid var(--accent);border-radius:12px;padding:12px;margin:10px 0;text-align:center}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:20;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -230,24 +232,15 @@ const DEFAULTS = () => ({
       'Float tank or contrast therapy session', 'A handmade piece from a New England maker'],
   },
 });
-// Reward lists edited in this file win: when they change here, every browser picks up the new lists.
+// Reward lists are defined only in this file (read-only in the app), so they always load from here.
 const LIST_KEYS = ['rewards', 'treats', 'bigTreats', 'lootTiers'];
-function listsStamp(d) {
-  const s = JSON.stringify(LIST_KEYS.map(k => d[k]));
-  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return String(h);
-}
 function load() {
-  const def = DEFAULTS(), stamp = listsStamp(def);
+  const def = DEFAULTS();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const s = { ...def, ...JSON.parse(raw) };
-      if (s.listsStamp !== stamp) { LIST_KEYS.forEach(k => { s[k] = def[k]; }); s.listsStamp = stamp; }
-      return s;
-    }
+    if (raw) { const s = { ...def, ...JSON.parse(raw) }; LIST_KEYS.forEach(k => { s[k] = def[k]; }); return s; }
   } catch (e) {}
-  return { ...def, listsStamp: stamp };
+  return def;
 }
 let S = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save — storage blocked'); } }
@@ -560,17 +553,21 @@ function viewQuests() {
 /* ---------- Rewards ---------- */
 function viewRewards() {
   const L = level(S.xp);
-  return `<section class="card"><h2>Level-up rewards</h2>
-      <p class="small muted">One per line. Line 1 is your reward for reaching level 2, line 2 for level 3, and so on. You’re level ${L}.</p>
-      <textarea id="rewardsTA">${esc(S.rewards.join('\n'))}</textarea></section>
+  const list = (items, start = 0) => items.length
+    ? `<ol class="plist" start="${start || 1}" ${start ? '' : 'style="list-style:disc"'}>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ol>`
+    : '<p class="muted small">Nothing here yet.</p>';
+  return `<section class="card"><p class="small muted" style="margin:0">These lists live in the app’s file. To change them, edit <b>index.html</b> on GitHub or ask Claude, so your changes can’t get overwritten.</p></section>
+    <section class="card"><h2>Level-up rewards</h2>
+      <p class="small muted">Numbered by the level that unlocks them. You’re level ${L}.</p>
+      ${list(S.rewards, 2)}</section>
     <section class="card"><h2>Streak bonuses</h2>
-      <p class="small muted">Earned by logging Tuesday, Thursday, Friday and Saturday in one week. One choice per line.</p>
-      <label for="treats">Each full week (under $10)</label><textarea id="treats" data-list="treats">${esc(S.treats.join('\n'))}</textarea>
-      ${PRIZE_CAPS.map((cap, i) => `<label for="big-${i}">${(i + 1) * BIG_EVERY} full weeks in a row (${cap})</label><textarea id="big-${i}" data-big="${i}">${esc(S.bigTreats[i].join('\n'))}</textarea>`).join('')}
+      <p class="small muted">Earned by logging Tuesday, Thursday, Friday and Saturday in one week.</p>
+      <label>Each full week (under $10)</label>${list(S.treats)}
+      ${PRIZE_CAPS.map((cap, i) => `<label>${(i + 1) * BIG_EVERY} full weeks in a row (${cap})</label>${list(S.bigTreats[i])}`).join('')}
       <p class="small muted">After week 16, every 4th week uses the ${PRIZE_CAPS[2]} list, and every 16th uses the top list.</p></section>
     <section class="card"><h2>Loot deck</h2>
-      <p class="small muted">One card per line. After every session you draw from Common 70% of the time, Uncommon 25% and Rare 5%. Opened so far: ${S.lootOpened}.</p>
-      ${Object.keys(TIER_WEIGHT).map(t => `<label for="loot-${t}">${TIER_LABEL[t]} (${S.lootTiers[t].length})</label><textarea id="loot-${t}" data-tier="${t}">${esc(S.lootTiers[t].join('\n'))}</textarea>`).join('')}</section>
+      <p class="small muted">After every session you draw from Common 70% of the time, Uncommon 25% and Rare 5%. Opened so far: ${S.lootOpened}.</p>
+      ${Object.keys(TIER_WEIGHT).map(t => `<label>${TIER_LABEL[t]} (${S.lootTiers[t].length})</label>${list(S.lootTiers[t])}`).join('')}</section>
     <section class="card"><h2>Units</h2><select id="unitSel"><option value="lb" ${S.unit === 'lb' ? 'selected' : ''}>Pounds (lb)</option><option value="kg" ${S.unit === 'kg' ? 'selected' : ''}>Kilograms (kg)</option></select></section>`;
 }
 
@@ -699,20 +696,13 @@ document.addEventListener('submit', e => {
   }
 });
 
-document.addEventListener('input', e => {
-  const el = e.target, lines = v => v.split('\n').map(s => s.trim()).filter(Boolean);
-  if (el.id === 'rewardsTA') { S.rewards = lines(el.value); save(); }
-  else if (el.dataset.list) { S[el.dataset.list] = lines(el.value); save(); }
-  else if (el.dataset.big != null) { S.bigTreats[+el.dataset.big] = lines(el.value); save(); }
-  else if (el.dataset.tier) { S.lootTiers[el.dataset.tier] = lines(el.value); save(); }
-});
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'unitSel') { S.unit = el.value; save(); }
   else if (el.id === 'tWork') { T.work = +el.value; updTimer(); }
   else if (el.id === 'tRest') { T.rest = +el.value; }
   else if (el.id === 'importFile' && el.files[0]) {
-    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt) }; save(); render(); toast('Backup restored'); })
+    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt) }; LIST_KEYS.forEach(k => { S[k] = DEFAULTS()[k]; }); save(); render(); toast('Backup restored'); })
       .catch(() => toast('That file didn’t look like a backup'));
   }
 });
