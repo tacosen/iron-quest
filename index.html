@@ -219,9 +219,24 @@ const DEFAULTS = () => ({
       'Float tank or contrast therapy session', 'A handmade piece from a New England maker'],
   },
 });
+// Reward lists edited in this file win: when they change here, every browser picks up the new lists.
+const LIST_KEYS = ['rewards', 'treats', 'bigTreats', 'lootTiers'];
+function listsStamp(d) {
+  const s = JSON.stringify(LIST_KEYS.map(k => d[k]));
+  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return String(h);
+}
 function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) return { ...DEFAULTS(), ...JSON.parse(raw) }; } catch (e) {}
-  return DEFAULTS();
+  const def = DEFAULTS(), stamp = listsStamp(def);
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = { ...def, ...JSON.parse(raw) };
+      if (s.listsStamp !== stamp) { LIST_KEYS.forEach(k => { s[k] = def[k]; }); s.listsStamp = stamp; }
+      return s;
+    }
+  } catch (e) {}
+  return { ...def, listsStamp: stamp };
 }
 let S = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save — storage blocked'); } }
