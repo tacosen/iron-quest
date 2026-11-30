@@ -12,7 +12,7 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 - **Boss fights**: set a target lift and deadline; beat it in a logged set.
 - **Skill tree**: custom skills to unlock.
 - **Fight-round timer**: boxing-style work/rest rounds with beeps and vibration.
-- **Backup**: export/import JSON. Data lives in your browser's localStorage.
+- **Backup**: one tap saves your progress as a JSON file, with a weekly reminder; Import restores it. Data lives in your browser's localStorage.
 
 ## Run it from anywhere (GitHub Pages)
 1. Create a new public repo on GitHub, e.g. `iron-quest`.
@@ -22,5 +22,5 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 5. On your phone, open that link and use **Share → Add to Home Screen** so it works like an app.
 
 ## Notes
-- Data is per device and per browser. Use Export/Import to move it.
-- Clearing Safari website data will erase it, so export now and then.
+- Data is per device and per browser. Use Back up now and Import to move it.
+- Clearing Safari website data will erase it, so back up regularly.

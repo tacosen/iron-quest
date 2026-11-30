@@ -254,7 +254,7 @@ dialog::backdrop{background:#121212B3}
 
 <script>
 /* ============ Iron Quest — gamified lifting tracker ============
-   All progress lives in this browser's localStorage. Use History → Export
+   All progress lives in this browser's localStorage. Use History → Back up now
    to back it up or move it to another device.
    Reward lists (level-ups, streak prizes, loot) live only in this file. */
 
@@ -292,7 +292,7 @@ const STARTER_SKILLS = [
 const RETIRED_SKILLS = ['Bodyweight back squat', 'First power clean', '1.5× bodyweight deadlift', 'Turkish get-up, each side'];
 const DEFAULTS = () => ({
   xp: 0, sessions: [], prs: {}, prCount: 0, ach: {}, lootOpened: 0,
-  current: null, unit: 'lb', bosses: [], bonuses: [],
+  current: null, unit: 'lb', bosses: [], bonuses: [], lastBackup: null,
   // Each system has one kind of prize: streaks are things you buy, level-ups are
   // big experiences, loot is free. A prize belongs in only one list.
   treats: ['A special drink or smoothie', 'A lottery ticket',
@@ -574,11 +574,38 @@ function dbSVG(w) {
 function updViz() { const v = $('#viz'); if (v) v.innerHTML = dbSVG($('#w').value); }
 
 /* ---------- Train ---------- */
+/* ---------- backup ---------- */
+const BACKUP_DAYS = 7;                                // remind when the last backup is this old
+function backupDue() {
+  if (!S.sessions.length) return false;               // nothing worth saving yet
+  return !S.lastBackup || Math.round((parseISO(todayISO()) - parseISO(S.lastBackup)) / 864e5) >= BACKUP_DAYS;
+}
+const backupStatus = () => S.lastBackup ? `Last backup: ${prettyDate(S.lastBackup)}.` : 'Not backed up yet.';
+function backupReminder() {
+  if (!backupDue()) return '';
+  return `<section class="mod" id="backupReminder" style="margin-bottom:18px"><div class="mod-h"><h3>Back up your progress</h3><span class="chip orange">DUE</span></div>
+    <p class="small muted">${backupStatus()} Save a copy to iCloud Drive or Google Drive.</p>
+    <button class="btn lime" data-act="backup">Back up now</button></section>`;
+}
+// Opens the phone's share menu where it can; otherwise downloads the file.
+async function backup() {
+  const date = todayISO(), name = `iron-quest-backup-${date}.json`;
+  const file = new File([JSON.stringify({ ...S, lastBackup: date }, null, 2)], name, { type: 'application/json' });
+  const done = msg => { S.lastBackup = date; save(); keepDraft = true; render(); toast(msg); };
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return done('Backup shared'); }
+    catch (e) { if (e.name === 'AbortError') return toast('Backup cancelled'); }   // any other error: download instead
+  }
+  const link = document.createElement('a'); link.href = URL.createObjectURL(file); link.download = name; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  done('Backup downloaded');
+}
+
 function viewTrain() {
   const group = (n, title, sub, body, cls = '') => `<section class="group">
       <div class="ghead"><span class="gnum">${n}</span><div><h2>${title}</h2><p class="small muted">${sub}</p></div></div>
       <div class="${cls}">${body}</div></section>`;
-  return group('01', 'Start & track a session', 'Start here. Pick a move from today’s plan, then log each set.', sessionModule() + planCard(), 'grid2') +
+  return backupReminder() + group('01', 'Start & track a session', 'Start here. Pick a move from today’s plan, then log each set.', sessionModule() + planCard(), 'grid2') +
     group('02', 'Your progress', 'Quests, today’s bounties and this week’s streak.', questsSide() + bountiesSide(), 'grid2') +
     group('03', 'Fight rounds', 'Boxing-style work/rest timer for conditioning or circuits.', timerCard(), 'solo');
 }
@@ -865,8 +892,8 @@ function viewHistory() {
         ${cards ? `<div class="cards">${cards}</div>` : '<p class="muted">Nothing yet. Your first session will show up here.</p>'}</section></div>
       <div class="col">
         <section class="mod"><div class="mod-h"><h3>Personal records</h3></div>${prs || '<p class="small muted">Log a few sessions to set baselines, then beat them for PRs.</p>'}</section>
-        <section class="mod"><div class="mod-h"><h3>Backup</h3></div><p class="small muted">Your progress is stored only in this browser. Export it now and then.</p>
-          <div class="row" style="flex-wrap:wrap"><button class="btn lime" data-act="export">Export</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="reset">Reset</button></div>
+        <section class="mod"><div class="mod-h"><h3>Backup</h3></div><p class="small muted">Your progress is stored only in this browser. ${backupStatus()} Back up weekly to iCloud Drive or Google Drive.</p>
+          <div class="row" style="flex-wrap:wrap"><button class="btn lime" data-act="backup">Back up now</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="reset">Reset</button></div>
           <input type="file" id="importFile" accept="application/json" hidden></section>
       </div></div>`;
 }
@@ -969,10 +996,7 @@ document.addEventListener('click', e => {
     const fresh = checkAch(); save(); render();
     toast(k.done ? `Skill unlocked +${XP.skill} XP` + (fresh.length ? ` · ${fresh[0].name}` : '') : 'Skill re-locked');
   }
-  else if (act === 'export') {
-    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
-    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `iron-quest-backup-${todayISO()}.json`; link.click();
-  }
+  else if (act === 'backup') backup();
   else if (act === 'import') $('#importFile').click();
   else if (act === 'reset') { if (confirmLite(a, 'Tap again to erase')) { S = { ...DEFAULTS(), restSec: 90 }; shownXP = null; save(); render(); toast('Fresh start'); } }
 });
