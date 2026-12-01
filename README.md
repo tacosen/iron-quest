@@ -10,6 +10,7 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 - **Streak Armor**: earn one every 4 full weeks in a row (hold 1 at a time). Spend it on a missed week to keep the streak; that week earns no treat.
 - **Perfect Week**: log every day Monday to Saturday, boxing included, for +25 XP.
 - **Loot drop**: draw a random free treat after every session. Some cards are perks instead: XP Surge (+15 XP next session), Extended Grace (+60s combo window next lift) and the rare Streak Shield (1 Streak Armor, or +50 XP if you already hold one).
+- **Guided workouts**: start a Tuesday or Thursday lift and it walks you through each superset (A1, A2, A3, then rest, then repeat), filling in your weight and reps.
 - **Weekly plan**: boxing class check-ins on Monday and Wednesday (+25 XP), lifting on Tuesday and Thursday, conditioning intervals on Friday that log each round with a combo (about 30 XP), weight management on Saturday (+10 XP), and optional Sunday sparring (+15 XP).
 - **Boss fights**: set a target lift and deadline; beat it in a logged set. A starter boss is added if none is open.
 - **Skill tree**: bodyweight, dumbbell, band and pull-up bar skills to unlock; edit any of them.
