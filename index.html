@@ -687,6 +687,7 @@ function render() {
   keepDraft = false; newRow = -1;
   if ($('#w')) updViz();
   renderHeader(); renderRest();
+  if (driveReady() && (S.drive || tab === 'history')) loadScript(GSI).catch(() => {});   // warm up so the sign-in window can open from a tap
 }
 
 function renderHeader() {
@@ -741,10 +742,16 @@ function backupReminder() {
     <p class="small muted">${backupStatus()} Save a copy to iCloud Drive or Google Drive.</p>
     <button class="btn lime" data-act="backup">Back up now</button></section>`;
 }
-// Opens the phone's share menu where it can; otherwise downloads the file.
+const backupData = date => { const { drive, ...rest } = S; return { ...rest, lastBackup: date }; };   // the Drive link stays on this device
+// Back up now: to Google Drive when it's connected, otherwise a file copy.
 async function backup() {
+  if (!driveOn()) return backupFile();
+  if (await driveBackup()) { keepDraft = true; render(); }
+}
+// Opens the phone's share menu where it can; otherwise downloads the file.
+async function backupFile() {
   const date = todayISO(), name = `iron-quest-backup-${date}.json`;
-  const file = new File([JSON.stringify({ ...S, lastBackup: date }, null, 2)], name, { type: 'application/json' });
+  const file = new File([JSON.stringify(backupData(date), null, 2)], name, { type: 'application/json' });
   const done = msg => { S.lastBackup = date; save(); keepDraft = true; render(); toast(msg); };
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return done('Backup shared'); }
@@ -753,6 +760,80 @@ async function backup() {
   const link = document.createElement('a'); link.href = URL.createObjectURL(file); link.download = name; link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   done('Backup downloaded');
+}
+
+/* ---------- Google Drive backup (optional) ---------- */
+// Fill these in once (steps are in the README). They are public identifiers, not passwords.
+const GOOGLE = { clientId: '337382561752-dol6h09cbb9k3evmie4qn9mo7dc9n6dd.apps.googleusercontent.com', apiKey: 'AIzaSyBq-RRDSCyyxxtKeBR2bgRh0fHcpcXEHy0', appId: '337382561752' };     // OAuth client ID, Picker API key, Cloud project number
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const GSI = 'https://accounts.google.com/gsi/client', GAPI = 'https://apis.google.com/js/api.js';
+const DRIVE_FILE = 'iron-quest-backup.json';                // one file, updated each time; Drive keeps its version history
+const driveReady = () => !!(GOOGLE.clientId && GOOGLE.apiKey && GOOGLE.appId);
+const driveOn = () => driveReady() && !!S.drive?.folderId;
+let gToken = null, gTokenUntil = 0;
+const scripts = {};
+const loadScript = src => scripts[src] ||= new Promise((ok, no) => {
+  const el = document.createElement('script'); el.src = src; el.async = true; el.onload = ok;
+  el.onerror = () => { delete scripts[src]; no(new Error('Couldn’t reach Google')); };
+  document.head.appendChild(el);
+});
+// Google hands out short-lived tokens, so this runs from a tap: it may flash a small sign-in window.
+async function driveToken() {
+  if (gToken && Date.now() < gTokenUntil) return gToken;
+  await loadScript(GSI);
+  return new Promise((ok, no) => {
+    google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE.clientId, scope: DRIVE_SCOPE,
+      callback: r => { if (!r.access_token) return no(new Error(r.error || 'No access')); gToken = r.access_token; gTokenUntil = Date.now() + (r.expires_in - 60) * 1000; ok(gToken); },
+      error_callback: e => no(new Error(e?.type || 'Sign-in cancelled')),
+    }).requestAccessToken({ prompt: '' });
+  });
+}
+async function pickFolder(token) {
+  await loadScript(GAPI);
+  await new Promise(ok => gapi.load('picker', ok));
+  return new Promise(ok => {
+    const view = new google.picker.DocsView(google.picker.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes('application/vnd.google-apps.folder');
+    new google.picker.PickerBuilder().addView(view).setOAuthToken(token).setDeveloperKey(GOOGLE.apiKey).setAppId(GOOGLE.appId).setTitle('Choose your backup folder')
+      .setCallback(d => { if (d.action === google.picker.Action.PICKED) ok(d.docs[0]); else if (d.action === google.picker.Action.CANCEL) ok(null); })
+      .build().setVisible(true);
+  });
+}
+async function driveUpload(token, json) {
+  const send = (method, url, meta) => {
+    const b = 'ironquest' + uid();
+    const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n`, json, `\r\n--${b}--`]);
+    return fetch(url, { method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': `multipart/related; boundary=${b}` }, body });
+  };
+  const base = 'https://www.googleapis.com/upload/drive/v3/files';
+  let res = S.drive.fileId ? await send('PATCH', `${base}/${S.drive.fileId}?uploadType=multipart&fields=id`, {}) : null;
+  if (!res || res.status === 404) res = await send('POST', `${base}?uploadType=multipart&fields=id`, { name: DRIVE_FILE, parents: [S.drive.folderId], mimeType: 'application/json' });
+  if (!res.ok) throw Object.assign(new Error(`Drive said ${res.status}`), { status: res.status });
+  S.drive.fileId = (await res.json()).id;
+}
+async function driveBackup(quiet) {
+  if (!driveOn()) return false;
+  try {
+    const token = await driveToken(), date = todayISO();
+    await driveUpload(token, JSON.stringify(backupData(date), null, 2));
+    S.drive.lastOk = date; S.lastBackup = date; save();
+    toast(quiet ? 'Backed up to Drive' : `Saved to ${S.drive.folderName}`);
+    return true;
+  } catch (e) {
+    if (e.status === 401) gToken = null;
+    toast(quiet ? 'Drive backup skipped. Tap Back up now' : e.status === 403 || e.status === 404 ? 'Drive can’t reach that folder. Try Change folder' : `Drive backup failed: ${e.message}`);
+    return false;
+  }
+}
+async function driveConnect() {
+  if (!driveReady()) return toast('Drive backup isn’t set up yet');
+  try {
+    const folder = await pickFolder(await driveToken());
+    if (!folder) return toast('No folder chosen');
+    S.drive = { folderId: folder.id, folderName: folder.name, fileId: null, lastOk: null }; save();
+    await driveBackup();
+  } catch (e) { toast(`Drive: ${e.message}`); }
+  keepDraft = true; render();
 }
 
 function perkStrip() {
@@ -1198,8 +1279,9 @@ function viewHistory() {
         ${cards ? `<div class="cards">${cards}</div>` : '<p class="muted">Nothing yet. Your first session will show up here.</p>'}</section></div>
       <div class="col">
         <section class="mod"><div class="mod-h"><h3>Personal records</h3></div>${prs || '<p class="small muted">Log a few sessions to set baselines, then beat them for PRs.</p>'}</section>
-        <section class="mod"><div class="mod-h"><h3>Backup</h3></div><p class="small muted">Your progress is stored only in this browser. ${backupStatus()} Back up weekly to iCloud Drive or Google Drive.</p>
-          <div class="row" style="flex-wrap:wrap"><button class="btn lime" data-act="backup">Back up now</button><button class="btn" data-act="import">Import</button><button class="btn" data-act="reset">Reset</button></div>
+        <section class="mod"><div class="mod-h"><h3>Backup</h3></div><p class="small muted">Your progress is stored only in this browser. ${backupStatus()} ${driveOn() ? `Drive folder: ${esc(S.drive.folderName)}${S.drive.lastOk ? `, saved ${prettyDate(S.drive.lastOk)}` : ''}. It saves when you finish a workout.` : driveReady() ? 'Connect Google Drive to save backups to a folder you choose.' : 'Back up weekly to iCloud Drive or Google Drive.'}</p>
+          <div class="row" style="flex-wrap:wrap">${driveReady() && !driveOn() ? '<button class="btn lime" data-act="driveconnect">Connect Google Drive</button>' : ''}<button class="btn ${driveReady() && !driveOn() ? '' : 'lime'}" data-act="backup">Back up now</button>${driveOn() ? '<button class="btn" data-act="backupfile">Save a file copy</button>' : ''}<button class="btn" data-act="import">Import</button><button class="btn" data-act="reset">Reset</button></div>
+          ${driveOn() ? '<div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-act="driveconnect">Change folder</button><button class="btn sm" data-act="drivedisconnect">Disconnect Drive</button></div>' : ''}
           <input type="file" id="importFile" accept="application/json" hidden></section>
       </div></div>`;
 }
@@ -1258,6 +1340,7 @@ function finish(c = S.current, meta = {}) {
     <div class="loot" id="lootCard"><div class="inner"><div class="face front">Tap to open your loot</div><div class="face back ${loot.tier} ${loot.perk ? 'perk' : ''}"><div><span class="tier">${loot.perk ? 'PERK · ' : ''}${TIER_LABEL[loot.tier]}</span>${esc(lootText)}</div></div></div></div>
     <button class="btn ink xl" data-act="closemodal">Nice</button>`;
   m.showModal(); beep(660); setTimeout(() => beep(990), 150);
+  if (driveOn()) driveBackup(true);                                     // runs from your Finish tap, so Google can ask if it needs to
 }
 
 // Weighted draw: pick a tier first, then a random card from it.
@@ -1376,6 +1459,9 @@ document.addEventListener('click', e => {
     toast(k.done ? `Skill unlocked +${XP.skill} XP` + (fresh.length ? ` · ${fresh[0].name}` : '') : 'Skill re-locked');
   }
   else if (act === 'backup') backup();
+  else if (act === 'backupfile') backupFile();
+  else if (act === 'driveconnect') driveConnect();
+  else if (act === 'drivedisconnect') { S.drive = null; gToken = null; save(); render(); toast('Drive disconnected'); }
   else if (act === 'import') $('#importFile').click();
   else if (act === 'reset') { if (confirmLite(a, 'Tap again to erase')) { S = { ...DEFAULTS(), restSec: 90, levelSeen: 1 }; shownXP = null; save(); render(); toast('Fresh start'); } }
 });
@@ -1415,7 +1501,7 @@ document.addEventListener('change', e => {
   else if (el.id === 'tWork') { T.work = +el.value; updTimer(); }
   else if (el.id === 'tRest') { T.rest = +el.value; }
   else if (el.id === 'importFile' && el.files[0]) {
-    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt) }; LIST_KEYS.forEach(k => { S[k] = DEFAULTS()[k]; }); if (!S.restSec) S.restSec = 90; if (S.levelSeen == null) S.levelSeen = level(S.xp); shownXP = null; save(); render(); toast('Backup restored'); })
+    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt), drive: S.drive }; LIST_KEYS.forEach(k => { S[k] = DEFAULTS()[k]; }); if (!S.restSec) S.restSec = 90; if (S.levelSeen == null) S.levelSeen = level(S.xp); shownXP = null; save(); render(); toast('Backup restored'); })
       .catch(() => toast('That file didn’t look like a backup'));
   }
 });
