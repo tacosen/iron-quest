@@ -42,9 +42,11 @@ p{margin:6px 0}
 /* ---------- header ---------- */
 header.top{position:sticky;top:0;z-index:8;background:var(--bg);border-bottom:var(--b);padding-top:env(safe-area-inset-top)}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;max-width:1080px;margin:0 auto}
-.wordmark{font-family:var(--head);font-size:26px;letter-spacing:-.03em;line-height:1;display:flex;align-items:center;gap:8px}
+.wordmark{white-space:nowrap;font-family:var(--head);font-size:clamp(19px,5.4vw,26px);letter-spacing:-.03em;line-height:1;display:flex;align-items:center;gap:8px}
 .wordmark svg{width:28px;height:28px;background:var(--lime);border:var(--b);padding:2px}
 .combo{font-family:var(--mono);font-weight:800;font-size:13px;border:var(--b);background:var(--paper);box-shadow:2px 2px 0 var(--ink);padding:5px 10px;white-space:nowrap}
+.topbar{gap:10px}
+@media (max-width:420px){.combo{font-size:11px;padding:4px 7px}}
 .combo.hot{background:var(--lime);animation:pulse 1.1s var(--spring) infinite}
 .combo.fire{background:var(--orange);color:#fff;animation:pulse .7s var(--spring) infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
@@ -116,7 +118,38 @@ input:focus,select:focus{outline:3px solid var(--lime);outline-offset:0}
 .badge-x{font-family:var(--mono);font-size:10px;font-weight:800;background:var(--lime);border:1.5px solid var(--ink);padding:1px 4px;margin-left:4px;vertical-align:2px}
 
 /* ---------- plan ---------- */
-.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chips{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.chips button.team{border-style:dashed}
+.chips button.opt{border-style:dotted;color:var(--muted)}
+.chips button.opt.on{color:var(--ink)}
+.legend{margin:8px 0 0}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.tag{border:var(--b);background:var(--paper);font-family:var(--mono);font-weight:800;font-size:13px;padding:8px 12px;min-height:40px;cursor:pointer;border-radius:0}
+.tag.on{background:var(--lime)}
+.cond{background:var(--ink);color:#F4F4F0;border:var(--b);padding:14px;margin-top:12px}
+.cond .lbl{color:#9C9C94}
+.cond .btn{border-color:#F4F4F0;color:#F4F4F0;background:transparent;box-shadow:3px 3px 0 var(--lime)}
+.cond .btn.orange{background:var(--orange);color:#fff;border-color:var(--ink)}
+.armor{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-top:4px}
+.armor svg{width:20px;height:20px;flex:none}
+.armor.on{color:var(--cobalt)}
+.dark .armor{color:#9C9C94} .dark .armor.on{color:var(--lime)}
+.perks{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:var(--b);background:var(--ink);color:#F4F4F0;padding:8px 12px;margin-bottom:18px;box-shadow:var(--sh-s)}
+.perks .lbl{color:#9C9C94}
+.perk{font-family:var(--mono);font-size:12px;font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:3px 8px;text-transform:uppercase}
+.note.gold{background:#FFD23F}
+.picks{list-style:none;margin:0;padding:0;text-align:left;max-height:220px;overflow:auto;border-top:var(--b)}
+.picks li{padding:7px 2px;border-bottom:1px solid #12121226;font-size:16px;line-height:1.2}
+.chest{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;margin:12px 0;padding:12px;border:var(--b);background:var(--bg)}
+.chest svg{width:110px;height:88px;overflow:visible}
+.chest .lid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .6s var(--spring)}
+.chest.open .lid{transform:rotate(-24deg) translate(-4px,-6px)}
+.chest .hint{font-family:var(--head);text-transform:uppercase;font-size:14px}
+.chest .in{display:none;text-align:center}
+.chest.open .hint{display:none}
+.chest.open .in{display:block;animation:stampRow .5s var(--spring)}
+.loot .back.perk{background:var(--ink);color:var(--lime);box-shadow:inset 0 0 0 6px var(--lime)}
+.ghostlink{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
 .chips button{border:var(--b);background:var(--paper);box-shadow:2px 2px 0 var(--ink);font-family:var(--head);font-size:14px;text-transform:uppercase;min-height:44px;cursor:pointer;border-radius:0;transition:transform .14s var(--spring)}
 .chips button.on{background:var(--lime)}
 .block{height:10px}
@@ -238,7 +271,7 @@ dialog::backdrop{background:#121212B3}
     <div class="wordmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M8 12h8M4 8v8M7 6v12M17 6v12M20 8v8"/></svg>IRON QUEST</div>
     <div class="combo" id="comboPill">COMBO 1.0x XP</div>
   </div>
-  <div class="xpbar" id="xpbar"><i style="width:0"></i><div class="in"><span id="lvlLabel">LV 1</span><span><span class="xproll" id="xpNum">0</span> / 700 XP</span></div></div>
+  <div class="xpbar" id="xpbar"><i style="width:0"></i><div class="in"><span id="lvlLabel">LV 1</span><span><span class="xproll" id="xpNum">0</span> / <span id="xpCost">300</span> XP</span></div></div>
 </header>
 <main id="main"></main>
 <div class="restbar" id="restbar" hidden></div>
@@ -259,12 +292,16 @@ dialog::backdrop{background:#121212B3}
    Reward lists (level-ups, streak prizes, loot) live only in this file. */
 
 const KEY = 'ironquest.v1';
-const XP_PER_LEVEL = 700;
+// Leveling: the first levels come quickly, then every level costs the same.
+const LEVEL_COSTS = [300, 500];                       // XP for level 1→2, then 2→3
+const LATE_LEVEL_COST = 1200;                         // every level after that
+const OLD_XP_PER_LEVEL = 700;                         // the old flat curve, used once to spot levels skipped by the switch
 const BIG_EVERY = 4;                                  // every 4th full week in a row earns a bigger prize
 const PRIZE_CAPS = ['up to $25', 'up to $50', 'up to $100', 'over $100'];
 // Weeks 4, 8, 12 and 16 climb the tiers. After that: top tier every 16th week, otherwise the one below.
 const prizeTier = n => n % (BIG_EVERY * 4) === 0 ? 3 : Math.min(n / BIG_EVERY, 3) - 1;
-const XP = { session: 10, set: 1, pr: 10, achievement: 25, skill: 50, boss: 100 };
+const XP = { session: 10, set: 1, pr: 10, achievement: 25, skill: 50, boss: 100, lockIn: 15, perfect: 25, surge: 15, shield: 50 };
+const EXTRA_GRACE = 60;                               // seconds added by the Extended Grace perk
 // Combo: log the next set before rest runs out (plus a short grace window) to climb. Multiplies per-set XP only.
 const COMBO = [1, 1.2, 1.5, 2];
 const GRACE = 30;                                     // seconds after rest ends that still count
@@ -293,6 +330,7 @@ const RETIRED_SKILLS = ['Bodyweight back squat', 'First power clean', '1.5× bod
 const DEFAULTS = () => ({
   xp: 0, sessions: [], prs: {}, prCount: 0, ach: {}, lootOpened: 0,
   current: null, unit: 'lb', bosses: [], bonuses: [], lastBackup: null,
+  armor: 0, armoredWeeks: [], armorSkipped: [], perks: [], perfectWeeks: [], starterSeeded: false,
   // Each system has one kind of prize: streaks are things you buy, level-ups are
   // big experiences, loot is free. A prize belongs in only one list.
   treats: ['A special drink or smoothie', 'A lottery ticket',
@@ -378,10 +416,19 @@ function migrateSkills(s) {
 }
 let S = load();
 if (!S.restSec) S.restSec = 90;
+if (S.levelSeen == null) S.levelSeen = Math.floor(S.xp / OLD_XP_PER_LEVEL) + 1;   // the level the old curve last showed
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save — storage blocked'); } }
 
 /* ---------- game math ---------- */
-const level = xp => Math.floor(xp / XP_PER_LEVEL) + 1;
+function levelInfo(xp) {
+  let L = 1, floor = 0;
+  for (;;) {
+    const cost = LEVEL_COSTS[L - 1] ?? LATE_LEVEL_COST;
+    if (xp < floor + cost) return { L, into: xp - floor, cost };
+    floor += cost; L++;
+  }
+}
+const level = xp => levelInfo(xp).L;
 const e1rm = (w, r) => r <= 1 ? w : w * (1 + r / 30);           // Epley estimate
 const prKey = s => norm(s.ex) + ((+s.w > 0) ? '' : '|bw');        // bodyweight sets track reps
 const score = s => (+s.w > 0) ? e1rm(+s.w, +s.r) : +s.r;
@@ -419,25 +466,66 @@ function streak(s) {
 /* ---------- combo & rest ---------- */
 function comboState() {
   const c = S.current;
-  if (!c || !c.lastAt) return { step: 0, left: null };
+  if (!c || !c.lastAt) return { step: 0, left: null, grace: GRACE + (c?.grace || 0) };
   const left = Math.ceil((c.lastAt + S.restSec * 1000 - Date.now()) / 1000);
-  const alive = left > -GRACE;
-  return { step: alive ? (c.combo || 0) : 0, left, alive };
+  const grace = GRACE + (c.grace || 0), alive = left > -grace;
+  return { step: alive ? (c.combo || 0) : 0, left, alive, grace };
 }
-const comboText = step => `COMBO ${COMBO[step].toFixed(1)}x XP${step === 3 ? ' · ON FIRE' : ''}`;
+const comboText = step => `COMBO ${COMBO[step].toFixed(1)}x${step === 3 ? ' · ON FIRE' : ' XP'}`;
 
 /* ---------- full-week streak bonuses ---------- */
 const sessionOn = date => S.sessions.some(x => x.date === date);
 const dayInWeek = (wk, day) => addDays(wk, (day + 6) % 7);       // wk is that week's Monday
 const fullWeek = wk => Object.keys(PLAN_DAYS).every(d => sessionOn(dayInWeek(wk, +d)));
-function fullStreak(wk) { let n = 0; while (fullWeek(wk)) { n++; wk = addDays(wk, -7); } return n; }
+const armored = wk => S.armoredWeeks.includes(wk);
+// Full weeks in a row. A week protected by Streak Armor neither adds to the count nor breaks it.
+function fullStreak(wk) { let n = 0; while (fullWeek(wk) || armored(wk)) { if (fullWeek(wk)) n++; wk = addDays(wk, -7); } return n; }
 function currentFullStreak() { const wk = weekKey(todayISO()); return fullWeek(wk) ? fullStreak(wk) : fullStreak(addDays(wk, -7)); }
 function awardBonus(date) {                                       // at most one bonus per week
   const week = weekKey(date);
   if (!fullWeek(week) || S.bonuses.some(b => b.week === week)) return null;
   const n = fullStreak(week), bonus = { week, n, big: n % BIG_EVERY === 0, claimed: false };
   S.bonuses.push(bonus);
+  S.xp += XP.lockIn;                                              // Full Week Lock-In
+  if (n % BIG_EVERY === 0 && S.armor < 1) { S.armor = 1; bonus.armor = true; }   // armor every 4 full weeks, hold 1
   return bonus;
+}
+// Every day Mon–Sat logged: team training plus the four solo boxes.
+function awardPerfect(date) {
+  const week = weekKey(date);
+  if (S.perfectWeeks.includes(week) || !PERFECT_DAYS.every(d => sessionOn(dayInWeek(week, d)))) return false;
+  S.perfectWeeks.push(week); S.xp += XP.perfect;
+  return true;
+}
+// A week that can no longer be completed, with a streak worth protecting.
+function armorOffer() {
+  if (S.armor < 1) return null;
+  const wk = weekKey(todayISO()), last = addDays(wk, -7);
+  const open = w => !fullWeek(w) && !armored(w) && !S.armorSkipped.includes(w);
+  if (open(last) && fullStreak(addDays(last, -7)) > 0) return { week: last, n: fullStreak(addDays(last, -7)) };
+  const missed = Object.keys(PLAN_DAYS).some(d => { const date = dayInWeek(wk, +d); return date < todayISO() && !sessionOn(date); });
+  if (missed && open(wk) && fullStreak(last) > 0) return { week: wk, n: fullStreak(last) };
+  return null;
+}
+function armorStatus() {
+  const offer = armorOffer(), wk = weekKey(todayISO());
+  let h = `<div class="armor ${S.armor ? 'on' : ''}">${ICON.shield(S.armor > 0)}<span>${S.armor ? 'Streak Armor ready' : `No armor · earn 1 every ${BIG_EVERY} full weeks`}</span></div>`;
+  if (armored(wk)) h += '<p class="lbl" style="margin:6px 0 0">This week is protected by Streak Armor</p>';
+  if (offer) h += `<div class="prize"><b>${offer.week === wk ? 'You missed a day this week.' : 'Last week wasn’t complete.'}</b> Use your Streak Armor to keep your ${offer.n}-week streak? You won’t get that week’s treat.
+    <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm lime" data-act="armor" data-week="${offer.week}">Use armor</button><button class="btn sm" data-act="armorskip" data-week="${offer.week}">Let it go</button></div></div>`;
+  return h;
+}
+// The one solo box left this week, if closing it would complete the full week.
+function lockInHint(day) {
+  const wk = weekKey(todayISO());
+  if (!PLAN_DAYS[day] || fullWeek(wk)) return '';
+  const left = Object.keys(PLAN_DAYS).filter(d => !sessionOn(dayInWeek(wk, +d)));
+  return left.length === 1 && +left[0] === day ? `<div class="note lime small">Last box this week. Closing it locks in your full week: +${XP.lockIn} XP and your treat chest.</div>` : '';
+}
+function chestHTML(b) {
+  const tier = prizeTier(b.n), list = b.big ? S.bigTreats[tier] : S.treats;
+  return `<b>${b.n} FULL WEEK${b.n > 1 ? 'S IN A ROW' : ''}</b><div class="lbl" style="margin:4px 0 8px">${b.big ? `Prize ${PRIZE_CAPS[tier]}` : 'Treat under $10'} · pick one</div>
+    <ul class="picks">${list.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
 }
 function bonusHTML(b) {
   const list = b.big ? S.bigTreats[prizeTier(b.n)] : S.treats;
@@ -469,7 +557,17 @@ function checkAch() {
 }
 
 /* ---------- daily workouts (repeat every week) ---------- */
-const PLAN_DAYS = { 2: 'Tue', 4: 'Thu', 5: 'Fri', 6: 'Sat' };       // keyed by Date.getDay()
+const PLAN_DAYS = { 2: 'Tue', 4: 'Thu', 5: 'Fri', 6: 'Sat' };       // the four solo boxes, keyed by Date.getDay()
+const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];                           // plan order, Monday first
+const SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const PERFECT_DAYS = [1, 2, 3, 4, 5, 6];                           // Mon–Sat; Sunday sparring is optional
+// Quick check-in days (Friday has its own interval logger)
+const CHECKINS = {
+  1: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'] },
+  3: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'] },
+  6: { label: 'Weight management', xp: 10, desc: '30–60 min' },
+  0: { label: 'Sparring', xp: 15, desc: 'Optional class · bonus XP', optional: true },
+};
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // Equipment: dumbbells, pull-up bar, bands.
 // Each move: [code, exercise, sets × reps, note, form videos as [label, YouTube ID]]
@@ -495,7 +593,7 @@ const LIFTS = {
     ['C3', 'Band Pallof press', '2×10 ea', 'Anchor the band securely', [['Form', 'lqPrSGXfL1Q']]],
   ],
 };
-const NO_SET_DAYS = { 5: 'Conditioning', 6: 'Weight management' };
+const NO_SET_DAYS = { 1: 'Boxing class', 3: 'Boxing class', 5: 'Conditioning', 6: 'Weight management', 0: 'Sparring (optional)' };
 
 function exercises() {
   const base = ['Back squat', 'Front squat', 'Deadlift', 'Romanian deadlift', 'Bench press', 'Overhead press', 'Pull-up', 'Chin-up',
@@ -514,6 +612,7 @@ function lastWeight(ex) {
 }
 
 /* ---------- UI helpers ---------- */
+let editBoss = null, editSkill = null;
 let tab = 'train', planDay = null, keepDraft = false, newRow = -1, shownXP = null;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2400); }
 const fmt = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
@@ -521,6 +620,7 @@ const fmt2 = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(s
 const bar = (pct, cls = '') => `<div class="bar ${cls}"><i style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"></i></div>`;
 const ICON = {
   check: '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12l5 5 9-10" fill="none" stroke="#121212" stroke-width="3.5"/></svg>',
+  shield: (on) => `<svg viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.5" stroke-linejoin="miter"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>`,
   medal: (on) => `<svg viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="2.5" stroke-linejoin="miter"><path d="M8 2l2 6M16 2l-2 6"/><path d="M12 8l6.5 3.75v7.5L12 23l-6.5-3.75v-7.5z" fill="${on ? '#FFFFFF' : 'none'}"/><path d="M12 12.5v6"/></svg>`,
 };
 
@@ -537,14 +637,15 @@ function render() {
 }
 
 function renderHeader() {
-  const L = level(S.xp), p = S.xp % XP_PER_LEVEL;
-  $('#xpbar i').style.width = (p / XP_PER_LEVEL * 100) + '%';
+  const { L, into: p, cost } = levelInfo(S.xp);
+  $('#xpbar i').style.width = (p / cost * 100) + '%';
+  $('#xpCost').textContent = cost.toLocaleString();
   $('#lvlLabel').textContent = `LV ${L} → ${L + 1}`;
   const el = $('#xpNum');
   const from = shownXP == null ? S.xp : shownXP;
   shownXP = S.xp;
   if (from === S.xp || level(from) !== L) { el.textContent = p; return; }
-  const p0 = from % XP_PER_LEVEL, t0 = performance.now(), dur = 700;
+  const p0 = levelInfo(from).into, t0 = performance.now(), dur = 700;
   el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
   (function step(t) {
     const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -601,11 +702,18 @@ async function backup() {
   done('Backup downloaded');
 }
 
+function perkStrip() {
+  const live = S.current?.grace ? [{ name: 'Extended Grace', short: 'active now' }] : [];
+  const items = [...S.perks.map(p => PERKS[p.type]).filter(Boolean), ...live];
+  if (!items.length) return '';
+  return `<div class="perks"><span class="lbl">Active perks</span>${items.map(p => `<span class="perk" title="${esc(p.desc || '')}">${esc(p.name)}${p.short ? ` · ${esc(p.short)}` : ''}</span>`).join('')}</div>`;
+}
+
 function viewTrain() {
   const group = (n, title, sub, body, cls = '') => `<section class="group">
       <div class="ghead"><span class="gnum">${n}</span><div><h2>${title}</h2><p class="small muted">${sub}</p></div></div>
       <div class="${cls}">${body}</div></section>`;
-  return backupReminder() + group('01', 'Start & track a session', 'Start here. Pick a move from today’s plan, then log each set.', sessionModule() + planCard(), 'grid2') +
+  return backupReminder() + perkStrip() + group('01', 'Start & track a session', 'Start here. Pick a move from today’s plan, then log each set.', sessionModule() + planCard(), 'grid2') +
     group('02', 'Your progress', 'Quests, today’s bounties and this week’s streak.', questsSide() + bountiesSide(), 'grid2') +
     group('03', 'Fight rounds', 'Boxing-style work/rest timer for conditioning or circuits.', timerCard(), 'solo');
 }
@@ -614,14 +722,18 @@ function sessionModule() {
   const c = S.current;
   if (!c) {
     const d = new Date().getDay();
-    const today = LIFTS[d] ? `Today is a lifting day: ${LIFTS[d].length} moves in the plan.`
-      : NO_SET_DAYS[d] ? `Today is ${NO_SET_DAYS[d].toLowerCase()}. Use “Mark ${DAY_NAMES[d]} done” in the plan when you finish.`
-      : 'No lifting planned today, but you can still log a session.';
-    return `<section class="mod lime">
+    if (LIFTS[d]) return `<section class="mod lime">
       <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">+${XP.session} XP</span></div>
-      <p><b>${today}</b></p>
+      <p><b>Today is a lifting day: ${LIFTS[d].length} moves in the plan.</b></p>
       <ol class="steps"><li>Tap <b>Start session</b></li><li>Tap a move in the plan to load it</li><li>Log each set, then <b>Finish</b> for your loot</li></ol>
       <button class="btn ink xl" data-act="start" style="margin-top:12px">Start session</button></section>`;
+    const what = d === 5 ? 'Today is conditioning. Start it in the plan and each round earns XP.'
+      : CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}. Log it in the plan when you’re done.`
+      : 'Nothing planned today.';
+    return `<section class="mod lime">
+      <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">${SHORT[d].toUpperCase()}</span></div>
+      <p><b>${what}</b></p>
+      <p class="small">Want to lift anyway? <button class="ghostlink" data-act="start">Start a lifting session</button></p></section>`;
   }
   const prs = sessionPRs(c), last = c.sets[c.sets.length - 1];
   const step = S.unit === 'kg' ? 2 : 5;
@@ -659,21 +771,86 @@ function planBody(day) {
     }).join('');
     return `<div style="margin-top:12px">${rows}</div><p class="small muted">${live ? 'Tap an exercise to load it into the logger.' : 'Start a session, then tap an exercise to load it.'}</p>`;
   }
-  if (day === 5) return `<p style="margin-top:12px"><b>Conditioning:</b> sprint outside or jump rope (a treadmill, bike or rower also works). <span class="mono">12 × :20 ON / :10 OFF</span></p>${markDone(day)}`;
-  if (day === 6) return `<p style="margin-top:12px"><b>Weight management:</b> <span class="mono">30–60 MIN</span></p>${markDone(day)}`;
-  if (day === 0) return '<p class="muted" style="margin-top:12px">Off day. Recover well.</p>';
+  if (day === 5) return condBody();
+  if (CHECKINS[day]) return checkinBody(day);
   return '<p class="muted" style="margin-top:12px">Nothing scheduled today. Pick a day to look ahead.</p>';
 }
-function markDone(day) {
-  const date = dayInWeek(weekKey(todayISO()), day);
-  if (sessionOn(date)) return '<p class="lbl">✓ Logged this week</p>';
-  if (date > todayISO()) return `<p class="lbl">You can mark this done on ${DAY_NAMES[day]}</p>`;
-  return `<button class="btn lime xl" data-act="markdone" data-day="${day}">Mark ${DAY_NAMES[day]} done</button>`;
+let ciTags = new Set();
+function checkinBody(day) {
+  const ci = CHECKINS[day], date = dayInWeek(weekKey(todayISO()), day);
+  let action;
+  if (sessionOn(date)) action = '<p class="lbl">✓ Logged this week</p>';
+  else if (date > todayISO()) action = `<p class="lbl">You can log this on ${DAY_NAMES[day]}</p>`;
+  else action = `${ci.extras ? `<div class="tags">${ci.extras.map(x => `<button type="button" class="tag ${ciTags.has(x) ? 'on' : ''}" data-act="citag" data-tag="${esc(x)}">${ciTags.has(x) ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div>` : ''}
+    <button class="btn lime xl" data-act="checkin" data-day="${day}">Log ${ci.label.toLowerCase()} · +${ci.xp} XP</button>`;
+  const role = PLAN_DAYS[day] ? 'Solo box' : ci.optional ? 'Bonus day' : 'Counts toward Perfect Week';
+  return `<p style="margin-top:12px"><b>${ci.label}:</b> <span class="mono">${ci.desc.toUpperCase()}</span><br><span class="lbl">${role}</span></p>${lockInHint(day)}${action}`;
 }
+function checkIn(day) {
+  const ci = CHECKINS[day];
+  finish({ date: dayInWeek(weekKey(todayISO()), day), sets: [] }, { label: ci.label, xp: ci.xp, tags: [...ciTags] });
+  ciTags = new Set();
+}
+
+/* ---------- Friday conditioning: intervals that log themselves ---------- */
+const C = { work: 20, rest: 10, total: 12, phase: 'idle', done: 0, step: 0, xp: 0, left: 20, end: 0, int: null, resume: null, lastBeep: -1 };
+const condLive = () => C.phase === 'work' || C.phase === 'rest';
+const condXP = () => XP.session + C.xp;
+const condLabel = () => ({ work: `ROUND ${C.done + 1} · SPRINT`, rest: `ROUND ${C.done + 1} · REST`, paused: 'PAUSED · COMBO RESET', done: 'ALL ROUNDS DONE' })[C.phase] || '';
+function condBody() {
+  const date = dayInWeek(weekKey(todayISO()), 5);
+  const head = `<p style="margin-top:12px"><b>Conditioning:</b> sprint outside or jump rope (a treadmill, bike or rower also works). <span class="mono">${C.total} × :${C.work} ON / :${String(C.rest).padStart(2, '0')} OFF</span><br><span class="lbl">Solo box</span></p>${lockInHint(5)}`;
+  if (C.phase === 'idle') {
+    if (sessionOn(date)) return head + '<p class="lbl">✓ Logged this week</p>';
+    if (date > todayISO()) return head + '<p class="lbl">You can start this on Friday</p>';
+    return head + `<p class="small muted">Each finished round earns XP. Keep going without pausing and your combo climbs to 2.0x.</p><button class="btn lime xl" data-act="cstart">Start conditioning</button>`;
+  }
+  return head + `<div class="cond">
+    <div class="row between"><span class="lbl" id="cLabel">${condLabel()}</span><span class="chip" id="cCombo">${COMBO[C.step].toFixed(1)}x</span></div>
+    <div class="clock ${C.phase === 'work' ? 'work' : 'rest'}" id="cClock">${fmt2(C.left)}</div>
+    <div class="row between mono"><span id="cRounds">${C.done}/${C.total} ROUNDS</span><span id="cXP">+${condXP()} XP</span></div>
+    <div class="row" style="margin-top:12px">${C.phase === 'done' ? '' : `<button class="btn" data-act="${C.phase === 'paused' ? 'cresume' : 'cpause'}">${C.phase === 'paused' ? 'Resume' : 'Pause'}</button>`}
+      <button class="btn orange grow" data-act="cfinish" ${C.done ? '' : 'disabled'}>Finish · loot</button></div></div>`;
+}
+function updCond() {
+  const el = $('#cClock'); if (!el) return;
+  el.textContent = fmt2(C.left); el.className = 'clock ' + (C.phase === 'work' ? 'work' : 'rest');
+  $('#cLabel').textContent = condLabel(); $('#cCombo').textContent = COMBO[C.step].toFixed(1) + 'x';
+  $('#cRounds').textContent = `${C.done}/${C.total} ROUNDS`; $('#cXP').textContent = `+${condXP()} XP`;
+  const f = $('[data-act=cfinish]'); if (f) f.disabled = !C.done;
+}
+function cRun(phase, secs) { C.phase = phase; C.left = secs; C.end = Date.now() + secs * 1000; C.lastBeep = -1; }
+function cStart() {
+  Object.assign(C, { done: 0, step: 0, xp: 0 }); cRun('work', C.work);
+  clearInterval(C.int); C.int = setInterval(cTick, 200); beep(880); planDay = 5; render();
+}
+function cTick() {
+  if (!condLive()) return;
+  C.left = Math.max(0, Math.ceil((C.end - Date.now()) / 1000));
+  if (C.left > 0) { if (C.left <= 3 && C.lastBeep !== C.left) { C.lastBeep = C.left; beep(660, .06); } return updCond(); }
+  if (C.phase === 'work') {                                       // a round is finished: bank it at the current combo
+    C.xp += Math.round(XP.set * COMBO[C.step]); C.done++;
+    C.step = Math.min(C.step + 1, COMBO.length - 1);
+    beep(440, .3); buzz([200]);
+    if (C.done >= C.total) { C.phase = 'done'; clearInterval(C.int); beep(1046, .3); return render(); }
+    cRun('rest', C.rest);
+  } else { cRun('work', C.work); beep(880); buzz([80, 60, 80]); }
+  updCond(); renderRest();
+}
+function cPause() { C.resume = C.phase; C.phase = 'paused'; C.step = 0; render(); }
+function cResume() { cRun(C.resume || 'work', C.left || C.work); render(); }
+function cFinish() {
+  clearInterval(C.int);
+  const meta = { label: 'Conditioning', xp: condXP(), rounds: C.done, comboBonus: C.xp - C.done * XP.set };
+  Object.assign(C, { phase: 'idle', done: 0, step: 0, xp: 0, left: C.work });
+  finish({ date: dayInWeek(weekKey(todayISO()), 5), sets: [] }, meta);
+}
+
 function planCard() {
   const today = new Date().getDay(), day = planDay ?? today;
   return `<section class="mod"><div class="mod-h"><h2>${DAY_NAMES[day]}${day === today ? ' · today' : ''}</h2><span class="lbl">Weekly plan</span></div>
-    <div class="chips">${Object.entries(PLAN_DAYS).map(([d, n]) => `<button type="button" class="${+d === day ? 'on' : ''}" data-act="planday" data-day="${d}">${n}</button>`).join('')}</div>
+    <div class="chips">${WEEK_DAYS.map(d => `<button type="button" class="${d === day ? 'on' : ''} ${PLAN_DAYS[d] ? '' : CHECKINS[d]?.optional ? 'opt' : 'team'}" data-act="planday" data-day="${d}" aria-label="${DAY_NAMES[d]}">${SHORT[d].slice(0, 2)}</button>`).join('')}</div>
+    <p class="lbl legend">Solid = solo boxes · dashed = boxing class · dotted = optional</p>
     ${planBody(day)}</section>`;
 }
 function pickMove(ex, rx) {
@@ -690,7 +867,7 @@ function bossCard(b) {
   const days = b.due ? Math.round((parseISO(b.due) - parseISO(todayISO())) / 864e5) : null;
   return `<div class="quest ${pct >= 100 ? 'done' : ''}">
     ${pct >= 100 ? '<span class="stamp">COMPLETE</span>' : ''}
-    <div class="row between"><span class="qname">${esc(b.name)}</span>${tab === 'quests' ? `<button class="x" data-act="delboss" data-id="${b.id}" aria-label="Delete boss">×</button>` : ''}</div>
+    <div class="row between"><span class="qname">${esc(b.name)}${b.starter ? ' <span class="chip ghost" style="font-size:10px">STARTER</span>' : ''}</span>${tab === 'quests' ? `<span class="row" style="gap:0">${b.beaten ? '' : `<button class="x" data-act="editboss" data-id="${b.id}" aria-label="Edit boss" title="Edit">✎</button>`}<button class="x" data-act="delboss" data-id="${b.id}" aria-label="Delete boss">×</button></span>` : b.starter ? '<button class="x" data-tab="quests" title="Edit in Quests">✎</button>' : ''}</div>
     <div class="lbl" style="margin-top:4px">${esc(b.ex)} · ${bw ? `${b.r} reps` : `${b.w} ${S.unit} × ${b.r}`}</div>
     ${bar(pct, pct >= 100 ? '' : 'orange')}
     <div class="row between lbl"><span>Best ${bw ? `${best} reps` : `${best} ${S.unit}`}</span><span>${b.beaten ? `Beat ${shortDate(b.beaten)}` : days != null ? (days >= 0 ? `${days}d left` : `${-days}d over`) : `+${XP.boss} XP`}</span></div>
@@ -723,10 +900,14 @@ function bountiesSide() {
     body = `<div class="bounty ${done ? 'done' : ''}"><span class="box">${done ? ICON.check : ''}</span><span class="t grow">${NO_SET_DAYS[today]}</span></div>`;
   } else body = '<p class="small muted">No bounty today. Rest counts as training.</p>';
   const ticks = Object.entries(PLAN_DAYS).map(([d, name]) => { const ok = sessionOn(dayInWeek(wk, +d)); return `<span class="tick ${ok ? 'done' : ''}">${ok ? '✓ ' : ''}${name.toUpperCase()}</span>`; }).join('');
+  const pCount = PERFECT_DAYS.filter(d => sessionOn(dayInWeek(wk, d))).length, perfectDone = S.perfectWeeks.includes(wk);
   const waiting = S.bonuses.filter(b => !b.claimed).map(b => `<div class="prize">${bonusHTML(b)}<br><button class="btn sm lime" data-act="claim" data-week="${b.week}" style="margin-top:8px">Claimed it</button></div>`).join('');
   return `<section class="mod"><div class="mod-h"><h3>Daily bounties</h3><span class="chip ghost">${DAY_NAMES[today].slice(0, 3).toUpperCase()}</span></div>
     ${body}
-    <div class="lbl" style="margin-top:14px">This week · all four = treat</div><div class="ticks">${ticks}</div>${waiting}</section>`;
+    <div class="lbl" style="margin-top:14px">This week · all four = treat + ${XP.lockIn} XP lock-in</div><div class="ticks">${ticks}</div>
+    ${armorStatus()}
+    <div class="lbl" style="margin-top:14px">Perfect week · Mon–Sat incl. boxing · ${pCount}/6${perfectDone ? ' · DONE' : ` · +${XP.perfect} XP`}</div>${bar(pCount / 6 * 100, perfectDone ? '' : 'cobalt')}
+    ${waiting}</section>`;
 }
 
 /* ---------- Fight rounds ---------- */
@@ -774,14 +955,15 @@ function tTick() {
 let restBeeped = false, lastStep = 0;
 function renderRest() {
   const rb = $('#restbar'), pill = $('#comboPill'), st = comboState();
-  pill.textContent = comboText(st.step);
-  pill.className = 'combo' + (st.step === 3 ? ' fire' : st.step > 0 ? ' hot' : '');
+  const step = condLive() ? C.step : st.step;
+  pill.textContent = comboText(step);
+  pill.className = 'combo' + (step === 3 ? ' fire' : step > 0 ? ' hot' : '');
   if (!S.current || tab !== 'train') { rb.hidden = true; return; }
   rb.hidden = false;
   let t, cls;
   if (st.left == null) { t = 'LOG A SET TO START REST'; cls = 'over'; }
   else if (st.left > 0) { t = `REST ${fmt2(st.left)}`; cls = ''; }
-  else if (st.alive) { t = `GO! COMBO ${fmt2(GRACE + st.left)}`; cls = 'go'; }
+  else if (st.alive) { t = `GO! COMBO ${fmt2(st.grace + st.left)}`; cls = 'go'; }
   else { t = 'READY'; cls = 'over'; }
   const opts = [60, 90, 120, 180].map(v => `<option value="${v}" ${v === S.restSec ? 'selected' : ''}>${v}S</option>`).join('');
   rb.innerHTML = `<div class="in"><span class="t ${cls}">${t}</span><span class="row"><select id="restSel" aria-label="Rest length">${opts}</select><span class="m ${st.step === 3 ? 'fire' : ''} ${st.step > lastStep ? 'bump' : ''}">${COMBO[st.step].toFixed(1)}x</span></span></div>`;
@@ -797,8 +979,10 @@ setInterval(() => {
 /* ---------- Quests ---------- */
 function viewQuests() {
   const skills = S.skills.map(k => `<div class="skill ${k.done ? 'done' : ''}">
-      <input type="checkbox" data-act="skill" data-id="${k.id}" ${k.done ? 'checked' : ''} aria-label="${esc(k.name)}"><span class="t grow">${esc(k.name)}</span>
-      <span class="mono small">+${XP.skill}</span><button class="x" data-act="delskill" data-id="${k.id}" aria-label="Delete skill">×</button></div>`).join('');
+      <input type="checkbox" data-act="skill" data-id="${k.id}" ${k.done ? 'checked' : ''} aria-label="${esc(k.name)}">${editSkill === k.id
+        ? `<form id="skillEdit" class="row grow"><input id="skEdit" value="${esc(k.name)}" required><button class="btn sm lime">Save</button></form>`
+        : `<span class="t grow">${esc(k.name)}</span><span class="mono small">+${XP.skill}</span><button class="x" data-act="editskill" data-id="${k.id}" aria-label="Edit skill" title="Edit">✎</button>`}<button class="x" data-act="delskill" data-id="${k.id}" aria-label="Delete skill">×</button></div>`).join('');
+  const eb = S.bosses.find(b => b.id === editBoss);
   const got = ACH.filter(a => S.ach[a.id]).length;
   const n = currentFullStreak(), toBig = BIG_EVERY - (n % BIG_EVERY);
   return `<div class="bento">
@@ -810,11 +994,12 @@ function viewQuests() {
         <p class="small muted">Pick a test with a deadline. Hit it in any logged set to win.</p>
         ${S.bosses.map(bossCard).join('')}
         <form id="bossForm" class="form">
-          <input id="bName" placeholder="Boss name, e.g. The Goblet Golem" required>
-          <input id="bEx" list="exlist" placeholder="Exercise" autocomplete="off" required>
-          <div class="two"><input id="bW" type="number" inputmode="decimal" step="any" min="0" placeholder="${S.unit} (blank = BW)"><input id="bR" type="number" inputmode="numeric" min="1" placeholder="Reps" required></div>
-          <label class="lbl" for="bDue">Deadline (optional)</label><input id="bDue" type="date">
-          <button class="btn orange xl">Summon boss</button>
+          ${eb ? `<div class="lbl">Editing ${esc(eb.name)}</div>` : ''}
+          <input id="bName" placeholder="Boss name, e.g. The Goblet Golem" value="${esc(eb?.name || '')}" required>
+          <input id="bEx" list="exlist" placeholder="Exercise" autocomplete="off" value="${esc(eb?.ex || '')}" required>
+          <div class="two"><input id="bW" type="number" inputmode="decimal" step="any" min="0" placeholder="${S.unit} (blank = BW)" value="${eb && +eb.w ? eb.w : ''}"><input id="bR" type="number" inputmode="numeric" min="1" placeholder="Reps" value="${eb?.r || ''}" required></div>
+          <label class="lbl" for="bDue">Deadline (optional)</label><input id="bDue" type="date" value="${eb?.due || ''}">
+          <button class="btn orange xl">${eb ? 'Save boss' : 'Summon boss'}</button>${eb ? '<button type="button" class="btn" data-act="canceledit">Cancel</button>' : ''}
         </form></section>
       <section class="mod"><div class="mod-h"><h2>Achievements</h2><span class="chip">${got}/${ACH.length}</span></div>
         <div class="ach">${ACH.map(a => `<div class="badge ${S.ach[a.id] ? 'on' : ''}">${S.ach[a.id] ? '<span class="stamp" style="font-size:11px;top:8px;animation:none">GOT IT</span>' : ''}${ICON.medal(!!S.ach[a.id])}<b>${a.name}</b><span class="small">${a.desc}</span></div>`).join('')}</div></section>
@@ -823,7 +1008,8 @@ function viewQuests() {
       <section class="mod dark"><div class="mod-h"><h3>Full-week streak</h3><span class="chip">${n} WK</span></div>
         <div class="ticks">${Object.entries(PLAN_DAYS).map(([d, name]) => { const ok = sessionOn(dayInWeek(weekKey(todayISO()), +d)); return `<span class="tick ${ok ? 'done' : ''}">${name.toUpperCase()}</span>`; }).join('')}</div>
         ${bar((BIG_EVERY - toBig) / BIG_EVERY * 100)}
-        <p class="small muted">Log all four on their own days for a treat under $10. ${toBig === 1 ? 'The next full week' : `${toBig} more full weeks in a row`} earns a prize ${PRIZE_CAPS[prizeTier(n + toBig)]}.</p></section>
+        <p class="small muted">Log all four on their own days for a treat under $10 and +${XP.lockIn} XP. ${toBig === 1 ? 'The next full week' : `${toBig} more full weeks in a row`} earns a prize ${PRIZE_CAPS[prizeTier(n + toBig)]} and Streak Armor.</p>
+        ${armorStatus()}</section>
     </div></div>`;
 }
 
@@ -836,6 +1022,7 @@ function viewRewards() {
   return `<div class="bento">
     <div class="col">
       <section class="mod"><div class="mod-h"><h2>Level-up rewards</h2><span class="chip">YOU’RE LV ${L}</span></div>
+        <p class="small muted">Level 2 at ${LEVEL_COSTS[0]} XP, level 3 at ${LEVEL_COSTS[0] + LEVEL_COSTS[1]} XP, then every ${LATE_LEVEL_COST.toLocaleString()} XP.</p>
         <details><summary>All ${S.rewards.length} rewards</summary>${tickets(S.rewards, 'ink', 2)}</details></section>
       <section class="mod"><div class="mod-h"><h2>Loot deck</h2><span class="chip ghost">${S.lootOpened} OPENED</span></div>
         <p class="small muted">Free treats. After every session: Common 70%, Uncommon 25%, Rare 5%.</p>
@@ -874,7 +1061,7 @@ function viewHistory() {
     const top = x.sets.filter(s => +s.w > 0).sort((a, b) => score(b) - score(a))[0];
     return `<div class="tcard ${x.prs ? 'pr' : ''}"><div class="head"><span>${prettyDate(x.date).toUpperCase()}</span><span>+${x.xp} XP</span></div>
       <div class="body">
-        ${x.label ? `<div class="top">${esc(x.label)}</div><div class="lbl">Marked done</div>` : `
+        ${x.label ? `<div class="top">${esc(x.label)}</div><div class="lbl">${x.rounds != null ? `${x.rounds} rounds` : (x.tags || []).join(' · ') || 'Logged'}</div>` : `
         <div><div class="lbl">Volume</div><div class="big">${Math.round(vol(x)).toLocaleString()}<span class="lbl"> ${S.unit}</span></div></div>
         <div><div class="lbl">Top lift</div><div class="top">${top ? `${esc(top.ex)} <span class="mono">${top.w}×${top.r}</span>` : 'Bodyweight'}</div></div>
         <div class="row lbl"><span>${x.sets.length} sets</span>${x.prs ? `<span class="chip orange">${x.prs} PR</span>` : ''}</div>`}
@@ -899,37 +1086,57 @@ function viewHistory() {
 }
 
 /* ---------- actions ---------- */
-function finish(c = S.current, label) {
-  const before = level(S.xp), keys = prKeysOf(c);
+function levelUps() {
+  const L = level(S.xp), out = [];
+  for (let l = S.levelSeen + 1; l <= L; l++) out.push(`<div class="note lime"><b>LEVEL ${l}!</b> You’ve earned: <b>${esc(S.rewards[l - 2] || 'a treat of your choice')}</b></div>`);
+  if (L > S.levelSeen) { S.levelSeen = L; save(); }
+  return out.join('');
+}
+const CHEST_SVG = `<svg viewBox="0 0 120 96" aria-hidden="true"><rect x="12" y="40" width="96" height="48" fill="#CCFF00" stroke="#121212" stroke-width="4"/><rect x="52" y="48" width="16" height="16" fill="#121212"/><path d="M12 64h96" stroke="#121212" stroke-width="4"/><g class="lid"><path d="M12 40v-14q48-22 96 0v14z" fill="#FF4D00" stroke="#121212" stroke-width="4"/></g></svg>`;
+
+// meta: { label, xp (replaces the set-based total), rounds, tags, comboBonus }
+function finish(c = S.current, meta = {}) {
+  const label = meta.label, keys = prKeysOf(c);
   c.sets.forEach(s => { const k = prKey(s), v = score(s); if (S.prs[k] == null || v > S.prs[k]) S.prs[k] = v; });
-  let xp = XP.session + c.sets.reduce((a, s) => a + setXP(s), 0) + keys.size * XP.pr;
-  const comboBonus = c.sets.reduce((a, s) => a + setXP(s) - XP.set, 0);
+  let xp = meta.xp ?? (XP.session + c.sets.reduce((a, s) => a + setXP(s), 0) + keys.size * XP.pr);
+  const comboBonus = meta.comboBonus ?? c.sets.reduce((a, s) => a + setXP(s) - XP.set, 0);
   const beaten = [];
   S.bosses.forEach(b => {
     if (b.beaten) return;
     const bw = !(+b.w > 0);
     if (c.sets.some(s => norm(s.ex) === norm(b.ex) && +s.r >= +b.r && (bw || (+s.w || 0) >= +b.w))) { b.beaten = todayISO(); beaten.push(b); xp += XP.boss; }
   });
+  let surgeUsed = false;
+  const si = S.perks.findIndex(p => p.type === 'surge');
+  if (si > -1) { S.perks.splice(si, 1); xp += XP.surge; surgeUsed = true; }
   const sets = c.sets.map(({ ex, w, r, combo }) => combo > 1 ? { ex, w, r, combo } : { ex, w, r });
-  S.sessions.push({ id: uid(), date: c.date, sets, xp, prs: keys.size, ...(label && { label }) });
+  S.sessions.push({ id: uid(), date: c.date, sets, xp, prs: keys.size, ...(label && { label }), ...(meta.rounds != null && { rounds: meta.rounds }), ...(meta.tags?.length && { tags: meta.tags }) });
   S.prCount += keys.size; S.xp += xp;
   if (c === S.current) S.current = null;
-  const bonus = awardBonus(c.date);
+  const bonus = awardBonus(c.date), perfect = awardPerfect(c.date);
   const loot = drawLoot();
   S.lootOpened++;
+  let lootText = loot.text;
+  if (loot.perk === 'shield') {
+    if (S.armor < 1) { S.armor = 1; lootText = 'Streak Shield: you now hold 1 Streak Armor'; }
+    else { S.xp += XP.shield; lootText = `Streak Shield: armor already full, so +${XP.shield} XP`; }
+  } else if (loot.perk) S.perks.push({ type: loot.perk, on: todayISO() });
   const fresh = checkAch();
   save(); render();
-  const after = level(S.xp), ups = [];
-  for (let l = before + 1; l <= after; l++) ups.push(`<div class="note lime"><b>LEVEL ${l}!</b> You’ve earned: <b>${esc(S.rewards[l - 2] || 'a treat of your choice')}</b></div>`);
+  const total = xp + (bonus ? XP.lockIn : 0) + (perfect ? XP.perfect : 0) + fresh.length * XP.achievement;
+  const sub = label ? (meta.rounds != null ? `${label} · ${meta.rounds} rounds` : [label, ...(meta.tags || [])].join(' · ')) : `${c.sets.length} sets`;
   const m = $('#modal');
   m.innerHTML = `<div class="lbl" style="text-align:center">Session complete</div>
-    <div class="big-xp">+${xp + fresh.length * XP.achievement} XP</div>
-    <div class="lbl" style="text-align:center">${esc(label || `${c.sets.length} sets`)}${keys.size ? ` · ${keys.size} PR${keys.size > 1 ? 's' : ''}` : ''}${comboBonus ? ` · +${comboBonus} combo` : ''}</div>
+    <div class="big-xp">+${total} XP</div>
+    <div class="lbl" style="text-align:center">${esc(sub)}${keys.size ? ` · ${keys.size} PR${keys.size > 1 ? 's' : ''}` : ''}${comboBonus ? ` · +${comboBonus} combo` : ''}</div>
+    ${surgeUsed ? `<div class="note">XP Surge used: +${XP.surge} XP</div>` : ''}
     ${beaten.map(b => `<div class="note orange">Boss defeated: <b>${esc(b.name)}</b> +${XP.boss} XP</div>`).join('')}
     ${fresh.map(a => `<div class="note">Achievement: <b>${a.name}</b> +${XP.achievement} XP</div>`).join('')}
-    ${ups.join('')}
-    ${bonus ? `<div class="note lime">${bonusHTML(bonus)}</div>` : ''}
-    <div class="loot" id="lootCard"><div class="inner"><div class="face front">Tap to open your loot</div><div class="face back ${loot.tier}"><div><span class="tier">${TIER_LABEL[loot.tier]}</span>${esc(loot.text)}</div></div></div></div>
+    ${levelUps()}
+    ${perfect ? `<div class="note gold"><b>PERFECT WEEK!</b> Every day Mon–Sat. +${XP.perfect} XP</div>` : ''}
+    ${bonus ? `<div class="note lime"><b>FULL WEEK LOCKED IN</b> +${XP.lockIn} XP${bonus.armor ? ' · <b>Streak Armor earned</b>' : ''}</div>
+      <div class="chest" id="chest">${CHEST_SVG}<span class="hint">Tap to unlock your treat</span><div class="in">${chestHTML(bonus)}</div></div>` : ''}
+    <div class="loot" id="lootCard"><div class="inner"><div class="face front">Tap to open your loot</div><div class="face back ${loot.tier} ${loot.perk ? 'perk' : ''}"><div><span class="tier">${loot.perk ? 'PERK · ' : ''}${TIER_LABEL[loot.tier]}</span>${esc(lootText)}</div></div></div></div>
     <button class="btn ink xl" data-act="closemodal">Nice</button>`;
   m.showModal(); beep(660); setTimeout(() => beep(990), 150);
 }
@@ -937,11 +1144,22 @@ function finish(c = S.current, label) {
 // Weighted draw: pick a tier first, then a random card from it.
 const TIER_WEIGHT = { common: 70, uncommon: 25, rare: 5 };
 const TIER_LABEL = { common: 'Common', uncommon: '✦ Uncommon', rare: '★ Rare ★' };
+// In-game perks mixed into the loot deck alongside the free treats.
+const PERKS = {
+  surge:  { name: 'XP Surge',       desc: `+${XP.surge} bonus XP on your next session`, short: 'next session', tier: 'uncommon' },
+  grace:  { name: 'Extended Grace', desc: `+${EXTRA_GRACE}s combo grace on your next lifting session`, short: 'next lift', tier: 'uncommon' },
+  shield: { name: 'Streak Shield',  desc: `1 Streak Armor, or +${XP.shield} XP if you already hold one`, short: '', tier: 'rare' },
+};
+const PERK_SHARE = { uncommon: 0.5, rare: 1 / 3 };   // chance a draw from that tier is a perk instead of a treat
 function drawLoot() {
   const tiers = Object.keys(TIER_WEIGHT).filter(t => S.lootTiers[t]?.length);
   if (!tiers.length) return { tier: 'common', text: 'The loot deck is empty.' };
   let r = Math.random() * tiers.reduce((a, t) => a + TIER_WEIGHT[t], 0), tier = tiers[0];
   for (const t of tiers) { r -= TIER_WEIGHT[t]; if (r < 0) { tier = t; break; } }
+  if (Math.random() < (PERK_SHARE[tier] || 0)) {
+    const opts = Object.keys(PERKS).filter(k => PERKS[k].tier === tier), perk = opts[Math.floor(Math.random() * opts.length)];
+    return { tier, perk, text: `${PERKS[perk].name}: ${PERKS[perk].desc}` };
+  }
   const deck = S.lootTiers[tier];
   return { tier, text: deck[Math.floor(Math.random() * deck.length)] };
 }
@@ -969,9 +1187,26 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-tab]');
   if (t) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
   const lc = e.target.closest('#lootCard'); if (lc) { lc.classList.add('flip'); return; }
+  const ch = e.target.closest('#chest'); if (ch && !ch.classList.contains('open')) { ch.classList.add('open'); beep(784, .1); setTimeout(() => beep(1046, .25), 120); buzz([60, 40, 120]); return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
-  if (act === 'start') { S.current = { date: todayISO(), sets: [], combo: 0, lastAt: null }; save(); render(); }
+  if (act === 'start') {
+    const g = S.perks.findIndex(p => p.type === 'grace');
+    S.current = { date: todayISO(), sets: [], combo: 0, lastAt: null, grace: g > -1 ? EXTRA_GRACE : 0 };
+    if (g > -1) { S.perks.splice(g, 1); toast(`Extended Grace on: +${EXTRA_GRACE}s combo window`); }
+    save(); render();
+  }
+  else if (act === 'checkin') checkIn(+a.dataset.day);
+  else if (act === 'citag') { const t = a.dataset.tag; ciTags.has(t) ? ciTags.delete(t) : ciTags.add(t); render(); }
+  else if (act === 'cstart') cStart();
+  else if (act === 'cpause') cPause();
+  else if (act === 'cresume') cResume();
+  else if (act === 'cfinish') cFinish();
+  else if (act === 'armor') { if (S.armor > 0) { S.armor = 0; S.armoredWeeks.push(a.dataset.week); save(); render(); toast('Streak protected'); } }
+  else if (act === 'armorskip') { S.armorSkipped.push(a.dataset.week); save(); render(); }
+  else if (act === 'editboss') { editBoss = a.dataset.id; render(); $('#bossForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  else if (act === 'canceledit') { editBoss = null; render(); }
+  else if (act === 'editskill') { editSkill = a.dataset.id; render(); $('#skEdit')?.focus(); }
   else if (act === 'adj') {
     const f = $('#' + a.dataset.f), d = +a.dataset.d;
     const v = Math.max(0, (parseFloat(f.value) || 0) + d);
@@ -981,7 +1216,6 @@ document.addEventListener('click', e => {
   else if (act === 'delset') { S.current.sets.splice(+a.dataset.i, 1); save(); keepDraft = true; render(); }
   else if (act === 'cancel') { if (confirmLite(a, 'Tap again')) { S.current = null; save(); render(); } }
   else if (act === 'finish') finish();
-  else if (act === 'markdone') { if (confirmLite(a, 'Tap again to confirm')) { const d = +a.dataset.day; finish({ date: dayInWeek(weekKey(todayISO()), d), sets: [] }, NO_SET_DAYS[d]); } }
   else if (act === 'claim') { const b = S.bonuses.find(b => b.week === a.dataset.week); if (b) { b.claimed = true; save(); render(); toast('Enjoy it!'); } }
   else if (act === 'closemodal') $('#modal').close();
   else if (act === 'planday') { planDay = +a.dataset.day; keepDraft = true; render(); }
@@ -998,7 +1232,7 @@ document.addEventListener('click', e => {
   }
   else if (act === 'backup') backup();
   else if (act === 'import') $('#importFile').click();
-  else if (act === 'reset') { if (confirmLite(a, 'Tap again to erase')) { S = { ...DEFAULTS(), restSec: 90 }; shownXP = null; save(); render(); toast('Fresh start'); } }
+  else if (act === 'reset') { if (confirmLite(a, 'Tap again to erase')) { S = { ...DEFAULTS(), restSec: 90, levelSeen: 1 }; shownXP = null; save(); render(); toast('Fresh start'); } }
 });
 
 // "Tap twice to confirm" instead of browser confirm() dialogs
@@ -1014,8 +1248,14 @@ document.addEventListener('submit', e => {
   const id = e.target.id;
   if (id === 'setForm') logSet();
   else if (id === 'bossForm') {
-    S.bosses.push({ id: uid(), name: $('#bName').value.trim(), ex: $('#bEx').value.trim(), w: parseFloat($('#bW').value) || 0, r: parseInt($('#bR').value, 10) || 1, due: $('#bDue').value || null, beaten: null });
-    save(); render(); toast('A boss appears');
+    const vals = { name: $('#bName').value.trim(), ex: $('#bEx').value.trim(), w: parseFloat($('#bW').value) || 0, r: parseInt($('#bR').value, 10) || 1, due: $('#bDue').value || null };
+    const b = S.bosses.find(b => b.id === editBoss);
+    if (b) { Object.assign(b, vals); delete b.starter; editBoss = null; save(); render(); toast('Boss updated'); }
+    else { S.bosses.push({ id: uid(), ...vals, beaten: null }); save(); render(); toast('A boss appears'); }
+  } else if (id === 'skillEdit') {
+    const k = S.skills.find(k => k.id === editSkill), v = $('#skEdit').value.trim();
+    if (k && v) { k.name = v; delete k.starter; }
+    editSkill = null; save(); render();
   } else if (id === 'skillForm') {
     S.skills.push({ id: uid(), name: $('#skName').value.trim(), done: false }); save(); render();
   }
@@ -1028,12 +1268,32 @@ document.addEventListener('change', e => {
   else if (el.id === 'tWork') { T.work = +el.value; updTimer(); }
   else if (el.id === 'tRest') { T.rest = +el.value; }
   else if (el.id === 'importFile' && el.files[0]) {
-    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt) }; LIST_KEYS.forEach(k => { S[k] = DEFAULTS()[k]; }); if (!S.restSec) S.restSec = 90; shownXP = null; save(); render(); toast('Backup restored'); })
+    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt) }; LIST_KEYS.forEach(k => { S[k] = DEFAULTS()[k]; }); if (!S.restSec) S.restSec = 90; if (S.levelSeen == null) S.levelSeen = level(S.xp); shownXP = null; save(); render(); toast('Backup restored'); })
       .catch(() => toast('That file didn’t look like a backup'));
   }
 });
 
+// Give the long loop something to chase on day one. Runs once; everything stays editable.
+function seedStarters() {
+  if (S.starterSeeded) return;
+  if (!S.bosses.some(b => !b.beaten)) {
+    const best = bestAt('Goblet squat', 6), bump = S.unit === 'kg' ? 2 : 5;
+    S.bosses.push({ id: uid(), name: 'The Goblet Golem', ex: 'Goblet squat', w: (best || (S.unit === 'kg' ? 12 : 25)) + bump, r: 6, due: addDays(todayISO(), 28), beaten: null, starter: true });
+  }
+  if (!S.skills.some(k => !k.done)) ['Strict pull-up', '20 strict push-ups', '60-second hollow hold'].forEach(name => S.skills.push({ id: uid(), name, done: false, starter: true }));
+  S.starterSeeded = true; save();
+}
+seedStarters();
 render();
+// Celebrate levels reached under the new, faster early curve.
+(function () {
+  const ups = levelUps(); if (!ups) return;
+  const m = $('#modal');
+  m.innerHTML = `<div class="lbl" style="text-align:center">New level curve</div><h2 style="text-align:center;margin:8px 0">You leveled up</h2>
+    <p class="small" style="text-align:center">Early levels now come faster, so your XP counts for more.</p>${ups}
+    <button class="btn ink xl" data-act="closemodal">Nice</button>`;
+  try { m.showModal(); } catch (e) {}
+})();
 </script>
 </body>
 </html>

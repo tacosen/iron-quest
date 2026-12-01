@@ -3,14 +3,16 @@
 A gamified weightlifting tracker in a single HTML file. No accounts, no server, no build step.
 
 ## Features
-- **XP & levels**: +10 per session, +1 per set (combo up to 2x), +10 per PR, +25 per achievement, +50 per skill, +100 per boss. Level up every 700 XP (roughly every 6 weeks).
+- **XP & levels**: +10 per lifting session, +1 per set (combo up to 2x), +10 per PR, +25 per achievement, +50 per skill, +100 per boss. Level 2 at 300 XP, level 3 at 800, then every 1,200 XP (roughly every 5–6 weeks).
 - **PR detection**: tracks estimated 1RM per exercise (Epley formula); bodyweight moves track reps.
 - **Weekly streak**: one automatic freeze per month covers a single missed week.
-- **Full-week streak bonus**: log Tuesday, Thursday, Friday and Saturday in one week for a treat under $10; every 4th full week in a row earns a bigger prize that grows with the streak.
-- **Loot drop**: draw a random free treat after every session.
-- **Daily workouts**: a repeating plan for Tuesday, Thursday, Friday and Saturday.
-- **Boss fights**: set a target lift and deadline; beat it in a logged set.
-- **Skill tree**: custom skills to unlock.
+- **Full-week streak bonus**: log Tuesday, Thursday, Friday and Saturday in one week for a treat under $10 and a +15 XP Full Week Lock-In, opened from a treasure chest; every 4th full week in a row earns a bigger prize that grows with the streak.
+- **Streak Armor**: earn one every 4 full weeks in a row (hold 1 at a time). Spend it on a missed week to keep the streak; that week earns no treat.
+- **Perfect Week**: log every day Monday to Saturday, boxing included, for +25 XP.
+- **Loot drop**: draw a random free treat after every session. Some cards are perks instead: XP Surge (+15 XP next session), Extended Grace (+60s combo window next lift) and the rare Streak Shield (1 Streak Armor, or +50 XP if you already hold one).
+- **Weekly plan**: boxing class check-ins on Monday and Wednesday (+25 XP), lifting on Tuesday and Thursday, conditioning intervals on Friday that log each round with a combo (about 30 XP), weight management on Saturday (+10 XP), and optional Sunday sparring (+15 XP).
+- **Boss fights**: set a target lift and deadline; beat it in a logged set. A starter boss is added if none is open.
+- **Skill tree**: bodyweight, dumbbell, band and pull-up bar skills to unlock; edit any of them.
 - **Fight-round timer**: boxing-style work/rest rounds with beeps and vibration.
 - **Backup**: one tap saves your progress as a JSON file, with a weekly reminder; Import restores it. Data lives in your browser's localStorage.
 
