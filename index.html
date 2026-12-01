@@ -271,7 +271,7 @@ dialog::backdrop{background:#121212B3}
     <div class="wordmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M8 12h8M4 8v8M7 6v12M17 6v12M20 8v8"/></svg>IRON QUEST</div>
     <div class="combo" id="comboPill">COMBO 1.0x XP</div>
   </div>
-  <div class="xpbar" id="xpbar"><i style="width:0"></i><div class="in"><span id="lvlLabel">LV 1</span><span><span class="xproll" id="xpNum">0</span> / <span id="xpCost">300</span> XP</span></div></div>
+  <div class="xpbar" id="xpbar"><i style="width:0"></i><div class="in"><span id="lvlLabel">LV 1</span><span><span class="xproll" id="xpNum">0</span> / <span id="xpCost">450</span> XP</span></div></div>
 </header>
 <main id="main"></main>
 <div class="restbar" id="restbar" hidden></div>
@@ -293,7 +293,7 @@ dialog::backdrop{background:#121212B3}
 
 const KEY = 'ironquest.v1';
 // Leveling: the first levels come quickly, then every level costs the same.
-const LEVEL_COSTS = [300, 500];                       // XP for level 1→2, then 2→3
+const LEVEL_COSTS = [450, 500];                       // XP for level 1→2, then 2→3
 const LATE_LEVEL_COST = 1200;                         // every level after that
 const OLD_XP_PER_LEVEL = 700;                         // the old flat curve, used once to spot levels skipped by the switch
 const BIG_EVERY = 4;                                  // every 4th full week in a row earns a bigger prize
