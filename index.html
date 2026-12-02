@@ -307,6 +307,24 @@ dialog::backdrop{background:#121212B3}
 .xproll{display:inline-block}
 .xproll.bump{animation:bump .5s var(--spring)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- phone fit: thumb-size targets, no iOS zoom, no wrapping bars ---------- */
+.x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.ghostlink{padding:12px 2px}                          /* taller tap area; inline padding doesn't move the text */
+summary{min-height:44px}
+.skill{min-height:52px}
+.skill input[type=checkbox]{width:32px;height:32px}
+.chips{gap:4px}
+.restbar .btn{min-height:44px}
+.restbar select{font-size:16px;min-height:44px}       /* under 16px, iPhones zoom the page when a field is tapped */
+.restbar .t{padding:10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.timer select{font-size:16px}
+.gtarget a{min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:400px){
+  .restbar .t{font-size:17px}
+  .restbar .in{gap:8px;padding:8px 10px}
+  #guide .tbtn{width:40px}
+}
 </style>
 </head>
 <body>
@@ -958,7 +976,7 @@ function sessionModule() {
       <button class="btn lime xl">Log set ✓</button>
     </form>
     ${setsList(c, prs)}
-    <div class="row"><button class="btn" data-act="cancel">Discard</button><button class="btn orange grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot</button></div>
+    <div class="row"><button class="btn" data-act="cancel">Discard</button><button class="btn orange grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish · loot</button></div>
   </section>`;
 }
 
@@ -968,7 +986,7 @@ const setsList = (c, prs = sessionPRs(c)) => `<ol class="sets">${c.sets.map((s, 
 function guideCard(c) {
   const steps = stepsFor(c.day), st = stepOf(c), prs = sessionPRs(c);
   const logged = `<details class="logged"><summary>Logged sets · ${c.sets.length}</summary>${setsList(c, prs)}</details>`;
-  const ends = `<div class="row" style="margin-top:12px"><button class="btn" data-act="cancel">Discard</button><button class="btn orange grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot</button></div>`;
+  const ends = `<div class="row" style="margin-top:12px"><button class="btn" data-act="cancel">Discard</button><button class="btn orange grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish · loot</button></div>`;
   if (!st) return `<section class="mod lime" id="guide"><div class="mod-h"><h2>Workout complete</h2><span class="chip">+${previewXP(c)} XP</span></div>
     <p><b>Every move is done. Nice work.</b></p>
     <button class="btn ink xl" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot</button>
@@ -1233,7 +1251,7 @@ function renderRest() {
   rb.hidden = false;
   let t, cls;
   if (S.current.hold && stepOf(S.current)) { t = `NEXT ${stepOf(S.current).code} · NO REST`; cls = 'go'; }
-  else if (st.left == null) { t = 'LOG A SET TO START REST'; cls = 'over'; }
+  else if (st.left == null) { t = 'READY'; cls = 'over'; }
   else if (st.left > 0) { t = `REST ${fmt2(st.left)}`; cls = ''; }
   else if (st.alive) { t = `GO! COMBO ${fmt2(st.grace + st.left)}`; cls = 'go'; }
   else { t = 'READY'; cls = 'over'; }
