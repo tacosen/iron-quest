@@ -169,6 +169,22 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 .mod-sub{margin:0 0 12px}
 .plan-fold{margin-top:12px}
 
+/* ---------- round two ---------- */
+.btn.xl.wrap{font-size:clamp(15px,4.6vw,21px);white-space:normal;line-height:1.15;padding-left:10px;padding-right:10px}
+.chips button{position:relative}
+.chips button.done::after{content:'✓';position:absolute;top:2px;right:5px;font-family:var(--mono);font-size:11px;font-weight:800;color:var(--ink)}
+.mod.lime .tag.on{background:var(--ink);color:var(--lime)}
+.altform{margin-top:10px;padding-top:10px;border-top:2px dashed var(--ink)}
+.altform input{margin:4px 0 12px}
+.side{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted);margin-left:6px;vertical-align:2px;letter-spacing:.04em}
+.last{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.restbar .t{cursor:pointer}
+.restbar .btn{min-height:36px;padding:2px 10px;font-size:13px;box-shadow:none;border-color:#F4F4F0;color:#F4F4F0;background:transparent}
+.restbar .btn:disabled{opacity:.35}
+.swaplist{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.swaplist .btn{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.swaplist .eq{font-family:var(--mono);font-size:11px;background:var(--lime);border:2px solid var(--ink);padding:1px 6px;white-space:nowrap}
+
 /* ---------- guided workout ---------- */
 #guide{scroll-margin-top:76px}
 @media (max-width:520px){
@@ -271,7 +287,7 @@ nav.tabs .in{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:
 .tab.on{background:var(--lime);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 
 /* ---------- modal & toast ---------- */
-dialog{border:var(--b);box-shadow:6px 6px 0 var(--ink);background:var(--paper);color:var(--ink);padding:20px;width:min(92vw,440px);border-radius:0}
+dialog{border:var(--b);box-shadow:6px 6px 0 var(--ink);background:var(--paper);color:var(--ink);padding:20px;width:min(92vw,440px);border-radius:0;max-height:88vh;max-height:88dvh;overflow-y:auto}
 dialog::backdrop{background:#121212B3}
 .big-xp{font-family:var(--mono);font-weight:800;font-size:52px;text-align:center;line-height:1;margin:8px 0}
 .note{border:var(--b);padding:10px 12px;margin:10px 0;background:var(--bg)}
@@ -459,7 +475,7 @@ const level = xp => levelInfo(xp).L;
 const e1rm = (w, r) => r <= 1 ? w : w * (1 + r / 30);           // Epley estimate
 const prKey = s => norm(s.ex) + ((+s.w > 0) ? '' : '|bw');        // bodyweight sets track reps
 const score = s => (+s.w > 0) ? e1rm(+s.w, +s.r) : +s.r;
-const vol = sess => sess.sets.reduce((a, s) => a + (+s.w || 0) * (+s.r || 0), 0);
+const vol = sess => sess.sets.reduce((a, s) => a + (+s.w || 0) * (+s.r || 0) * (s.each ? 2 : 1), 0);   // one-sided sets count both sides
 const setXP = s => Math.round(XP.set * (s.combo || 1));
 
 function sessionPRs(c) {
@@ -568,7 +584,7 @@ const ACH = [
   { id: 'pr10',    name: 'PR Machine',       desc: 'Set 10 PRs',                      test: s => s.prCount >= 10 },
   { id: 'streak4', name: 'On a Roll',        desc: '4-week streak',                   test: s => streak(s) >= 4 },
   { id: 'streak12',name: 'Unbreakable',      desc: '12-week streak',                  test: s => streak(s) >= 12 },
-  { id: 'vol10k',  name: 'Ten Thousand',     desc: '10,000 lb/kg in one session',     test: s => s.sessions.some(x => vol(x) >= 10000) },
+  { id: 'vol10k',  name: 'Heavy Day',        desc: '4,000 lb (2,000 kg) in one session', test: s => s.sessions.some(x => vol(x) >= (s.unit === 'kg' ? 2000 : 4000)) },
   { id: 'boss1',   name: 'Boss Slayer',      desc: 'Beat a boss fight',               test: s => s.bosses.some(b => b.beaten) },
   { id: 'lvl5',    name: 'Level 5',          desc: 'Reach level 5',                   test: s => level(s.xp) >= 5 },
   { id: 'loot10',  name: 'Treasure Hunter',  desc: 'Open 10 loot drops',              test: s => s.lootOpened >= 10 },
@@ -590,10 +606,10 @@ const SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const PERFECT_DAYS = [1, 2, 3, 4, 5, 6];                           // Mon–Sat; Sunday sparring is optional
 // Quick check-in days (Friday has its own interval logger)
 const CHECKINS = {
-  1: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'] },
-  3: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'] },
+  1: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'], alt: { xp: 20 } },
+  3: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'], alt: { xp: 20 } },
   6: { label: 'Weight management', xp: 10, desc: '30–60 min' },
-  0: { label: 'Sparring', xp: 15, desc: 'Optional class · bonus XP', optional: true },
+  0: { label: 'Sparring', xp: 15, desc: 'Optional class · bonus XP', optional: true, alt: { xp: 15 } },
 };
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // Equipment: dumbbells, pull-up bar, bands.
@@ -620,6 +636,7 @@ const LIFTS = {
     ['C3', 'Band Pallof press', '2×10 ea', 'Anchor the band securely', [['Form', 'lqPrSGXfL1Q']]],
   ],
 };
+const ALT_PRESETS = ['Shadowboxing / Bag', 'Run / Cardio', 'Home Circuit', 'DB Lift'];
 const NO_SET_DAYS = { 1: 'Boxing class', 3: 'Boxing class', 5: 'Conditioning', 6: 'Weight management', 0: 'Sparring (optional)' };
 
 /* ---------- guided workout: A1/A2/A3 are supersets, done round by round ---------- */
@@ -640,7 +657,27 @@ function stepsFor(day) {
   });
   return (STEP_CACHE[day] = steps);
 }
-const stepOf = c => c && c.day && !c.free ? stepsFor(c.day)[c.cur] : undefined;
+// Swaps apply to this session only; the superset order and progress stay as planned.
+const ALTS = {
+  'Goblet squat': [['Dumbbell front squat', 'dumbbells'], ['Banded squat', 'bands'], ['Bodyweight squat, 3 seconds down', 'bodyweight']],
+  'Banded lateral walk': [['Banded monster walk', 'bands'], ['Dumbbell side step', 'dumbbells'], ['Lateral lunge', 'bodyweight']],
+  'Push-up + downward dog': [['Push-up', 'bodyweight'], ['Banded push-up', 'bands'], ['Push-up on dumbbells', 'dumbbells']],
+  'Single-arm DB floor press': [['Dumbbell floor press, both arms', 'dumbbells'], ['Banded chest press', 'bands'], ['Push-up', 'bodyweight']],
+  'Seated band push pull': [['Single-arm DB row', 'dumbbells'], ['Banded row', 'bands'], ['Push-up', 'bodyweight']],
+  'Single-arm DB reverse lunge': [['Goblet reverse lunge', 'dumbbells'], ['Banded reverse lunge', 'bands'], ['Bodyweight reverse lunge', 'bodyweight']],
+  'Bent-over DB reverse fly': [['Banded pull-apart', 'bands'], ['Banded face pull', 'bands'], ['Prone Y raise', 'bodyweight']],
+  'Supine hold / hollow hold': [['Dead bug', 'bodyweight'], ['Plank', 'bodyweight'], ['Hanging knee raise', 'pull-up bar']],
+  'DB Romanian deadlift': [['Single-leg DB deadlift', 'dumbbells'], ['Banded good morning', 'bands'], ['Glute bridge', 'bodyweight']],
+  'Band crow hop rotation': [['Banded rotational punch', 'bands'], ['Dumbbell woodchop', 'dumbbells'], ['Shadowbox power cross', 'bodyweight']],
+  'Spider-Man + T-spine rotation': [['World’s greatest stretch', 'bodyweight'], ['Thread the needle', 'bodyweight'], ['Open book', 'bodyweight']],
+  'DB split squat': [['Dumbbell reverse lunge', 'dumbbells'], ['Banded split squat', 'bands'], ['Bodyweight split squat', 'bodyweight']],
+  'Towel slider single-leg curl': [['Banded leg curl', 'bands'], ['Single-leg glute bridge', 'bodyweight'], ['Bridge walk-out', 'bodyweight']],
+  'Weighted chin-up': [['Chin-up', 'pull-up bar'], ['Band-assisted chin-up', 'pull-up bar'], ['Dumbbell row', 'dumbbells']],
+  'DB skull crusher': [['Dumbbell overhead triceps extension', 'dumbbells'], ['Banded triceps extension', 'bands'], ['Diamond push-up', 'bodyweight']],
+  'Band Pallof press': [['Dumbbell suitcase carry', 'dumbbells'], ['Side plank', 'bodyweight'], ['Plank shoulder tap', 'bodyweight']],
+};
+const swapped = (c, st) => st ? (c.swaps?.[st.code] ? { ...st, ex: c.swaps[st.code], from: st.ex } : st) : st;
+const stepOf = c => c && c.day && !c.free ? swapped(c, stepsFor(c.day)[c.cur]) : undefined;
 function nextUndone(c, from) {
   const steps = stepsFor(c.day), done = new Set(c.done);
   for (let i = from + 1; i < steps.length; i++) if (!done.has(i)) return i;
@@ -658,13 +695,28 @@ function exercises() {
 const allSets = () => [...S.sessions.flatMap(x => x.sets), ...(S.current?.sets || [])];   // includes the live session
 function bestAt(ex, reps) { let b = 0; allSets().forEach(s => { if (norm(s.ex) === norm(ex) && +s.r >= reps) b = Math.max(b, +s.w || 0); }); return b; }
 function bestReps(ex) { let b = 0; allSets().forEach(s => { if (norm(s.ex) === norm(ex)) b = Math.max(b, +s.r || 0); }); return b; }
-function lastWeight(ex) {
-  const sets = allSets().filter(s => norm(s.ex) === norm(ex) && +s.w > 0);
-  return sets.length ? sets[sets.length - 1].w : '';
+// The sets of an exercise from your most recent finished session.
+function lastSessionSets(ex) {
+  for (let i = S.sessions.length - 1; i >= 0; i--) {
+    const sets = S.sessions[i].sets.filter(s => norm(s.ex) === norm(ex));
+    if (sets.length) return sets;
+  }
+  return [];
+}
+const lastSessionSummary = ex => lastSessionSets(ex).map(s => `${+s.w ? s.w : 'BW'} × ${s.r}`).join(', ');
+// Weight for the next set: what you've been using today, else the same set number last time, else your heaviest set last time.
+function lastWeight(ex, setNo) {
+  const today = (S.current?.sets || []).filter(s => norm(s.ex) === norm(ex) && +s.w > 0);
+  if (today.length) return today[today.length - 1].w;
+  const prev = lastSessionSets(ex), same = setNo && prev[setNo - 1];
+  if (same && +same.w > 0) return same.w;
+  const heavy = Math.max(0, ...prev.map(s => +s.w || 0));
+  return heavy || '';
 }
 
 /* ---------- UI helpers ---------- */
 let editBoss = null, editSkill = null;
+let lastSummary = '';                                 // plain-text recap of the session that just finished
 let planOpen = false;                                 // whether today's routine is expanded after the workout
 let tab = 'train', planDay = null, keepDraft = false, newRow = -1, shownXP = null;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2400); }
@@ -874,11 +926,12 @@ function sessionModule() {
       <ol class="steps"><li>Tap <b>Start workout</b></li><li>Do the move on screen. A1, A2 and A3 run back to back, then rest</li><li>Tap <b>Log set</b> to move on. Your weight fills in</li></ol>
       <button class="btn ink xl" data-act="start" data-day="${d}" style="margin-top:12px">Start workout</button></section>`;
     const what = d === 5 ? 'Today is conditioning. Start it in the plan and each round earns XP.'
-      : CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}. Log it in the plan when you’re done.`
+      : CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
       : 'Nothing planned today.';
     return `<section class="mod lime">
       <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">${SHORT[d].toUpperCase()}</span></div>
       <p><b>${what}</b></p>
+      ${CHECKINS[d] ? checkinActions(d, 'ink') : ''}
       <p class="small">Want to lift anyway? <button class="ghostlink" data-act="start" data-day="2">Tuesday’s workout</button> · <button class="ghostlink" data-act="start" data-day="4">Thursday’s workout</button> · <button class="ghostlink" data-act="start">Free-form</button></p></section>`;
   }
   if (c.day && !c.free) return guideCard(c);
@@ -908,11 +961,11 @@ function sessionModule() {
   </section>`;
 }
 
-const setsList = (c, prs = sessionPRs(c)) => `<ol class="sets">${c.sets.map((s, i) => `<li class="${i === newRow ? 'new' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.ex)}${prs.has(i) ? '<span class="badge-pr">PR</span>' : ''}${(s.combo || 1) > 1 ? `<span class="badge-x">${s.combo}x</span>` : ''}</span><span class="v">${+s.w ? `${s.w}` : 'BW'} × ${s.r}</span><button class="x" data-act="delset" data-i="${i}" aria-label="Delete set">×</button></li>`).reverse().join('') || '<li><span></span><span class="muted">No sets yet. Log your first one.</span></li>'}</ol>`;
+const setsList = (c, prs = sessionPRs(c)) => `<ol class="sets">${c.sets.map((s, i) => `<li class="${i === newRow ? 'new' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.ex)}${s.each ? '<span class="side">×2 SIDES</span>' : ''}${prs.has(i) ? '<span class="badge-pr">PR</span>' : ''}${(s.combo || 1) > 1 ? `<span class="badge-x">${s.combo}x</span>` : ''}</span><span class="v">${+s.w ? `${s.w}` : 'BW'} × ${s.r}</span><button class="x" data-act="delset" data-i="${i}" aria-label="Delete set">×</button></li>`).reverse().join('') || '<li><span></span><span class="muted">No sets yet. Log your first one.</span></li>'}</ol>`;
 
 // One move at a time, in superset order. Weight and reps are filled in for you.
 function guideCard(c) {
-  const steps = stepsFor(c.day), st = steps[c.cur], prs = sessionPRs(c);
+  const steps = stepsFor(c.day), st = stepOf(c), prs = sessionPRs(c);
   const logged = `<details class="logged"><summary>Logged sets · ${c.sets.length}</summary>${setsList(c, prs)}</details>`;
   const ends = `<div class="row" style="margin-top:12px"><button class="btn" data-act="cancel">Discard</button><button class="btn orange grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot</button></div>`;
   if (!st) return `<section class="mod lime" id="guide"><div class="mod-h"><h2>Workout complete</h2><span class="chip">+${previewXP(c)} XP</span></div>
@@ -921,17 +974,17 @@ function guideCard(c) {
     <div class="row" style="margin-top:12px"><button class="btn" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo last</button><button class="btn" data-act="free">Add another exercise</button></div>${logged}</section>`;
   const done = new Set(c.done), round = steps.filter(x => x.group === st.group && x.round === st.round);
   const pills = round.map(x => `<span class="pill ${x.idx === st.idx ? 'on' : done.has(x.idx) ? 'done' : ''}">${x.code}</span>`).join('<span class="arrow">→</span>');
-  const nxt = steps[nextUndone(c, st.idx)];
+  const nxt = swapped(c, steps[nextUndone(c, st.idx)]);
   const hint = !st.last ? `Next: ${nxt.code} · ${esc(nxt.ex)}. No rest yet.`
     : nxt ? `Then rest ${S.restSec}s, then ${nxt.group !== st.group ? `superset ${nxt.group}` : `round ${nxt.round}`}.` : 'Last set of the workout.';
   const target = st.timed ? `${st.reps} SEC HOLD` : `${st.reps} REPS${st.each ? ' EACH SIDE' : ''}`;
   const links = st.videos.map(([label, id]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(`${st.ex}: ${label} video on YouTube`)}">▶ ${label.toUpperCase()}</a>`).join('');
-  const w = lastWeight(st.ex), step = S.unit === 'kg' ? 2 : 5;
+  const w = lastWeight(st.ex, st.round), step = S.unit === 'kg' ? 2 : 5;
   return `<section class="mod" id="guide">
     <div class="mod-h"><h2>Superset ${st.group} · Round ${st.round}/${st.rounds}</h2><span class="chip">+${previewXP(c)} XP</span></div>
     <div class="pills">${pills}</div>
-    <div class="gmove"><div class="gname">${esc(st.ex)}</div>${st.note ? `<small>${esc(st.note)}</small>` : ''}
-      <div class="gtarget"><span class="mono">SET ${st.round} OF ${st.sets} · ${target}</span>${links}</div></div>
+    <div class="gmove"><div class="gname">${esc(st.ex)}</div>${st.from ? `<small>Swapped from ${esc(st.from)}</small>` : st.note ? `<small>${esc(st.note)}</small>` : ''}
+      <div class="gtarget"><span class="mono">SET ${st.round} OF ${st.sets} · ${target}${lastSessionSummary(st.ex) ? `<span class="last">LAST: ${esc(lastSessionSummary(st.ex))}</span>` : ''}</span>${links}</div></div>
     <form id="setForm">
       <input id="ex" type="hidden" value="${esc(st.ex)}">
       <div class="viz" id="viz" aria-hidden="true"></div>
@@ -948,7 +1001,7 @@ function guideCard(c) {
       <button class="btn lime xl">Log set ✓</button>
     </form>
     <p class="small hint">${hint}${st.each ? ' Log once, after both sides.' : ''}</p>
-    <div class="row"><button class="btn grow" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo</button><button class="btn grow" data-act="skip">Skip</button><button class="btn grow" data-act="free">Other</button></div>
+    <div class="row" style="gap:8px"><button class="btn sm grow" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo</button><button class="btn sm grow" data-act="skip">Skip</button><button class="btn sm grow" data-act="swap">Swap</button><button class="btn sm grow" data-act="free">Other</button></div>
     ${logged}${ends}</section>`;
 }
 
@@ -965,7 +1018,7 @@ function planBody(day) {
       const state = steps ? `${total && count >= total ? 'done' : ''} ${cur && cur.code === code ? 'cur' : ''}` : '';
       const attrs = mode === 'jump' ? `type="button" data-act="jump" data-code="${code}"` : mode === 'pick' ? `type="button" data-act="pick" data-ex="${esc(ex)}" data-rx="${rx}"` : '';
       const right = steps ? `${count >= total ? '✓' : `${count}/${total}`}` : rx;
-      return `${code.endsWith('1') && i ? '<div class="block"></div>' : ''}<div class="moverow ${lastInBlock ? 'last' : ''} ${state}"><${tag} class="move grow" ${attrs}><span class="code">${code}</span><span class="grow"><span class="name">${esc(ex)}</span>${note ? `<small>${esc(note)}</small>` : ''}</span><span class="rx">${right}</span></${tag}><span class="vids">${links}</span></div>`;
+      return `${code.endsWith('1') && i ? '<div class="block"></div>' : ''}<div class="moverow ${lastInBlock ? 'last' : ''} ${state}"><${tag} class="move grow" ${attrs}><span class="code">${code}</span><span class="grow"><span class="name">${esc(c?.swaps?.[code] || ex)}</span>${c?.swaps?.[code] ? `<small>Swapped from ${esc(ex)}</small>` : note ? `<small>${esc(note)}</small>` : ''}</span><span class="rx">${right}</span></${tag}><span class="vids">${links}</span></div>`;
     }).join('');
     const tip = mode === 'jump' ? 'Tap a move to jump to it.' : mode === 'pick' ? 'Tap an exercise to load it into the logger.' : c ? 'Finish today’s workout to see its progress here.' : 'Start a workout and it walks you through these moves.';
     return `<div style="margin-top:12px">${rows}</div><p class="small muted">${tip}</p>`;
@@ -974,14 +1027,29 @@ function planBody(day) {
   if (CHECKINS[day]) return checkinBody(day);
   return '<p class="muted" style="margin-top:12px">Nothing scheduled today. Pick a day to look ahead.</p>';
 }
-let ciTags = new Set();
-function checkinBody(day) {
+let ciTags = new Set(), altOpen = false, altPick = '', altText = '';
+// The check-in controls, shared by the top card and the weekly plan: log the class, or log an alternative workout.
+function checkinActions(day, tone = 'lime') {
   const ci = CHECKINS[day], date = dayInWeek(weekKey(todayISO()), day);
-  let action;
-  if (sessionOn(date)) action = '<p class="lbl">✓ Logged this week</p>';
-  else if (date > todayISO()) action = `<p class="lbl">You can log this on ${DAY_NAMES[day]}</p>`;
-  else action = `${ci.extras ? `<div class="tags">${ci.extras.map(x => `<button type="button" class="tag ${ciTags.has(x) ? 'on' : ''}" data-act="citag" data-tag="${esc(x)}">${ciTags.has(x) ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div>` : ''}
-    <button class="btn lime xl" data-act="checkin" data-day="${day}">Log ${ci.label.toLowerCase()} · +${ci.xp} XP</button>`;
+  if (sessionOn(date)) return '<p class="lbl">✓ Logged this week</p>';
+  if (date > todayISO()) return `<p class="lbl">You can log this on ${DAY_NAMES[day]}</p>`;
+  let h = `${ci.extras ? `<div class="tags">${ci.extras.map(x => `<button type="button" class="tag ${ciTags.has(x) ? 'on' : ''}" data-act="citag" data-tag="${esc(x)}">${ciTags.has(x) ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div>` : ''}
+    <button class="btn ${tone} xl wrap" data-act="checkin" data-day="${day}">Log ${ci.label} · +${ci.xp} XP</button>`;
+  if (ci.alt) h += `<button type="button" class="btn" data-act="altopen" style="width:100%;margin-top:10px">${altOpen ? 'Hide alternative workout' : 'Missed the gym? Log alternative workout'}</button>
+    ${altOpen ? `<div class="altform"><div class="tags">${ALT_PRESETS.map(x => `<button type="button" class="tag ${altPick === x ? 'on' : ''}" data-act="altpick" data-pick="${esc(x)}">${altPick === x ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div>
+      <input class="altname" type="text" maxlength="60" placeholder="Or type your own, e.g. 30 min easy run" value="${esc(altText)}" autocomplete="off" aria-label="Alternative workout name">
+      <button class="btn orange xl wrap" data-act="altlog" data-day="${day}">Log alternative · +${ci.alt.xp} XP</button></div>` : ''}`;
+  return h;
+}
+function altCheckIn(day) {
+  const ci = CHECKINS[day], name = [altPick, altText.trim()].filter(Boolean).join(': ');
+  if (!name) return toast('Pick a workout or type your own');
+  finish({ date: dayInWeek(weekKey(todayISO()), day), sets: [] }, { label: `Alt: ${name}`, xp: ci.alt.xp, alt: true, tags: [] });
+  altOpen = false; altPick = ''; altText = '';
+}
+function checkinBody(day) {
+  const ci = CHECKINS[day];
+  const action = checkinActions(day, 'lime');
   const role = PLAN_DAYS[day] ? 'Solo box' : ci.optional ? 'Bonus day' : 'Counts toward Perfect Week';
   return `<p style="margin-top:12px"><b>${ci.label}:</b> <span class="mono">${ci.desc.toUpperCase()}</span><br><span class="lbl">${role}</span></p>${lockInHint(day)}${action}`;
 }
@@ -1048,7 +1116,7 @@ function cFinish() {
 function planCard() {
   const today = new Date().getDay(), day = planDay ?? today;
   return `<section class="mod"><div class="mod-h"><h2>${DAY_NAMES[day]}${day === today ? ' · today' : ''}</h2><span class="lbl">Weekly plan</span></div>
-    <div class="chips">${WEEK_DAYS.map(d => `<button type="button" class="${d === day ? 'on' : ''} ${PLAN_DAYS[d] ? '' : CHECKINS[d]?.optional ? 'opt' : 'team'}" data-act="planday" data-day="${d}" aria-label="${DAY_NAMES[d]}">${SHORT[d].slice(0, 2)}</button>`).join('')}</div>
+    <div class="chips">${WEEK_DAYS.map(d => `<button type="button" class="${d === day ? 'on' : ''} ${PLAN_DAYS[d] ? '' : CHECKINS[d]?.optional ? 'opt' : 'team'} ${sessionOn(dayInWeek(weekKey(todayISO()), d)) ? 'done' : ''}" data-act="planday" data-day="${d}" aria-label="${DAY_NAMES[d]}${sessionOn(dayInWeek(weekKey(todayISO()), d)) ? ', logged' : ''}">${SHORT[d].slice(0, 2)}</button>`).join('')}</div>
     <p class="lbl legend">Solid = solo boxes · dashed = boxing class · dotted = optional</p>
     ${day === today && sessionOn(todayISO()) && !S.current
       ? `<details class="plan-fold" id="planDetails" ${planOpen ? 'open' : ''}><summary>Today’s routine${LIFTS[day] ? ` · ${LIFTS[day].length} moves` : ''}</summary>${planBody(day)}</details>`
@@ -1091,7 +1159,7 @@ function questsSide() {
 function bountiesSide() {
   const today = new Date().getDay(), wk = weekKey(todayISO());
   const todaySets = [...(S.current?.date === todayISO() ? S.current.sets : []), ...S.sessions.filter(x => x.date === todayISO()).flatMap(x => x.sets)];
-  const did = new Set(todaySets.map(s => norm(s.ex)));
+  const did = new Set(todaySets.flatMap(s => [norm(s.ex), s.for ? norm(s.for) : null]).filter(Boolean));
   let body;
   if (LIFTS[today]) {
     const moves = LIFTS[today], done = moves.filter(m => did.has(norm(m[1]))).length;
@@ -1161,7 +1229,7 @@ function renderRest() {
   const step = condLive() ? C.step : st.step;
   pill.textContent = comboText(step);
   pill.className = 'combo' + (step === 3 ? ' fire' : step > 0 ? ' hot' : '');
-  if (!S.current || tab !== 'train') { rb.hidden = true; return; }
+  if (!S.current) { rb.hidden = true; return; }                       // shown on every tab while a session is open
   rb.hidden = false;
   let t, cls;
   if (S.current.hold && stepOf(S.current)) { t = `NEXT ${stepOf(S.current).code} · NO REST`; cls = 'go'; }
@@ -1169,8 +1237,14 @@ function renderRest() {
   else if (st.left > 0) { t = `REST ${fmt2(st.left)}`; cls = ''; }
   else if (st.alive) { t = `GO! COMBO ${fmt2(st.grace + st.left)}`; cls = 'go'; }
   else { t = 'READY'; cls = 'over'; }
-  const opts = [60, 90, 120, 180].map(v => `<option value="${v}" ${v === S.restSec ? 'selected' : ''}>${v}S</option>`).join('');
-  rb.innerHTML = `<div class="in"><span class="t ${cls}">${t}</span><span class="row"><select id="restSel" aria-label="Rest length">${opts}</select><span class="m ${st.step === 3 ? 'fire' : ''} ${st.step > lastStep ? 'bump' : ''}">${COMBO[st.step].toFixed(1)}x</span></span></div>`;
+  if (!$('#restT')) {                                                 // built once, then updated in place so taps always land
+    const opts = [60, 90, 120, 180].map(v => `<option value="${v}">${v}S</option>`).join('');
+    rb.innerHTML = `<div class="in"><span class="t" id="restT" data-act="gotoguide" role="button" tabindex="0" title="Back to your workout"></span><span class="row"><button type="button" class="btn" id="rest30" data-act="rest30">+30s</button><select id="restSel" aria-label="Rest length">${opts}</select><span class="m" id="restM"></span></span></div>`;
+  }
+  const tEl = $('#restT'); tEl.textContent = t; tEl.className = 't ' + cls;
+  const sel = $('#restSel'); if (document.activeElement !== sel && +sel.value !== S.restSec) sel.value = S.restSec;
+  $('#rest30').disabled = !S.current.lastAt;
+  const mEl = $('#restM'); mEl.textContent = COMBO[st.step].toFixed(1) + 'x'; mEl.className = 'm' + (st.step === 3 ? ' fire' : '') + (st.step > lastStep ? ' bump' : '');
   lastStep = st.step;
 }
 setInterval(() => {
@@ -1265,7 +1339,7 @@ function viewHistory() {
     const top = x.sets.filter(s => +s.w > 0).sort((a, b) => score(b) - score(a))[0];
     return `<div class="tcard ${x.prs ? 'pr' : ''}"><div class="head"><span>${prettyDate(x.date).toUpperCase()}</span><span>+${x.xp} XP</span></div>
       <div class="body">
-        ${x.label ? `<div class="top">${esc(x.label)}</div><div class="lbl">${x.rounds != null ? `${x.rounds} rounds` : (x.tags || []).join(' · ') || 'Logged'}</div>` : `
+        ${x.label ? `<div class="top">${esc(x.label)}</div><div class="lbl">${x.alt ? 'Alternative workout' : x.rounds != null ? `${x.rounds} rounds` : (x.tags || []).join(' · ') || 'Logged'}</div>` : `
         <div><div class="lbl">Volume</div><div class="big">${Math.round(vol(x)).toLocaleString()}<span class="lbl"> ${S.unit}</span></div></div>
         <div><div class="lbl">Top lift</div><div class="top">${top ? `${esc(top.ex)} <span class="mono">${top.w}×${top.r}</span>` : 'Bodyweight'}</div></div>
         <div class="row lbl"><span>${x.sets.length} sets</span>${x.prs ? `<span class="chip orange">${x.prs} PR</span>` : ''}</div>`}
@@ -1314,8 +1388,8 @@ function finish(c = S.current, meta = {}) {
   let surgeUsed = false;
   const si = S.perks.findIndex(p => p.type === 'surge');
   if (si > -1) { S.perks.splice(si, 1); xp += XP.surge; surgeUsed = true; }
-  const sets = c.sets.map(({ ex, w, r, combo }) => combo > 1 ? { ex, w, r, combo } : { ex, w, r });
-  S.sessions.push({ id: uid(), date: c.date, sets, xp, prs: keys.size, ...(label && { label }), ...(meta.rounds != null && { rounds: meta.rounds }), ...(meta.tags?.length && { tags: meta.tags }) });
+  const sets = c.sets.map(s => ({ ex: s.ex, w: s.w, r: s.r, ...(s.combo > 1 && { combo: s.combo }), ...(s.each && { each: true }), ...(s.for && { for: s.for }) }));
+  S.sessions.push({ id: uid(), date: c.date, sets, xp, prs: keys.size, ...(label && { label }), ...(meta.alt && { alt: true }), ...(meta.rounds != null && { rounds: meta.rounds }), ...(meta.tags?.length && { tags: meta.tags }) });
   S.prCount += keys.size; S.xp += xp;
   if (c === S.current) S.current = null;
   const bonus = awardBonus(c.date), perfect = awardPerfect(c.date);
@@ -1330,6 +1404,16 @@ function finish(c = S.current, meta = {}) {
   save(); render();
   const total = xp + (bonus ? XP.lockIn : 0) + (perfect ? XP.perfect : 0) + fresh.length * XP.achievement;
   const sub = label ? (meta.rounds != null ? `${label} · ${meta.rounds} rounds` : [label, ...(meta.tags || [])].join(' · ')) : `${c.sets.length} sets`;
+  const peak = Math.max(1, ...c.sets.map(s => s.combo || 1));
+  const byEx = new Map(); c.sets.forEach(s => { if (!byEx.has(s.ex)) byEx.set(s.ex, []); byEx.get(s.ex).push(`${+s.w ? s.w : 'BW'}×${s.r}${s.each ? ' ea' : ''}`); });
+  const prNames = [...new Set(c.sets.filter(s => keys.has(prKey(s))).map(s => s.ex))];
+  lastSummary = [`IRON QUEST · ${prettyDate(c.date)}`,
+    `Workout: ${label ? sub : c.day ? `${DAY_NAMES[c.day]} lift` : 'Free-form lift'}`,
+    ...[...byEx].map(([ex, v]) => `${ex}: ${v.join(', ')}`),
+    prNames.length ? `PRs: ${prNames.join(', ')}` : null,
+    c.sets.length ? `Peak combo: ${peak.toFixed(1)}x` : null,
+    `XP earned: +${total}`,
+    `Loot: ${loot.tier}${loot.perk ? ' perk' : ''} · ${lootText}`].filter(Boolean).join('\n');
   const m = $('#modal');
   m.innerHTML = `<div class="lbl" style="text-align:center">Session complete</div>
     <div class="big-xp">+${total} XP</div>
@@ -1342,6 +1426,7 @@ function finish(c = S.current, meta = {}) {
     ${bonus ? `<div class="note lime"><b>FULL WEEK LOCKED IN</b> +${XP.lockIn} XP${bonus.armor ? ' · <b>Streak Armor earned</b>' : ''}</div>
       <div class="chest" id="chest">${CHEST_SVG}<span class="hint">Tap to unlock your treat</span><div class="in">${chestHTML(bonus)}</div></div>` : ''}
     <div class="loot" id="lootCard"><div class="inner"><div class="face front">Tap to open your loot</div><div class="face back ${loot.tier} ${loot.perk ? 'perk' : ''}"><div><span class="tier">${loot.perk ? 'PERK · ' : ''}${TIER_LABEL[loot.tier]}</span>${esc(lootText)}</div></div></div></div>
+    <button class="btn" data-act="copysummary" style="width:100%;margin-bottom:10px">Copy summary</button>
     <button class="btn ink xl" data-act="closemodal">Nice</button>`;
   m.showModal(); beep(660); setTimeout(() => beep(990), 150);
   if (driveOn()) driveBackup(true);                                     // runs from your Finish tap, so Google can ask if it needs to
@@ -1378,7 +1463,7 @@ function logSet() {
   const st = comboState();
   const step = c.lastAt && st.alive ? Math.min((c.combo || 0) + 1, COMBO.length - 1) : 0;
   const wasPR = sessionPRs(c).size;
-  c.sets.push({ ex, w, r, combo: COMBO[step], ...(g && { step: g.idx }) });
+  c.sets.push({ ex, w, r, combo: COMBO[step], ...(g && { step: g.idx }), ...(g?.each && { each: true }), ...(g?.from && { for: g.from }) });
   c.combo = step; c.lastAt = Date.now(); restBeeped = false;
   if (g) { c.done.push(g.idx); c.cur = nextUndone(c, g.idx); c.hold = !g.last; }   // rest only after the last move of a round
   save(); newRow = c.sets.length - 1;
@@ -1417,6 +1502,9 @@ document.addEventListener('click', e => {
     save(); render();
   }
   else if (act === 'checkin') checkIn(+a.dataset.day);
+  else if (act === 'altopen') { altOpen = !altOpen; render(); }
+  else if (act === 'altpick') { altPick = altPick === a.dataset.pick ? '' : a.dataset.pick; render(); }
+  else if (act === 'altlog') altCheckIn(+a.dataset.day);
   else if (act === 'citag') { const t = a.dataset.tag; ciTags.has(t) ? ciTags.delete(t) : ciTags.add(t); render(); }
   else if (act === 'cstart') cStart();
   else if (act === 'cpause') cPause();
@@ -1433,7 +1521,35 @@ document.addEventListener('click', e => {
     f.value = a.dataset.f === 'r' ? Math.max(1, Math.round(v)) : (v || '');
     if (a.dataset.f === 'w') updViz();
   }
-  else if (act === 'delset') delSet(+a.dataset.i);
+  else if (act === 'delset') { if (confirmLite(a, '×?')) delSet(+a.dataset.i); }
+  else if (act === 'copysummary') {
+    const done = () => { a.textContent = 'Copied ✓'; setTimeout(() => { if (a.isConnected) a.textContent = 'Copy summary'; }, 1800); };
+    const fallback = () => { const t = document.createElement('textarea'); t.value = lastSummary; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Couldn’t copy'); } t.remove(); };
+    navigator.clipboard?.writeText ? navigator.clipboard.writeText(lastSummary).then(done, fallback) : fallback();
+  }
+  else if (act === 'gotoguide') { tab = 'train'; render(); const g = $('#guide'); g ? g.scrollIntoView({ behavior: 'smooth', block: 'start' }) : window.scrollTo(0, 0); }
+  else if (act === 'rest30') {
+    const c = S.current, st = comboState(); if (!c?.lastAt) return;
+    if (!st.alive) return toast('Rest is already over');
+    c.lastAt = st.left > 0 ? c.lastAt + 30000 : Date.now() - S.restSec * 1000 + 30000;   // a one-off 30s; your saved rest length stays the same
+    restBeeped = false; save(); renderRest(); toast('+30s rest');
+  }
+  else if (act === 'swap') {
+    const c = S.current, st = stepOf(c); if (!st) return;
+    const base = st.from || st.ex, m = $('#modal');
+    m.innerHTML = `<div class="lbl">Swap for this workout only</div><h2 style="margin-top:4px">${esc(base)}</h2>
+      <p class="small muted">Your superset order, round and rest timer stay put.</p>
+      <div class="swaplist">${(ALTS[base] || []).map(([n, eq]) => `<button class="btn" data-act="doswap" data-alt="${esc(n)}"><span>${esc(n)}</span><span class="eq">${eq.toUpperCase()}</span></button>`).join('')}
+        ${st.from ? `<button class="btn" data-act="doswap" data-alt="">Back to ${esc(base)}</button>` : ''}</div>
+      <button class="btn xl" data-act="closemodal">Cancel</button>`;
+    m.showModal();
+  }
+  else if (act === 'doswap') {
+    const c = S.current, st = stepOf(c); if (!st) return;
+    c.swaps = c.swaps || {};
+    if (a.dataset.alt) c.swaps[st.code] = a.dataset.alt; else delete c.swaps[st.code];
+    $('#modal').close(); save(); render(); toast(a.dataset.alt ? 'Swapped for this workout' : 'Back to the plan');
+  }
   else if (act === 'undo') { if (S.current.sets.length) delSet(S.current.sets.length - 1); }
   else if (act === 'skip') {
     const c = S.current, g = stepOf(c); if (!g) return;
@@ -1497,7 +1613,7 @@ document.addEventListener('submit', e => {
     S.skills.push({ id: uid(), name: $('#skName').value.trim(), done: false }); save(); render();
   }
 });
-document.addEventListener('input', e => { if (e.target.id === 'w') updViz(); });
+document.addEventListener('input', e => { if (e.target.id === 'w') updViz(); else if (e.target.classList?.contains('altname')) altText = e.target.value; });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'unitSel') { S.unit = el.value; save(); }
