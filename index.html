@@ -636,7 +636,7 @@ const LIFTS = {
     ['C3', 'Band Pallof press', '2×10 ea', 'Anchor the band securely', [['Form', 'lqPrSGXfL1Q']]],
   ],
 };
-const ALT_PRESETS = ['Shadowboxing / Bag', 'Run / Cardio', 'Home Circuit', 'DB Lift'];
+const ALT_PRESETS = ['Cardio', 'Strength'];
 const NO_SET_DAYS = { 1: 'Boxing class', 3: 'Boxing class', 5: 'Conditioning', 6: 'Weight management', 0: 'Sparring (optional)' };
 
 /* ---------- guided workout: A1/A2/A3 are supersets, done round by round ---------- */
@@ -1027,7 +1027,7 @@ function planBody(day) {
   if (CHECKINS[day]) return checkinBody(day);
   return '<p class="muted" style="margin-top:12px">Nothing scheduled today. Pick a day to look ahead.</p>';
 }
-let ciTags = new Set(), altOpen = false, altPick = '', altText = '';
+let ciTags = new Set(), altOpen = false, altPick = '';
 // The check-in controls, shared by the top card and the weekly plan: log the class, or log an alternative workout.
 function checkinActions(day, tone = 'lime') {
   const ci = CHECKINS[day], date = dayInWeek(weekKey(todayISO()), day);
@@ -1037,15 +1037,14 @@ function checkinActions(day, tone = 'lime') {
     <button class="btn ${tone} xl wrap" data-act="checkin" data-day="${day}">Log ${ci.label} · +${ci.xp} XP</button>`;
   if (ci.alt) h += `<button type="button" class="btn" data-act="altopen" style="width:100%;margin-top:10px">${altOpen ? 'Hide alternative workout' : 'Missed the gym? Log alternative workout'}</button>
     ${altOpen ? `<div class="altform"><div class="tags">${ALT_PRESETS.map(x => `<button type="button" class="tag ${altPick === x ? 'on' : ''}" data-act="altpick" data-pick="${esc(x)}">${altPick === x ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div>
-      <input class="altname" type="text" maxlength="60" placeholder="Or type your own, e.g. 30 min easy run" value="${esc(altText)}" autocomplete="off" aria-label="Alternative workout name">
-      <button class="btn orange xl wrap" data-act="altlog" data-day="${day}">Log alternative · +${ci.alt.xp} XP</button></div>` : ''}`;
+      <button class="btn orange xl wrap" data-act="altlog" data-day="${day}" ${altPick ? '' : 'disabled'}>Log alternative · +${ci.alt.xp} XP</button></div>` : ''}`;
   return h;
 }
 function altCheckIn(day) {
-  const ci = CHECKINS[day], name = [altPick, altText.trim()].filter(Boolean).join(': ');
-  if (!name) return toast('Pick a workout or type your own');
-  finish({ date: dayInWeek(weekKey(todayISO()), day), sets: [] }, { label: `Alt: ${name}`, xp: ci.alt.xp, alt: true, tags: [] });
-  altOpen = false; altPick = ''; altText = '';
+  const ci = CHECKINS[day];
+  if (!altPick) return toast('Pick cardio or strength');
+  finish({ date: dayInWeek(weekKey(todayISO()), day), sets: [] }, { label: `Alt: ${altPick}`, xp: ci.alt.xp, alt: true, tags: [] });
+  altOpen = false; altPick = '';
 }
 function checkinBody(day) {
   const ci = CHECKINS[day];
@@ -1613,7 +1612,7 @@ document.addEventListener('submit', e => {
     S.skills.push({ id: uid(), name: $('#skName').value.trim(), done: false }); save(); render();
   }
 });
-document.addEventListener('input', e => { if (e.target.id === 'w') updViz(); else if (e.target.classList?.contains('altname')) altText = e.target.value; });
+document.addEventListener('input', e => { if (e.target.id === 'w') updViz(); });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'unitSel') { S.unit = el.value; save(); }
