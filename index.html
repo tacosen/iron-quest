@@ -174,8 +174,9 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 .chips button{position:relative}
 .chips button.done::after{content:'✓';position:absolute;top:2px;right:5px;font-family:var(--mono);font-size:11px;font-weight:800;color:var(--ink)}
 .mod.lime .tag.on{background:var(--ink);color:var(--lime)}
-.altform{margin-top:10px;padding-top:10px;border-top:2px dashed var(--ink)}
-.altform input{margin:4px 0 12px}
+.altcap{margin:14px 0 6px}
+.altrow{display:flex;gap:10px}
+.altrow .btn{flex:1;min-width:0}
 .side{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted);margin-left:6px;vertical-align:2px;letter-spacing:.04em}
 .last{display:block;margin-top:4px;color:var(--muted);font-size:12px}
 .restbar .t{cursor:pointer}
@@ -1027,30 +1028,30 @@ function planBody(day) {
   if (CHECKINS[day]) return checkinBody(day);
   return '<p class="muted" style="margin-top:12px">Nothing scheduled today. Pick a day to look ahead.</p>';
 }
-let ciTags = new Set(), altOpen = false, altPick = '';
-// The check-in controls, shared by the top card and the weekly plan: log the class, or log an alternative workout.
-function checkinActions(day, tone = 'lime') {
+let ciTags = new Set();
+// The one place to log a check-in day: the card at the top of Train. Class first, then a quick Cardio / Strength fallback.
+function checkinActions(day, tone = 'ink') {
   const ci = CHECKINS[day], date = dayInWeek(weekKey(todayISO()), day);
   if (sessionOn(date)) return '<p class="lbl">✓ Logged this week</p>';
   if (date > todayISO()) return `<p class="lbl">You can log this on ${DAY_NAMES[day]}</p>`;
   let h = `${ci.extras ? `<div class="tags">${ci.extras.map(x => `<button type="button" class="tag ${ciTags.has(x) ? 'on' : ''}" data-act="citag" data-tag="${esc(x)}">${ciTags.has(x) ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div>` : ''}
     <button class="btn ${tone} xl wrap" data-act="checkin" data-day="${day}">Log ${ci.label} · +${ci.xp} XP</button>`;
-  if (ci.alt) h += `<button type="button" class="btn" data-act="altopen" style="width:100%;margin-top:10px">${altOpen ? 'Hide alternative workout' : 'Missed the gym? Log alternative workout'}</button>
-    ${altOpen ? `<div class="altform"><div class="tags">${ALT_PRESETS.map(x => `<button type="button" class="tag ${altPick === x ? 'on' : ''}" data-act="altpick" data-pick="${esc(x)}">${altPick === x ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div>
-      <button class="btn orange xl wrap" data-act="altlog" data-day="${day}" ${altPick ? '' : 'disabled'}>Log alternative · +${ci.alt.xp} XP</button></div>` : ''}`;
+  if (ci.alt) h += `<p class="lbl altcap">Missed the gym? Log instead · +${ci.alt.xp} XP</p>
+    <div class="altrow">${ALT_PRESETS.map(x => `<button type="button" class="btn" data-act="altlog" data-day="${day}" data-kind="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   return h;
 }
-function altCheckIn(day) {
+function altCheckIn(day, kind) {
   const ci = CHECKINS[day];
-  if (!altPick) return toast('Pick cardio or strength');
-  finish({ date: dayInWeek(weekKey(todayISO()), day), sets: [] }, { label: `Alt: ${altPick}`, xp: ci.alt.xp, alt: true, tags: [] });
-  altOpen = false; altPick = '';
+  finish({ date: dayInWeek(weekKey(todayISO()), day), sets: [] }, { label: `Alt: ${kind}`, xp: ci.alt.xp, alt: true, tags: [] });
 }
+// The weekly plan only describes the day; logging happens in the card at the top.
 function checkinBody(day) {
-  const ci = CHECKINS[day];
-  const action = checkinActions(day, 'lime');
+  const ci = CHECKINS[day], date = dayInWeek(weekKey(todayISO()), day), today = new Date().getDay();
+  const status = sessionOn(date) ? '<p class="lbl">✓ Logged this week</p>'
+    : date > todayISO() ? `<p class="lbl">You can log this on ${DAY_NAMES[day]}</p>`
+    : day === today && !S.current ? '<p class="lbl">Log it in the card above</p>' : '<p class="lbl">Not logged</p>';
   const role = PLAN_DAYS[day] ? 'Solo box' : ci.optional ? 'Bonus day' : 'Counts toward Perfect Week';
-  return `<p style="margin-top:12px"><b>${ci.label}:</b> <span class="mono">${ci.desc.toUpperCase()}</span><br><span class="lbl">${role}</span></p>${lockInHint(day)}${action}`;
+  return `<p style="margin-top:12px"><b>${ci.label}:</b> <span class="mono">${ci.desc.toUpperCase()}</span><br><span class="lbl">${role}</span></p>${lockInHint(day)}${status}`;
 }
 function checkIn(day) {
   const ci = CHECKINS[day];
@@ -1501,9 +1502,7 @@ document.addEventListener('click', e => {
     save(); render();
   }
   else if (act === 'checkin') checkIn(+a.dataset.day);
-  else if (act === 'altopen') { altOpen = !altOpen; render(); }
-  else if (act === 'altpick') { altPick = altPick === a.dataset.pick ? '' : a.dataset.pick; render(); }
-  else if (act === 'altlog') altCheckIn(+a.dataset.day);
+  else if (act === 'altlog') { if (confirmLite(a, 'Tap again')) altCheckIn(+a.dataset.day, a.dataset.kind); }
   else if (act === 'citag') { const t = a.dataset.tag; ciTags.has(t) ? ciTags.delete(t) : ciTags.add(t); render(); }
   else if (act === 'cstart') cStart();
   else if (act === 'cpause') cPause();
