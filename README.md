@@ -15,7 +15,7 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 - **Boss fights**: set a target lift and deadline; beat it in a logged set. A starter boss is added if none is open.
 - **Skill tree**: bodyweight, dumbbell, band and pull-up bar skills to unlock; edit any of them.
 - **Fight-round timer**: boxing-style work/rest rounds with beeps and vibration.
-- **Backup**: one tap saves your progress as a JSON file, with a weekly reminder; Import restores it. Optionally it saves to a Google Drive folder you choose each time you finish a workout (setup below). Data lives in your browser's localStorage.
+- **Backup**: one tap saves your progress as a JSON file, with a weekly reminder; Import restores it. Optionally it saves to a Google Drive folder each time you finish a workout (setup below). Data lives in your browser's localStorage.
 
 ## Run it from anywhere (GitHub Pages)
 1. Create a new public repo on GitHub, e.g. `iron-quest`.
@@ -25,15 +25,12 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 5. On your phone, open that link and use **Share → Add to Home Screen** so it works like an app.
 
 ## Google Drive backup (optional, one-time setup)
-The app only talks to Google after you fill in the three values below. It saves one file, `iron-quest-backup.json`, to a folder you pick; Drive keeps earlier versions of it.
-1. In the [Google Cloud console](https://console.cloud.google.com), create a project.
-2. **APIs & Services → Library**: enable **Google Drive API** and **Google Picker API**.
-3. **OAuth consent screen**: choose External, then add your own Google account as a test user.
-4. **Credentials → Create credentials → OAuth client ID → Web application**. Under Authorized JavaScript origins add `https://<your-username>.github.io`. Copy the **Client ID**.
-5. **Credentials → Create credentials → API key**. Restrict it to HTTP referrers `https://<your-username>.github.io/*` and to the Picker API. Copy the **API key**.
-6. Copy the **Project number** from the project's dashboard or settings.
-7. Paste the three values into `GOOGLE` near the top of the Drive section in `index.html`. They are public identifiers, not passwords.
-8. In the app, open **History → Connect Google Drive** and pick your folder.
+The app only talks to Google after you tap **Connect Google Drive**. It makes a folder called "Iron Quest backups (app)" in your My Drive and saves one file there, `iron-quest-backup.json`. Drive keeps earlier versions of it. The app can only see files it made itself.
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project and enable the **Google Drive API**.
+2. **Google Auth platform**: set up an External app and add your own Google account as a test user.
+3. **Clients → Create client → Web application**. Under Authorized JavaScript origins add `https://<your-username>.github.io`. Copy the **Client ID**.
+4. Paste the Client ID into `GOOGLE` in the Drive section of `index.html`. It is a public identifier, not a password.
+5. In the app, open **History → Connect Google Drive** and allow access.
 
 Google's short-lived tokens mean the backup runs from your **Finish** tap and may briefly open a Google sign-in window. If it's skipped, tap **Back up now**.
 

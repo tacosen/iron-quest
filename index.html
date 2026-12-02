@@ -763,12 +763,13 @@ async function backupFile() {
 }
 
 /* ---------- Google Drive backup (optional) ---------- */
-// Fill these in once (steps are in the README). They are public identifiers, not passwords.
-const GOOGLE = { clientId: '337382561752-dol6h09cbb9k3evmie4qn9mo7dc9n6dd.apps.googleusercontent.com', apiKey: 'AIzaSyBq-RRDSCyyxxtKeBR2bgRh0fHcpcXEHy0', appId: '337382561752' };     // OAuth client ID, Picker API key, Cloud project number
+// The OAuth client ID is a public identifier, not a password (setup steps are in the README).
+const GOOGLE = { clientId: '337382561752-dol6h09cbb9k3evmie4qn9mo7dc9n6dd.apps.googleusercontent.com' };
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-const GSI = 'https://accounts.google.com/gsi/client', GAPI = 'https://apis.google.com/js/api.js';
+const GSI = 'https://accounts.google.com/gsi/client';
+const DRIVE_FOLDER = 'Iron Quest backups (app)';          // made by the app in My Drive; the app can only see what it creates
 const DRIVE_FILE = 'iron-quest-backup.json';                // one file, updated each time; Drive keeps its version history
-const driveReady = () => !!(GOOGLE.clientId && GOOGLE.apiKey && GOOGLE.appId);
+const driveReady = () => !!GOOGLE.clientId;
 const driveOn = () => driveReady() && !!S.drive?.folderId;
 let gToken = null, gTokenUntil = 0;
 const scripts = {};
@@ -789,15 +790,18 @@ async function driveToken() {
     }).requestAccessToken({ prompt: '' });
   });
 }
-async function pickFolder(token) {
-  await loadScript(GAPI);
-  await new Promise(ok => gapi.load('picker', ok));
-  return new Promise(ok => {
-    const view = new google.picker.DocsView(google.picker.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes('application/vnd.google-apps.folder');
-    new google.picker.PickerBuilder().addView(view).setOAuthToken(token).setDeveloperKey(GOOGLE.apiKey).setAppId(GOOGLE.appId).setTitle('Choose your backup folder')
-      .setCallback(d => { if (d.action === google.picker.Action.PICKED) ok(d.docs[0]); else if (d.action === google.picker.Action.CANCEL) ok(null); })
-      .build().setVisible(true);
-  });
+const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
+async function driveFind(token, q) {
+  const res = await fetch(`${DRIVE_API}?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=1&spaces=drive`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) throw Object.assign(new Error(`Drive said ${res.status}`), { status: res.status });
+  return (await res.json()).files?.[0] || null;
+}
+async function driveFolder(token) {                          // reuse the app's folder if it exists, otherwise make it
+  const found = await driveFind(token, `name = '${DRIVE_FOLDER}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`);
+  if (found) return found;
+  const res = await fetch(`${DRIVE_API}?fields=id,name`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: DRIVE_FOLDER, mimeType: 'application/vnd.google-apps.folder' }) });
+  if (!res.ok) throw Object.assign(new Error(`Drive said ${res.status}`), { status: res.status });
+  return res.json();
 }
 async function driveUpload(token, json) {
   const send = (method, url, meta) => {
@@ -806,6 +810,7 @@ async function driveUpload(token, json) {
     return fetch(url, { method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': `multipart/related; boundary=${b}` }, body });
   };
   const base = 'https://www.googleapis.com/upload/drive/v3/files';
+  if (!S.drive.fileId) S.drive.fileId = (await driveFind(token, `name = '${DRIVE_FILE}' and '${S.drive.folderId}' in parents and trashed = false`))?.id || null;
   let res = S.drive.fileId ? await send('PATCH', `${base}/${S.drive.fileId}?uploadType=multipart&fields=id`, {}) : null;
   if (!res || res.status === 404) res = await send('POST', `${base}?uploadType=multipart&fields=id`, { name: DRIVE_FILE, parents: [S.drive.folderId], mimeType: 'application/json' });
   if (!res.ok) throw Object.assign(new Error(`Drive said ${res.status}`), { status: res.status });
@@ -821,15 +826,14 @@ async function driveBackup(quiet) {
     return true;
   } catch (e) {
     if (e.status === 401) gToken = null;
-    toast(quiet ? 'Drive backup skipped. Tap Back up now' : e.status === 403 || e.status === 404 ? 'Drive can’t reach that folder. Try Change folder' : `Drive backup failed: ${e.message}`);
+    toast(quiet ? 'Drive backup skipped. Tap Back up now' : e.status === 403 || e.status === 404 ? 'Drive can’t reach the backup folder. Disconnect, then connect again' : `Drive backup failed: ${e.message}`);
     return false;
   }
 }
 async function driveConnect() {
   if (!driveReady()) return toast('Drive backup isn’t set up yet');
   try {
-    const folder = await pickFolder(await driveToken());
-    if (!folder) return toast('No folder chosen');
+    const folder = await driveFolder(await driveToken());
     S.drive = { folderId: folder.id, folderName: folder.name, fileId: null, lastOk: null }; save();
     await driveBackup();
   } catch (e) { toast(`Drive: ${e.message}`); }
@@ -1279,9 +1283,9 @@ function viewHistory() {
         ${cards ? `<div class="cards">${cards}</div>` : '<p class="muted">Nothing yet. Your first session will show up here.</p>'}</section></div>
       <div class="col">
         <section class="mod"><div class="mod-h"><h3>Personal records</h3></div>${prs || '<p class="small muted">Log a few sessions to set baselines, then beat them for PRs.</p>'}</section>
-        <section class="mod"><div class="mod-h"><h3>Backup</h3></div><p class="small muted">Your progress is stored only in this browser. ${backupStatus()} ${driveOn() ? `Drive folder: ${esc(S.drive.folderName)}${S.drive.lastOk ? `, saved ${prettyDate(S.drive.lastOk)}` : ''}. It saves when you finish a workout.` : driveReady() ? 'Connect Google Drive to save backups to a folder you choose.' : 'Back up weekly to iCloud Drive or Google Drive.'}</p>
+        <section class="mod"><div class="mod-h"><h3>Backup</h3></div><p class="small muted">Your progress is stored only in this browser. ${backupStatus()} ${driveOn() ? `Drive folder: ${esc(S.drive.folderName)}${S.drive.lastOk ? `, saved ${prettyDate(S.drive.lastOk)}` : ''}. It saves when you finish a workout.` : driveReady() ? 'Connect Google Drive to save backups to an Iron Quest folder in your Drive.' : 'Back up weekly to iCloud Drive or Google Drive.'}</p>
           <div class="row" style="flex-wrap:wrap">${driveReady() && !driveOn() ? '<button class="btn lime" data-act="driveconnect">Connect Google Drive</button>' : ''}<button class="btn ${driveReady() && !driveOn() ? '' : 'lime'}" data-act="backup">Back up now</button>${driveOn() ? '<button class="btn" data-act="backupfile">Save a file copy</button>' : ''}<button class="btn" data-act="import">Import</button><button class="btn" data-act="reset">Reset</button></div>
-          ${driveOn() ? '<div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-act="driveconnect">Change folder</button><button class="btn sm" data-act="drivedisconnect">Disconnect Drive</button></div>' : ''}
+          ${driveOn() ? '<div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-act="drivedisconnect">Disconnect Drive</button></div>' : ''}
           <input type="file" id="importFile" accept="application/json" hidden></section>
       </div></div>`;
 }
