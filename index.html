@@ -1067,7 +1067,8 @@ function checkinBody(day) {
   const ci = CHECKINS[day], date = dayInWeek(weekKey(todayISO()), day), today = new Date().getDay();
   const status = sessionOn(date) ? '<p class="lbl">✓ Logged this week</p>'
     : date > todayISO() ? `<p class="lbl">You can log this on ${DAY_NAMES[day]}</p>`
-    : day === today && !S.current ? '<p class="lbl">Log it in the card above</p>' : '<p class="lbl">Not logged</p>';
+    : day === today && !S.current ? '<p class="lbl">Log it in the card above</p>'
+    : `<p class="lbl">Not logged yet. Did it? Log it here</p>${checkinActions(day, 'ink')}`;   // earlier this week: allow a late log
   const role = PLAN_DAYS[day] ? 'Solo box' : ci.optional ? 'Bonus day' : 'Counts toward Perfect Week';
   return `<p style="margin-top:12px"><b>${ci.label}:</b> <span class="mono">${ci.desc.toUpperCase()}</span><br><span class="lbl">${role}</span></p>${lockInHint(day)}${status}`;
 }
