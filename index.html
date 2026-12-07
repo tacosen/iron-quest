@@ -623,7 +623,7 @@ const PLAN_DAYS = { 2: 'Tue', 4: 'Thu', 5: 'Fri', 6: 'Sat' };       // the four 
 const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];                           // plan order, Monday first
 const SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const PERFECT_DAYS = [1, 2, 3, 4, 5, 6];                           // Mon–Sat; Sunday sparring is optional
-// Quick check-in days (Friday has its own interval logger)
+// Quick check-in days
 const CHECKINS = {
   1: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'], alt: { xp: 20 } },
   3: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'], alt: { xp: 20 } },
@@ -660,9 +660,24 @@ const LIFTS = {
     ['E1', 'DB step-up', '2×8 ea', 'Stair or sturdy box, 24″ max, not a chair. Drive through the top foot', [['Form', 'nE9Yh1JuCuo']]],
     ['E2', 'DB skull crusher', '2×10', 'Lying on the floor', [['Form', 'G4O-8ll_-6c']]],
   ],
+  5: [
+    ['A1', 'Cat-cow', '1×10', 'Slow, with your breath', [['Form', '1P_auHRJdNg']]],
+    ['A2', 'Downward dog to cobra', '1×6', 'Hips high in dog, chest proud in cobra', [['Form', 'I-gGJkWHo2M']]],
+    ['A3', 'Thread the needle', '1×5 ea', 'Reach long under, then open up to the ceiling', [['Form', 'oAQ_qycUj5o']]],
+    ['B1', 'Low lunge hip flexor stretch', '1× :45 ea', 'Back knee down, tuck the tailbone, squeeze that glute', [['Form', 'tsGPYSQbZx4']]],
+    ['B2', 'Pigeon pose', '1× :60 ea', 'Figure-four on your back if your knee complains', [['Form', 'zuYbjkuKLKY']]],
+    ['B3', '90/90 hip switch', '1×8 ea', '', [['Form', 'HUZimFZJZWU']]],
+    ['B4', 'Deep squat hold (malasana)', '1× :45', 'Heels on a folded towel if they lift', [['Form', 'fKLJRJ9YxBo']]],
+    ['C1', 'Half split', '1× :45 ea', 'Hinge from the hips; a band around the foot works lying down', [['Form', 'F9V9g87IVXc']]],
+    ['C2', 'Dead hang', '2× :30', 'Pull-up bar; relax the shoulders up by your ears', [['Form', '3CEmHJXbNpc']]],
+    ['C3', 'Band shoulder pass-through', '1×10', 'Light band, wide grip, straight arms', [['Form', 'a9rqTzZaI7s']]],
+    ['C4', 'Puppy pose', '1× :45', 'Hips over knees, chest sinks toward the floor', [['Form', 'U6ExAZXkJ80']]],
+    ['D1', 'Supine spinal twist', '1× :45 ea', '', [['Form', 'sADFnhF-Ln0']]],
+    ['D2', 'Child’s pose', '1× :60', 'Knees wide, long exhales', [['Form', 'eqVMAPM00DM']]],
+  ],
 };
 const ALT_PRESETS = ['Cardio', 'Strength'];
-const NO_SET_DAYS = { 1: 'Boxing class', 3: 'Boxing class', 5: 'Conditioning', 6: 'Weight management', 0: 'Sparring (optional)' };
+const NO_SET_DAYS = { 1: 'Boxing class', 3: 'Boxing class', 5: 'Stretch & yoga', 6: 'Weight management', 0: 'Sparring (optional)' };
 
 /* ---------- guided workout: A1/A2/A3 are supersets, done round by round ---------- */
 const STEP_CACHE = {};
@@ -684,6 +699,11 @@ function stepsFor(day) {
 }
 // Swaps apply to this session only; the superset order and progress stay as planned.
 const ALTS = {
+  'Pigeon pose': [['Figure-four stretch on your back', 'bodyweight'], ['Seated figure-four', 'bodyweight']],
+  'Half split': [['Banded lying hamstring stretch', 'bands'], ['Standing forward fold', 'bodyweight']],
+  'Deep squat hold (malasana)': [['Squat hold holding the pull-up bar or a doorframe', 'pull-up bar'], ['Goblet squat hold, light', 'dumbbells']],
+  'Dead hang': [['Puppy pose', 'bodyweight'], ['Doorway chest stretch', 'bodyweight']],
+  'Band shoulder pass-through': [['Doorway chest stretch', 'bodyweight'], ['Wall slides', 'bodyweight']],
   'Squat jump': [['Pogo hops', 'bodyweight'], ['Jump rope, double-foot', 'bodyweight'], ['Bodyweight squat, fast up', 'bodyweight']],
   'DB sumo deadlift': [['DB Romanian deadlift', 'dumbbells'], ['Banded good morning', 'bands'], ['Glute bridge', 'bodyweight']],
   'DB lateral lunge': [['Goblet lateral lunge', 'dumbbells'], ['Banded lateral walk', 'bands'], ['Bodyweight lateral lunge', 'bodyweight']],
@@ -953,11 +973,10 @@ function sessionModule() {
     }
     if (LIFTS[d]) return `<section class="mod lime">
       <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">+${XP.session} XP</span></div>
-      <p><b>Today is a lifting day: ${LIFTS[d].length} moves.</b></p>
+      <p><b>Today is ${d === 5 ? 'a stretch & yoga day' : 'a lifting day'}: ${LIFTS[d].length} moves.</b></p>
       <ol class="steps"><li>Tap <b>Start workout</b></li><li>Do the move on screen. Moves with the same letter (B1, B2, B3) run back to back, then rest</li><li>Tap <b>Log set</b> to move on. Your weight fills in</li></ol>
       <button class="btn ink xl" data-act="start" data-day="${d}" style="margin-top:12px">Start workout</button></section>`;
-    const what = d === 5 ? 'Today is conditioning. Start it in the plan and each round earns XP.'
-      : CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
+    const what = CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
       : 'Nothing planned today.';
     return `<section class="mod lime">
       <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">${SHORT[d].toUpperCase()}</span></div>
@@ -1008,7 +1027,7 @@ function guideCard(c) {
   const nxt = swapped(c, steps[nextUndone(c, st.idx)]);
   const hint = !st.last ? `Next: ${nxt.code} · ${esc(nxt.ex)}. No rest yet.`
     : nxt ? `Then rest ${S.restSec}s, then ${nxt.group !== st.group ? `superset ${nxt.group}` : `round ${nxt.round}`}.` : 'Last set of the workout.';
-  const target = st.timed ? `${st.reps} SEC HOLD` : `${st.reps} REPS${st.each ? ' EACH SIDE' : ''}`;
+  const target = st.timed ? `${st.reps} SEC HOLD${st.each ? ' EACH SIDE' : ''}` : `${st.reps} REPS${st.each ? ' EACH SIDE' : ''}`;
   const links = st.videos.map(([label, id]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(`${st.ex}: ${label} video on YouTube`)}">▶ ${label.toUpperCase()}</a>`).join('');
   const w = lastWeight(st.ex, st.round), step = S.unit === 'kg' ? 2 : 5;
   return `<section class="mod" id="guide">
@@ -1054,7 +1073,6 @@ function planBody(day) {
     const tip = mode === 'jump' ? 'Tap a move to jump to it.' : mode === 'pick' ? 'Tap an exercise to load it into the logger.' : c ? 'Finish today’s workout to see its progress here.' : 'Start a workout and it walks you through these moves.';
     return `<div style="margin-top:12px">${rows}</div><p class="small muted">${tip}</p>`;
   }
-  if (day === 5) return condBody();
   if (CHECKINS[day]) return checkinBody(day);
   return '<p class="muted" style="margin-top:12px">Nothing scheduled today. Pick a day to look ahead.</p>';
 }
