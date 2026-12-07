@@ -674,9 +674,22 @@ const LIFTS = {
     ['D1', 'Supine spinal twist', '1× :45 ea', '', [['Form', 'sADFnhF-Ln0']]],
     ['D2', 'Child’s pose', '1× :60', 'Knees wide, long exhales', [['Form', 'eqVMAPM00DM']]],
   ],
+  6: [
+    ['A1', 'Pogo hops', '2×15', 'Plyo, done fresh. Quick, springy ankles; stop the set if your landings get loud', [['Form', '_XJyhqPS-PI']]],
+    ['B1', 'DB Bulgarian split squat', '3×8 ea', 'Rear foot on the couch, not a chair. The heavy leg lift of the day', [['Form', 'vLuhN_glFZ8']]],
+    ['B2', 'Single-arm DB row', '3×8 ea', 'Free hand on the couch or a sturdy chair seat; pull to your hip', [['Form', 'yMtKjtfK1PM']]],
+    ['B3', 'Band external rotation', '2×12 ea', 'Light band, elbow pinned to your side', [['Form', '_UvmPNGtlPM']]],
+    ['C1', 'Single-leg DB hip thrust', '3×10 ea', 'Shoulder blades on the couch, DB on the working hip', [['Form', 'L4nTaesNm0E']]],
+    ['C2', 'Half-kneeling single-arm DB press', '3×8 ea', 'Squeeze the glute of the down knee; ribs stay down', [['Form', 'Kzf2i5sD8tk']]],
+    ['C3', 'Side plank', '2× :30 ea', '', [['Form', '0M-erHBl48U']]],
+    ['D1', 'Band lat pulldown', '2×12', 'Loop the band over the pull-up bar; kneel and pull elbows to ribs', [['Form', 'o5bXFrdw5iI']]],
+    ['D2', 'Single-leg calf raise', '3×12 ea', 'On a stair edge, DB in the same-side hand; full stretch at the bottom', [['Form', 'uhLjADhUxFM']]],
+    ['D3', 'DB hammer curl', '2×10', '', [['Form', '5FAuyZuvJFg']]],
+    ['E1', 'DB suitcase carry', '3× :40 ea', 'One heavy DB, walk tall without leaning', [['Form', 'VD6u03iRsD8']]],
+  ],
 };
 const ALT_PRESETS = ['Cardio', 'Strength'];
-const NO_SET_DAYS = { 1: 'Boxing class', 3: 'Boxing class', 5: 'Stretch & yoga', 6: 'Strength session', 0: 'Sparring (optional)' };
+const NO_SET_DAYS = { 1: 'Boxing class', 3: 'Boxing class', 5: 'Stretch & yoga', 6: 'Strength', 0: 'Sparring (optional)' };
 
 /* ---------- guided workout: A1/A2/A3 are supersets, done round by round ---------- */
 const STEP_CACHE = {};
@@ -698,6 +711,17 @@ function stepsFor(day) {
 }
 // Swaps apply to this session only; the superset order and progress stay as planned.
 const ALTS = {
+  'Pogo hops': [['Jump rope, double-foot', 'bodyweight'], ['Squat jump', 'bodyweight']],
+  'DB Bulgarian split squat': [['DB split squat', 'dumbbells'], ['DB reverse lunge', 'dumbbells'], ['Bodyweight Bulgarian split squat', 'bodyweight']],
+  'Single-arm DB row': [['Chest-supported DB row on the floor', 'dumbbells'], ['Banded row', 'bands'], ['Inverted row under a sturdy table', 'bodyweight']],
+  'Band external rotation': [['Side-lying DB external rotation', 'dumbbells'], ['Banded face pull', 'bands'], ['Prone Y-T raise', 'bodyweight']],
+  'Single-leg DB hip thrust': [['Two-leg DB hip thrust', 'dumbbells'], ['Banded glute bridge', 'bands'], ['Single-leg glute bridge', 'bodyweight']],
+  'Half-kneeling single-arm DB press': [['Standing single-arm DB press', 'dumbbells'], ['Banded overhead press', 'bands'], ['Pike push-up', 'bodyweight']],
+  'Side plank': [['Suitcase hold', 'dumbbells'], ['Banded Pallof press', 'bands'], ['Side plank from the knees', 'bodyweight']],
+  'Band lat pulldown': [['Chin-up negatives', 'pull-up bar'], ['Band-assisted pull-up', 'pull-up bar'], ['Floor DB pullover', 'dumbbells']],
+  'Single-leg calf raise': [['Two-leg calf raise on a stair', 'bodyweight'], ['Seated DB calf raise', 'dumbbells']],
+  'DB hammer curl': [['DB curl', 'dumbbells'], ['Banded curl', 'bands'], ['Chin-up hold', 'pull-up bar']],
+  'DB suitcase carry': [['DB farmer carry', 'dumbbells'], ['Suitcase hold in place', 'dumbbells'], ['Side plank', 'bodyweight']],
   'Pigeon pose': [['Figure-four stretch on your back', 'bodyweight'], ['Seated figure-four', 'bodyweight']],
   'Half split': [['Banded lying hamstring stretch', 'bands'], ['Standing forward fold', 'bodyweight']],
   'Deep squat hold (malasana)': [['Squat hold holding the pull-up bar or a doorframe', 'pull-up bar'], ['Goblet squat hold, light', 'dumbbells']],
@@ -975,8 +999,7 @@ function sessionModule() {
       <p><b>Today is ${d === 5 ? 'a stretch & yoga day' : 'a lifting day'}: ${LIFTS[d].length} moves.</b></p>
       <ol class="steps"><li>Tap <b>Start workout</b></li><li>Do the move on screen. Moves with the same letter (B1, B2, B3) run back to back, then rest</li><li>Tap <b>Log set</b> to move on. Your weight fills in</li></ol>
       <button class="btn ink xl" data-act="start" data-day="${d}" style="margin-top:12px">Start workout</button></section>`;
-    const what = d === 6 ? 'Saturday is a lifting day. Log it as a free-form session for now.'
-      : CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
+    const what = CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
       : 'Nothing planned today.';
     return `<section class="mod lime">
       <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">${SHORT[d].toUpperCase()}</span></div>
