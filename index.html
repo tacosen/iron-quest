@@ -627,7 +627,6 @@ const PERFECT_DAYS = [1, 2, 3, 4, 5, 6];                           // Mon–Sat;
 const CHECKINS = {
   1: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'], alt: { xp: 20 } },
   3: { label: 'Boxing class', xp: 25, desc: 'Team training · 90 min', extras: ['Sparred', 'Drilled combos'], alt: { xp: 20 } },
-  6: { label: 'Weight management', xp: 10, desc: '30–60 min' },
   0: { label: 'Sparring', xp: 15, desc: 'Optional class · bonus XP', optional: true, alt: { xp: 15 } },
 };
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -677,7 +676,7 @@ const LIFTS = {
   ],
 };
 const ALT_PRESETS = ['Cardio', 'Strength'];
-const NO_SET_DAYS = { 1: 'Boxing class', 3: 'Boxing class', 5: 'Stretch & yoga', 6: 'Weight management', 0: 'Sparring (optional)' };
+const NO_SET_DAYS = { 1: 'Boxing class', 3: 'Boxing class', 5: 'Stretch & yoga', 6: 'Strength session', 0: 'Sparring (optional)' };
 
 /* ---------- guided workout: A1/A2/A3 are supersets, done round by round ---------- */
 const STEP_CACHE = {};
@@ -976,7 +975,8 @@ function sessionModule() {
       <p><b>Today is ${d === 5 ? 'a stretch & yoga day' : 'a lifting day'}: ${LIFTS[d].length} moves.</b></p>
       <ol class="steps"><li>Tap <b>Start workout</b></li><li>Do the move on screen. Moves with the same letter (B1, B2, B3) run back to back, then rest</li><li>Tap <b>Log set</b> to move on. Your weight fills in</li></ol>
       <button class="btn ink xl" data-act="start" data-day="${d}" style="margin-top:12px">Start workout</button></section>`;
-    const what = CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
+    const what = d === 6 ? 'Saturday is a lifting day. Log it as a free-form session for now.'
+      : CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
       : 'Nothing planned today.';
     return `<section class="mod lime">
       <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">${SHORT[d].toUpperCase()}</span></div>
