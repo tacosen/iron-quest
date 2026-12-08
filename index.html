@@ -635,19 +635,20 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 const LIFTS = {
   2: [
     ['A1', 'Squat jump', '3×5', 'Plyo, done fresh. Land softly through the whole foot, knees over toes; reset between reps', [['Form', 'JwCaCql7VpQ']]],
-    ['B1', 'Goblet squat', '3×6', 'Dumbbell, 3 seconds down. Front squat also works', [['Form', 'zsN2WvklwDk']]],
+    ['B1', 'Goblet squat', '5×5', 'Heavy, for bone: rep 5 should be hard but clean. Add weight once every set feels solid. Switch to a two-DB front squat when goblet gets too light', [['Form', 'zsN2WvklwDk']]],
     ['B2', 'Banded lateral walk', '2×12 ea', '', [['Form', 'uuCaa5R1z-o']]],
     ['B3', 'Push-up + downward dog', '2×5', '', [['Form', '-SvL90YGHYc']]],
-    ['C1', 'DB sumo deadlift', '3×8', 'Wide stance, toes out; one heavy dumbbell held vertically between your feet', [['Form', 'De9OUZz5W_I']]],
+    ['C1', 'DB sumo deadlift', '5×5', 'Heavy, for bone: rep 5 should be hard but clean. Add weight once every set feels solid. Wide stance, toes out; one heavy dumbbell held vertically between your feet', [['Form', 'De9OUZz5W_I']]],
     ['C2', 'Single-arm DB floor press', '2×6 ea', '', [['Form', 'Q1aqB3gzQd8']]],
     ['C3', 'Single-arm DB row', '3×8 ea', 'Free hand on the couch or a sturdy chair seat; pull to your hip', [['Form', 'yMtKjtfK1PM']]],
     ['D1', 'DB lateral lunge', '2×8 ea', 'Sit back into the working hip; trailing leg stays straight', [['Form', 'a-udwj1jnwI']]],
     ['D2', 'Bent-over DB reverse fly', '2×12 ea', '', [['Form', 'D5_zfFhfyzE']]],
     ['D3', 'Supine hold / hollow hold', '2× :30', '', [['Form', 'YiUuNJqoRdU']]],
+    ['D4', 'Neck isometric', '2× :15', 'Hand against your head; push front, back, left, right for 15 sec each at about half effort. Head stays still', [['Form', 'brkZW0fdc5k']]],
   ],
   4: [
     ['A1', 'Lateral skater hop', '3×5 ea', 'Plyo, done fresh. Stick each landing for a beat before the next hop', [['Form', 'gS4F_YrwZVs']]],
-    ['B1', 'DB Romanian deadlift', '3×6', '', [['Form', 'hQgFixeXdZo']]],
+    ['B1', 'DB Romanian deadlift', '5×5', 'Heavy, for bone: rep 5 should be hard but clean. Add weight once every set feels solid.', [['Form', 'hQgFixeXdZo']]],
     ['B2', 'Band crow hop rotation', '3×3 ea', 'Heavier band first set, lighter last', [['Form', 'F_FDgPDXP9I']]],
     ['B3', 'Spider-Man + T-spine rotation', '2×10', '', [['Form', '1g7as3OKN7I']]],
     ['C1', 'Weighted chin-up', '3×3–5', 'Do these first, while fresh: 3–5 reps a set. DB between feet; 2-second hold at top, 2-second lower. Bodyweight or band assist if needed', [['Form', 'rnA0VFywcuY']]],
@@ -674,7 +675,7 @@ const LIFTS = {
   ],
   6: [
     ['A1', 'Pogo hops', '2×15', 'Plyo, done fresh. Quick, springy ankles; stop the set if your landings get loud', [['Form', '_XJyhqPS-PI']]],
-    ['B1', 'DB Bulgarian split squat', '3×8 ea', 'Rear foot on the couch, not a chair. The heavy leg lift of the day', [['Form', 'vLuhN_glFZ8']]],
+    ['B1', 'DB Bulgarian split squat', '4×5 ea', 'Heavy, for bone: rep 5 should be hard but clean. Add weight once every set feels solid. Rear foot on the couch, not a chair', [['Form', 'vLuhN_glFZ8']]],
     ['B2', 'Single-arm DB row', '3×8 ea', 'Free hand on the couch or a sturdy chair seat; pull to your hip', [['Form', 'yMtKjtfK1PM']]],
     ['B3', 'Band external rotation', '2×12 ea', 'Light band, elbow pinned to your side', [['Form', '_UvmPNGtlPM']]],
     ['C1', 'Single-leg DB hip thrust', '3×10 ea', 'Shoulder blades on the couch, DB on the working hip', [['Form', 'L4nTaesNm0E']]],
@@ -684,6 +685,8 @@ const LIFTS = {
     ['D2', 'Single-leg calf raise', '3×12 ea', 'On a stair edge, DB in the same-side hand; full stretch at the bottom', [['Form', 'uhLjADhUxFM']]],
     ['D3', 'DB hammer curl', '2×10', '', [['Form', '5FAuyZuvJFg']]],
     ['E1', 'DB suitcase carry', '3× :40 ea', 'One heavy DB, walk tall without leaning', [['Form', 'VD6u03iRsD8']]],
+    ['E2', 'DB woodchop', '2×10 ea', 'High to low across your body; turn from the hips and pivot the back foot like a hook', [['Form', 'tH8ZeVgupYY']]],
+    ['E3', 'Neck isometric', '2× :15', 'Hand against your head; push front, back, left, right for 15 sec each at about half effort. Head stays still', [['Form', 'brkZW0fdc5k']]],
   ],
 };
 const ALT_PRESETS = ['Cardio', 'Strength'];
@@ -709,6 +712,8 @@ function stepsFor(day) {
 }
 // Swaps apply to this session only; the superset order and progress stay as planned.
 const ALTS = {
+  'Neck isometric': [['Banded neck isometric', 'bands'], ['Chin tuck hold, lying on your back', 'bodyweight']],
+  'DB woodchop': [['Banded woodchop', 'bands'], ['Band crow hop rotation', 'bands'], ['Shadowbox hooks', 'bodyweight']],
   'Pogo hops': [['Jump rope, double-foot', 'bodyweight'], ['Squat jump', 'bodyweight']],
   'DB Bulgarian split squat': [['DB split squat', 'dumbbells'], ['DB reverse lunge', 'dumbbells'], ['Bodyweight Bulgarian split squat', 'bodyweight']],
   'Single-arm DB row': [['Chest-supported DB row on the floor', 'dumbbells'], ['Banded row', 'bands'], ['Inverted row under a sturdy table', 'bodyweight']],
