@@ -293,6 +293,9 @@ dialog::backdrop{background:#121212B3}
 .big-xp{font-family:var(--mono);font-weight:800;font-size:52px;text-align:center;line-height:1;margin:8px 0}
 .note{border:var(--b);padding:10px 12px;margin:10px 0;background:var(--bg)}
 .note.lime{background:var(--lime)} .note.orange{background:var(--orange);color:#fff}
+.catchup{margin-top:14px;padding-top:12px;border-top:var(--b)}
+.catchup .row{flex-wrap:wrap;gap:8px;margin-top:6px}
+.makeup{margin:0 0 10px}
 .loot{perspective:900px;margin:16px 0;height:150px;cursor:pointer}
 .loot .inner{position:relative;width:100%;height:100%;transition:transform .7s var(--spring);transform-style:preserve-3d}
 .loot.flip .inner{transform:rotateY(180deg)}
@@ -583,6 +586,22 @@ function lockInHint(day) {
   if (!PLAN_DAYS[day] || fullWeek(wk)) return '';
   const left = Object.keys(PLAN_DAYS).filter(d => !sessionOn(dayInWeek(wk, +d)));
   return left.length === 1 && +left[0] === day ? `<div class="note lime small">Last box this week. Closing it locks in your full week: +${XP.lockIn} XP and your treat chest.</div>` : '';
+}
+// Make-ups: a planned day earlier this week that was never logged can be done later and counts for its own day.
+const canMakeUp = date => !!date && date < todayISO() && weekKey(date) === weekKey(todayISO()) && !sessionOn(date);
+const isMakeup = c => !!c && c.date !== todayISO();
+const makeupTag = c => isMakeup(c) ? `<p class="lbl makeup">Make-up · counts for ${prettyDate(c.date)}</p>` : '';
+function missedDays() {
+  const wk = weekKey(todayISO());
+  return WEEK_DAYS.filter(d => LIFTS[d] || (CHECKINS[d] && !CHECKINS[d].optional))
+    .map(d => ({ d, date: dayInWeek(wk, d) })).filter(x => canMakeUp(x.date));
+}
+const makeupLabel = d => `Do ${DAY_NAMES[d]}’s ${d === 5 ? 'stretch & yoga' : 'workout'}`;
+function catchUp() {
+  const m = missedDays(); if (!m.length) return '';
+  return `<div class="catchup"><p class="lbl">Missed earlier this week · still counts for that day</p><div class="row">${m.map(x => LIFTS[x.d]
+    ? `<button class="btn sm" data-act="start" data-day="${x.d}" data-date="${x.date}">${makeupLabel(x.d)}</button>`
+    : `<button class="btn sm" data-act="planday" data-day="${x.d}" data-scroll="1">Log ${DAY_NAMES[x.d]}’s class</button>`).join('')}</div></div>`;
 }
 function chestHTML(b) {
   const tier = prizeTier(b.n), list = b.big ? S.bigTreats[tier] : S.treats;
@@ -995,27 +1014,27 @@ function sessionModule() {
       return `<section class="mod lime">
       <div class="mod-h"><h2>Workout complete</h2><span class="chip">+${xp} XP</span></div>
       <p><b>${esc(what)}</b></p>
-      <p class="small">Nice work. Rest up and come back for the next one. <button class="ghostlink" data-act="start">Start another session</button></p></section>`;
+      <p class="small">Nice work. Rest up and come back for the next one. <button class="ghostlink" data-act="start">Start another session</button></p>${catchUp()}</section>`;
     }
     if (LIFTS[d]) return `<section class="mod lime">
       <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">+${XP.session} XP</span></div>
       <p><b>Today is ${d === 5 ? 'a stretch & yoga day' : 'a lifting day'}: ${LIFTS[d].length} moves.</b></p>
       <ol class="steps"><li>Tap <b>Start workout</b></li><li>Do the move on screen. Moves with the same letter (B1, B2, B3) run back to back, then rest</li><li>Tap <b>Log set</b> to move on. Your weight fills in</li></ol>
-      <button class="btn ink xl" data-act="start" data-day="${d}" style="margin-top:12px">Start workout</button></section>`;
+      <button class="btn ink xl" data-act="start" data-day="${d}" style="margin-top:12px">Start workout</button>${catchUp()}</section>`;
     const what = CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
       : 'Nothing planned today.';
     return `<section class="mod lime">
       <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">${SHORT[d].toUpperCase()}</span></div>
       <p><b>${what}</b></p>
       ${CHECKINS[d] ? checkinActions(d, 'ink') : ''}
-      <p class="small">Want to lift anyway? <button class="ghostlink" data-act="start" data-day="2">Tuesday’s workout</button> · <button class="ghostlink" data-act="start" data-day="4">Thursday’s workout</button> · <button class="ghostlink" data-act="start">Free-form</button></p></section>`;
+      <p class="small">Want to lift anyway? <button class="ghostlink" data-act="start" data-day="2">Tuesday’s workout</button> · <button class="ghostlink" data-act="start" data-day="4">Thursday’s workout</button> · <button class="ghostlink" data-act="start">Free-form</button></p>${catchUp()}</section>`;
   }
   if (c.day && !c.free) return guideCard(c);
   const prs = sessionPRs(c), last = c.sets[c.sets.length - 1];
   const step = S.unit === 'kg' ? 2 : 5;
   return `<section class="mod">
-    <div class="mod-h"><h2>Today’s session</h2><span class="chip">+${previewXP(c)} XP</span></div>
-    ${c.day ? '<button class="btn sm" data-act="unfree" style="margin-bottom:10px">← Back to the plan</button>' : ''}
+    <div class="mod-h"><h2>${isMakeup(c) ? `${DAY_NAMES[parseISO(c.date).getDay()]}’s session` : 'Today’s session'}</h2><span class="chip">+${previewXP(c)} XP</span></div>
+    ${makeupTag(c)}${c.day ? '<button class="btn sm" data-act="unfree" style="margin-bottom:10px">← Back to the plan</button>' : ''}
     <form id="setForm">
       <label class="lbl" for="ex">Exercise</label>
       <input id="ex" list="exlist" placeholder="Pick from the plan or type" autocomplete="off" value="${esc(last?.ex || '')}" required style="margin-top:4px;font-weight:700">
@@ -1045,7 +1064,7 @@ function guideCard(c) {
   const logged = `<details class="logged"><summary>Logged sets · ${c.sets.length}</summary>${setsList(c, prs)}</details>`;
   const ends = `<div class="row" style="margin-top:12px"><button class="btn" data-act="cancel">Discard</button><button class="btn orange grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish · loot</button></div>`;
   if (!st) return `<section class="mod lime" id="guide"><div class="mod-h"><h2>Workout complete</h2><span class="chip">+${previewXP(c)} XP</span></div>
-    <p><b>Every move is done. Nice work.</b></p>
+    ${makeupTag(c)}<p><b>Every move is done. Nice work.</b></p>
     <button class="btn ink xl" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot</button>
     <div class="row" style="margin-top:12px"><button class="btn" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo last</button><button class="btn" data-act="free">Add another exercise</button></div>${logged}</section>`;
   const done = new Set(c.done), round = steps.filter(x => x.group === st.group && x.round === st.round);
@@ -1058,7 +1077,7 @@ function guideCard(c) {
   const w = lastWeight(st.ex, st.round), step = S.unit === 'kg' ? 2 : 5;
   return `<section class="mod" id="guide">
     <div class="mod-h"><h2>Superset ${st.group} · Round ${st.round}/${st.rounds}</h2><span class="chip">+${previewXP(c)} XP</span></div>
-    <div class="pills">${pills}</div>
+    ${makeupTag(c)}<div class="pills">${pills}</div>
     <div class="gmove"><div class="gname">${esc(st.ex)}</div>${st.from ? `<small>Swapped from ${esc(st.from)}</small>` : st.note ? `<small>${esc(st.note)}</small>` : ''}
       <div class="gtarget"><span class="mono">SET ${st.round} OF ${st.sets} · ${target}${lastSessionSummary(st.ex) ? `<span class="last">LAST: ${esc(lastSessionSummary(st.ex))}</span>` : ''}</span>${links}</div></div>
     <form id="setForm">
@@ -1096,8 +1115,10 @@ function planBody(day) {
       const right = steps ? `${count >= total ? '✓' : `${count}/${total}`}` : rx;
       return `${code.endsWith('1') && i ? '<div class="block"></div>' : ''}<div class="moverow ${lastInBlock ? 'last' : ''} ${state}"><${tag} class="move grow" ${attrs}><span class="code">${code}</span><span class="grow"><span class="name">${esc(c?.swaps?.[code] || ex)}</span>${c?.swaps?.[code] ? `<small>Swapped from ${esc(ex)}</small>` : note ? `<small>${esc(note)}</small>` : ''}</span><span class="rx">${right}</span></${tag}><span class="vids">${links}</span></div>`;
     }).join('');
-    const tip = mode === 'jump' ? 'Tap a move to jump to it.' : mode === 'pick' ? 'Tap an exercise to load it into the logger.' : c ? 'Finish today’s workout to see its progress here.' : 'Start a workout and it walks you through these moves.';
-    return `<div style="margin-top:12px">${rows}</div><p class="small muted">${tip}</p>`;
+    const date = dayInWeek(weekKey(todayISO()), day), late = !c && canMakeUp(date);
+    const tip = mode === 'jump' ? 'Tap a move to jump to it.' : mode === 'pick' ? 'Tap an exercise to load it into the logger.' : c ? 'Finish today’s workout to see its progress here.'
+      : late ? `Missed this one? Do it now and it counts for ${DAY_NAMES[day]}.` : 'Start a workout and it walks you through these moves.';
+    return `<div style="margin-top:12px">${rows}</div><p class="small muted">${tip}</p>${late ? `<button class="btn lime xl" data-act="start" data-day="${day}" data-date="${date}">${makeupLabel(day)}</button>` : ''}`;
   }
   if (CHECKINS[day]) return checkinBody(day);
   return '<p class="muted" style="margin-top:12px">Nothing scheduled today. Pick a day to look ahead.</p>';
@@ -1190,7 +1211,7 @@ function cFinish() {
 
 function planCard() {
   const today = new Date().getDay(), day = planDay ?? today;
-  return `<section class="mod"><div class="mod-h"><h2>${DAY_NAMES[day]}${day === today ? ' · today' : ''}</h2><span class="lbl">Weekly plan</span></div>
+  return `<section class="mod" id="planCard"><div class="mod-h"><h2>${DAY_NAMES[day]}${day === today ? ' · today' : ''}</h2><span class="lbl">Weekly plan</span></div>
     <div class="chips">${WEEK_DAYS.map(d => `<button type="button" class="${d === day ? 'on' : ''} ${PLAN_DAYS[d] ? '' : CHECKINS[d]?.optional ? 'opt' : 'team'} ${sessionOn(dayInWeek(weekKey(todayISO()), d)) ? 'done' : ''}" data-act="planday" data-day="${d}" aria-label="${DAY_NAMES[d]}${sessionOn(dayInWeek(weekKey(todayISO()), d)) ? ', logged' : ''}">${SHORT[d].slice(0, 2)}</button>`).join('')}</div>
     <p class="lbl legend">Solid = solo boxes · dashed = boxing class · dotted = optional</p>
     ${day === today && sessionOn(todayISO()) && !S.current
@@ -1410,7 +1431,7 @@ function volumeChart() {
 }
 function viewHistory() {
   const total = S.sessions.reduce((a, x) => a + vol(x), 0);
-  const cards = [...S.sessions].reverse().map(x => {
+  const cards = [...S.sessions].reverse().sort((a, b) => b.date.localeCompare(a.date)).map(x => {   // by workout date; make-ups slot into their day
     const top = x.sets.filter(s => +s.w > 0).sort((a, b) => score(b) - score(a))[0];
     return `<div class="tcard ${x.prs ? 'pr' : ''}"><div class="head"><span>${prettyDate(x.date).toUpperCase()}</span><span>+${x.xp} XP</span></div>
       <div class="body">
@@ -1493,6 +1514,7 @@ function finish(c = S.current, meta = {}) {
   m.innerHTML = `<div class="lbl" style="text-align:center">Session complete</div>
     <div class="big-xp">+${total} XP</div>
     <div class="lbl" style="text-align:center">${esc(sub)}${keys.size ? ` · ${keys.size} PR${keys.size > 1 ? 's' : ''}` : ''}${comboBonus ? ` · +${comboBonus} combo` : ''}</div>
+    ${c.date !== todayISO() ? `<div class="note">Counted for <b>${prettyDate(c.date)}</b></div>` : ''}
     ${surgeUsed ? `<div class="note">XP Surge used: +${XP.surge} XP</div>` : ''}
     ${beaten.map(b => `<div class="note orange">Boss defeated: <b>${esc(b.name)}</b> +${XP.boss} XP</div>`).join('')}
     ${fresh.map(a => `<div class="note">Achievement: <b>${a.name}</b> +${XP.achievement} XP</div>`).join('')}
@@ -1570,11 +1592,13 @@ document.addEventListener('click', e => {
   const act = a.dataset.act;
   if (act === 'start') {
     const g = S.perks.findIndex(p => p.type === 'grace');
-    const day = +a.dataset.day;
-    S.current = { date: todayISO(), sets: [], combo: 0, lastAt: null, grace: g > -1 ? EXTRA_GRACE : 0, ...(LIFTS[day] && { day, done: [], cur: 0, free: false, hold: false }) };
+    const day = +a.dataset.day, date = canMakeUp(a.dataset.date) ? a.dataset.date : todayISO();
+    S.current = { date, sets: [], combo: 0, lastAt: null, grace: g > -1 ? EXTRA_GRACE : 0, ...(LIFTS[day] && { day, done: [], cur: 0, free: false, hold: false }) };
     if (LIFTS[day]) planDay = day;
     if (g > -1) { S.perks.splice(g, 1); toast(`Extended Grace on: +${EXTRA_GRACE}s combo window`); }
+    else if (date !== todayISO()) toast(`Make-up: counts for ${DAY_NAMES[parseISO(date).getDay()]}`);
     save(); render();
+    if (date !== todayISO()) { const gd = $('#guide'); gd ? gd.scrollIntoView({ block: 'start' }) : window.scrollTo(0, 0); }
   }
   else if (act === 'checkin') checkIn(+a.dataset.day);
   else if (act === 'altlog') { if (confirmLite(a, 'Tap again')) altCheckIn(+a.dataset.day, a.dataset.kind); }
@@ -1639,7 +1663,7 @@ document.addEventListener('click', e => {
   else if (act === 'finish') finish();
   else if (act === 'claim') { const b = S.bonuses.find(b => b.week === a.dataset.week); if (b) { b.claimed = true; save(); render(); toast('Enjoy it!'); } }
   else if (act === 'closemodal') $('#modal').close();
-  else if (act === 'planday') { planDay = +a.dataset.day; keepDraft = true; render(); }
+  else if (act === 'planday') { planDay = +a.dataset.day; keepDraft = true; render(); if (a.dataset.scroll) $('#planCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (act === 'pick') pickMove(a.dataset.ex, a.dataset.rx);
   else if (act === 'tstart') tStart();
   else if (act === 'tstop') tStop();

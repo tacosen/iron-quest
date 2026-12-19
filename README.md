@@ -11,6 +11,7 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 - **Perfect Week**: log every day Monday to Saturday, boxing included, for +25 XP.
 - **Loot drop**: draw a random free treat after every session. Some cards are perks instead: XP Surge (+15 XP next session), Extended Grace (+60s combo window next lift) and the rare Streak Shield (1 Streak Armor, or +50 XP if you already hold one).
 - **Guided workouts**: start a Tuesday, Thursday or Saturday lift, or Friday's stretch & yoga flow, and it walks you through each superset (A1, A2, A3, then rest, then repeat), filling in your weight and reps.
+- **Make-ups**: missed a workout earlier this week? Do it on a later day and it counts for the day it was planned, so your full week and Perfect Week still add up. Look for **Missed earlier this week** on the Train card, or pick that day in the weekly plan. Make-ups stay within the current week (Monday to Sunday).
 - **Weekly plan**: boxing class check-ins on Monday and Wednesday (+25 XP), lifting on Tuesday, Thursday and Saturday (each opens with a jump block for bone density), a guided stretch & yoga flow on Friday, and optional Sunday sparring (+15 XP).
 - **Boss fights**: set a target lift and deadline; beat it in a logged set. A starter boss is added if none is open.
 - **Skill tree**: bodyweight, dumbbell, band and pull-up bar skills to unlock; edit any of them.
