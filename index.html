@@ -318,10 +318,15 @@ dialog::backdrop{background:#121212B3}
 .loot .back.uncommon{box-shadow:inset 0 0 0 6px var(--cobalt)}
 .loot .back.rare{background:var(--orange);color:var(--ink);box-shadow:inset 0 0 0 6px var(--ink)}
 .loot .tier{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.18em;margin-bottom:8px}
-.toast{position:fixed;left:50%;top:calc(90px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--ink);color:var(--lime);border:var(--b);box-shadow:var(--sh-s);padding:10px 16px;font-family:var(--head);text-transform:uppercase;font-size:14px;opacity:0;transition:.35s var(--spring);z-index:40;pointer-events:none;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(160px + var(--safe-b));transform:translate(-50%,20px);background:var(--ink);color:var(--lime);border:var(--b);box-shadow:var(--sh-s);padding:10px 16px;font-family:var(--head);text-transform:uppercase;font-size:14px;opacity:0;transition:.35s var(--spring);z-index:40;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .xproll{display:inline-block}
 .xproll.bump{animation:bump .5s var(--spring)}
+/* During a workout the tab bar hides and the rest bar drops to the bottom, so Log set stays in view. */
+body.inworkout nav.tabs{display:none}
+body.inworkout .restbar{bottom:0;padding-bottom:var(--safe-b)}
+body.inworkout main{padding-bottom:calc(110px + var(--safe-b))}
+body.inworkout .toast{bottom:calc(84px + var(--safe-b))}
 .restbar.bell{animation:bell 1.4s steps(2,jump-none) 2}
 @keyframes bell{0%,100%{background:var(--ink)}50%{background:var(--lime)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -1295,6 +1300,13 @@ function planCard() {
       ? `<details class="plan-fold" id="planDetails" ${planOpen ? 'open' : ''}><summary>Today’s routine${LIFTS[day] ? ` · ${LIFTS[day].length} moves` : ''}</summary>${planBody(day)}</details>`
       : planBody(day)}</section>`;
 }
+// Keep Log set above the fixed rest bar (iPhone Safari's own bottom bar leaves little room)
+function keepLogVisible() {
+  const b = $('#setForm .btn.lime'); if (!b) return;
+  const bar = $('#restbar'), r = b.getBoundingClientRect();
+  const limit = (bar && bar.offsetHeight ? bar.getBoundingClientRect().top : innerHeight) - 12;
+  if (r.bottom > limit) window.scrollBy(0, r.bottom - limit);
+}
 function pickMove(ex, rx) {
   const reps = rx.match(/×(\d+)/);                    // timed holds have no rep count
   $('#ex').value = ex; $('#w').value = lastWeight(ex); $('#r').value = reps ? reps[1] : '';
@@ -1401,6 +1413,7 @@ function renderRest() {
   const step = st.step;
   pill.textContent = comboText(step);
   pill.className = 'combo' + (step === 3 ? ' fire' : step > 0 ? ' hot' : '');
+  document.body.classList.toggle('inworkout', !!S.current);           // the tab bar steps aside so Log set has room
   if (!S.current) { rb.hidden = true; return; }                       // shown on every tab while a session is open
   rb.hidden = false;
   let t, cls;
@@ -1693,6 +1706,7 @@ function logSet() {
   render();
   if (!g) { $('#ex').value = before.ex; $('#w').value = before.w; $('#r').value = before.r; updViz(); }
   else { const gc = $('#guide'); if (gc && gc.getBoundingClientRect().top < 0) gc.scrollIntoView({ block: 'start' }); }
+  keepLogVisible();
   if (sessionPRs(c).size > wasPR) { toast(`New PR! +${XP.pr} XP`); beep(1046, .2); }
   else if (step > 0) { toast(step === 3 ? 'ON FIRE · 2.0x' : `Combo ${COMBO[step].toFixed(1)}x`); beep(700 + step * 150, .1); }
   else beep(520, .06);
@@ -1724,6 +1738,7 @@ document.addEventListener('click', e => {
     else if (date !== todayISO()) toast(`${date > todayISO() ? 'Done early' : 'Make-up'}: counts for ${DAY_NAMES[parseISO(date).getDay()]}`);
     save(); render();
     if (date !== todayISO()) { const gd = $('#guide'); gd ? gd.scrollIntoView({ block: 'start' }) : window.scrollTo(0, 0); }
+    keepLogVisible();
   }
   else if (act === 'checkin') checkIn(+a.dataset.day);
   else if (act === 'altlog') { if (confirmLite(a, 'Tap again')) altCheckIn(+a.dataset.day, a.dataset.kind); }
