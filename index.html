@@ -526,7 +526,7 @@ function sanitize(saved) {
   s.lastBackup = day(s.lastBackup);
   const c = s.current && obj(s.current);
   s.current = c && day(c.date) ? {
-    date: c.date, sets: arr(c.sets).map(cleanSet), combo: Math.min(3, Math.max(0, Math.floor(num(c.combo)))), lastAt: c.lastAt == null ? null : num(c.lastAt, null),
+    date: c.date, sets: arr(c.sets).map(cleanSet), combo: Math.min(3, Math.max(0, Math.floor(num(c.combo)))), lastAt: c.lastAt == null ? null : num(c.lastAt, null), startedAt: c.startedAt == null ? null : num(c.startedAt, null),
     grace: Math.max(0, num(c.grace)), rest: c.rest == null ? undefined : num(c.rest, undefined),
     ...(LIFTS[c.day] && { day: c.day, done: arr(c.done).filter(Number.isInteger), cur: Number.isInteger(c.cur) ? c.cur : 0, free: !!c.free, hold: !!c.hold, swaps: Object.fromEntries(Object.entries(obj(c.swaps)).filter(([, v]) => typeof v === 'string')) }),
   } : null;
@@ -695,6 +695,9 @@ function lockInHint(day) {
 // earlier (missed it) or ahead of time (busy that day), and it counts for its own day.
 const canMakeUp = date => !!date && date !== todayISO() && weekKey(date) === weekKey(todayISO()) && !sessionOn(date);
 const isMakeup = c => !!c && c.date !== todayISO();
+// A workout untouched for 6+ hours was probably left open by mistake: show the tabs and ask to finish or discard.
+const STALE_MS = 6 * 3600e3;
+const isStale = c => !!c && !!(c.lastAt || c.startedAt) && Date.now() - (c.lastAt || c.startedAt) > STALE_MS;
 const makeupTag = c => isMakeup(c) ? `<p class="lbl makeup">${c.date > todayISO() ? 'Done early' : 'Make-up'} · counts for ${prettyDate(c.date)}</p>` : '';
 function missedDays() {
   const wk = weekKey(todayISO());
@@ -910,13 +913,18 @@ const lastSessionSummary = ex => lastSessionSets(ex).map(s => `${+s.w ? s.w : 'B
 // Weight for the next set: what you've been using today, else the same set number last time, else your heaviest set last time.
 // Double progression: if every set of this move hit its target reps last time, at one weight,
 // suggest the next increment before today's first set. Timed holds and bodyweight moves are left alone.
+const REP_RANGE = 4;                                                 // e.g. 8 -> 10 -> 12, then +5 lb and back to 8
 function progression(st) {
   if (st.timed || (S.current?.sets || []).some(s => norm(s.ex) === norm(st.ex))) return null;
   const prev = lastSessionSets(st.ex);
   if (prev.length < st.sets || prev.some(s => !(+s.w > 0) || +s.r < st.reps)) return null;
   const top = Math.max(...prev.map(s => +s.w));
   if (prev.some(s => +s.w !== top)) return null;
-  return { from: top, w: top + (S.unit === 'kg' ? 2 : 5) };
+  const inc = S.unit === 'kg' ? 2 : 5, minR = Math.min(...prev.map(s => +s.r));
+  if (HEAVY_LIFTS().some(h => norm(h) === norm(st.ex))) return { from: top, w: top + inc, r: st.reps };   // heavy bone lifts: add load
+  const cap = st.reps + REP_RANGE;                                    // accessories: reps first, then load
+  if (minR >= cap) return { from: top, w: top + inc, r: st.reps };
+  return { from: top, w: top, r: Math.min(cap, minR + 2), reps: true };
 }
 function lastWeight(ex, setNo) {
   const today = (S.current?.sets || []).filter(s => norm(s.ex) === norm(ex) && +s.w > 0);
@@ -1122,7 +1130,7 @@ function viewTrain() {
   const group = (n, title, sub, body, cls = '') => `<section class="group">
       ${S.current && n === '01' ? '' : `<div class="ghead"><span class="gnum">${n}</span><div><h2>${title}</h2><p class="small muted">${sub}</p></div></div>`}
       <div class="${cls}">${body}</div></section>`;
-  if (S.current) return perkStrip() + `<section class="group"><div class="grid2">${sessionModule()}${routineCard()}</div></section>`
+  if (S.current) return staleNote() + perkStrip() + `<section class="group"><div class="grid2">${sessionModule()}${routineCard()}</div></section>`
     + (showAll ? group('02', 'Your progress', 'Quests to chase and this week’s treat.', questsSide() + weekSide(), 'grid2') + group('03', 'Fight rounds', 'Boxing-style work/rest timer for conditioning or circuits.', timerCard(), 'solo') : '')
     + `<p class="focus-toggle"><button class="ghostlink" data-act="showall">${showAll ? 'Hide quests & timer' : 'Show quests & timer'}</button></p>`;
   return backupReminder() + perkStrip() + group('01', ...(!S.current && sessionOn(todayISO()) ? ['Today’s workout', 'Logged. The routine is folded away below.'] : ['Start & track a session', 'Start here. The workout walks you through each move, then you finish for loot.']), sessionModule() + planCard(), 'grid2') +
@@ -1130,6 +1138,13 @@ function viewTrain() {
     group('03', 'Fight rounds', 'Boxing-style work/rest timer for conditioning or circuits.', timerCard(), 'solo');
 }
 
+function staleNote() {
+  const c = S.current; if (!isStale(c)) return '';
+  const n = c.sets.length, when = Date.now() - (c.lastAt || c.startedAt) > 36e5 * 20 ? prettyDate(iso(new Date(c.lastAt || c.startedAt))) : 'earlier today';
+  return `<section class="group"><div class="note" role="status"><b>${DAY_NAMES[parseISO(c.date).getDay()]}’s workout is still open</b> (${n} set${n === 1 ? '' : 's'}, last touched ${when}).
+    ${n ? 'Finish it to keep those sets, or discard it.' : 'Nothing was logged, so you can discard it.'}
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="cancel">Discard</button>${n ? '<button class="btn orange grow" data-act="finish">Finish · loot</button>' : ''}</div></div></section>`;
+}
 function sessionModule() {
   const c = S.current;
   if (!c) {
@@ -1204,11 +1219,12 @@ function guideCard(c) {
   const target = st.timed ? `${st.reps} SEC HOLD${st.each ? ' EACH SIDE' : ''}` : `${st.reps} REPS${st.each ? ' EACH SIDE' : ''}`;
   const links = st.videos.map(([label, id]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(`${st.ex}: ${label} video on YouTube`)}">▶ ${label.toUpperCase()}</a>`).join('');
   const up = progression(st), w = up ? up.w : lastWeight(st.ex, st.round), step = S.unit === 'kg' ? 2 : 5;
+  const todayR = (c.sets.filter(s => norm(s.ex) === norm(st.ex)).pop() || {}).r, reps = up ? up.r : (+todayR > st.reps ? todayR : st.reps);
   return `<section class="mod" id="guide">
     <div class="mod-h"><h2>${isFinisher(c.day, st.group) ? 'Finisher · optional' : `Superset ${st.group}`} · Round ${st.round}/${st.rounds}</h2><span class="chip">+${previewXP(c)} XP</span></div>
     ${makeupTag(c)}${wProg(c, steps)}<div class="pills">${pills}</div>
     <div class="gmove"><div class="gname">${esc(st.ex)}</div>${st.from ? `<small>Swapped from ${esc(st.from)}</small>` : st.note ? `<small>${esc(st.note)}</small>` : ''}
-      <div class="gtarget"><span class="mono">SET ${st.round} OF ${st.sets} · ${target}${lastSessionSummary(st.ex) ? `<span class="last">LAST: ${esc(lastSessionSummary(st.ex))}</span>` : ''}${up ? `<span class="up">↑ UP FROM ${up.from}: you hit every rep last time</span>` : ''}</span>${links}</div></div>
+      <div class="gtarget"><span class="mono">SET ${st.round} OF ${st.sets} · ${target}${lastSessionSummary(st.ex) ? `<span class="last">LAST: ${esc(lastSessionSummary(st.ex))}</span>` : ''}${up ? `<span class="up">${up.reps ? `↑ ${up.r} REPS AT ${up.from}: reps first, then weight` : `↑ UP FROM ${up.from}: you hit every rep last time`}</span>` : ''}</span>${links}</div></div>
     <form id="setForm">
       <input id="ex" type="hidden" value="${esc(st.ex)}">
       <div class="viz" id="viz" aria-hidden="true"></div>
@@ -1219,7 +1235,7 @@ function guideCard(c) {
           <button type="button" class="tbtn" data-act="adj" data-f="w" data-d="${step}" aria-label="More weight">+</button></div></div>
         <div class="stepper"><label class="lbl" for="r">${st.timed ? 'Seconds' : 'Reps'}</label>
           <div class="ctrl"><button type="button" class="tbtn" data-act="adj" data-f="r" data-d="-1" aria-label="Fewer">−</button>
-          <input id="r" type="number" inputmode="numeric" min="1" value="${st.reps}" required>
+          <input id="r" type="number" inputmode="numeric" min="1" value="${reps}" required>
           <button type="button" class="tbtn" data-act="adj" data-f="r" data-d="1" aria-label="More">+</button></div></div>
       </div>
       <button class="btn lime xl">Log set ✓</button>
@@ -1403,7 +1419,7 @@ function renderRest() {
   const step = st.step;
   pill.textContent = comboText(step);
   pill.className = 'combo' + (step === 3 ? ' fire' : step > 0 ? ' hot' : '');
-  document.body.classList.toggle('inworkout', !!S.current);           // the tab bar steps aside so Log set has room
+  document.body.classList.toggle('inworkout', !!S.current && !isStale(S.current));           // the tab bar steps aside so Log set has room
   if (!S.current) { rb.hidden = true; return; }                       // shown on every tab while a session is open
   rb.hidden = false;
   let t, cls;
@@ -1722,7 +1738,7 @@ document.addEventListener('click', e => {
   if (act === 'start') {
     const g = S.perks.findIndex(p => p.type === 'grace');
     const day = +a.dataset.day, date = canMakeUp(a.dataset.date) ? a.dataset.date : todayISO();
-    S.current = { date, sets: [], combo: 0, lastAt: null, grace: g > -1 ? EXTRA_GRACE : 0, ...(LIFTS[day] && { day, done: [], cur: 0, free: false, hold: false }) };
+    S.current = { date, sets: [], combo: 0, lastAt: null, startedAt: Date.now(), grace: g > -1 ? EXTRA_GRACE : 0, ...(LIFTS[day] && { day, done: [], cur: 0, free: false, hold: false }) };
     if (LIFTS[day]) planDay = day;
     if (g > -1) { S.perks.splice(g, 1); toast(`Extended Grace on: +${EXTRA_GRACE}s combo window`); }
     else if (date !== todayISO()) toast(`${date > todayISO() ? 'Done early' : 'Make-up'}: counts for ${DAY_NAMES[parseISO(date).getDay()]}`);

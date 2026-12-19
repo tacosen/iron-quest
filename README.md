@@ -17,7 +17,8 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 - **Skill tree**: bodyweight, dumbbell, band and pull-up bar skills to unlock; edit any of them.
 - **Fight-round timer**: boxing-style work/rest rounds with beeps (and vibration on Android; iPhone browsers don't support it).
 - **Rest and combo**: rest is 90 s by default and at least 150 s after a heavy bone-loading block. Start the next set when rest ends (or within 5 s before) to climb the combo (shown as ●●○, up to three; three is On fire). Starting earlier keeps your combo but doesn't raise it. Combo is a pacing cue only and doesn't change XP. The screen stays on while a workout is open.
-- **Progression**: when you hit every target rep at one weight last time, the first set of that move fills in one step heavier (5 lb or 2 kg) and says so.
+- **Progression**: when you hit every target rep at one weight last time, the next session nudges you up and says so. The four heavy lifts (goblet squat, DB sumo deadlift, DB Romanian deadlift, Bulgarian split squat) go up one step (5 lb or 2 kg). Other weighted moves add reps first, 2 at a time up to 4 over the target (8 → 10 → 12), then go up one step and back to the target.
+- **Left a workout open?** After 6 hours untouched, the tabs come back and Train asks you to finish it (keeping its sets) or discard it. Logging another set carries on as normal.
 - **Backup**: one tap saves your progress as a JSON file, with a weekly reminder; Import shows what a backup holds and asks before replacing anything, and History can undo the last import. Optionally it saves to a Google Drive folder each time you finish a workout (setup below). Data lives in your browser's localStorage.
 
 ## Run it from anywhere (GitHub Pages)
