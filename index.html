@@ -150,6 +150,7 @@ input:focus,select:focus{outline:3px solid var(--lime);outline-offset:0}
 .chips button{border:var(--b);background:var(--paper);box-shadow:2px 2px 0 var(--ink);font-family:var(--head);font-size:14px;text-transform:uppercase;min-height:44px;cursor:pointer;border-radius:0;transition:transform .14s var(--spring)}
 .chips button.on{background:var(--lime)}
 .block{height:10px}
+.finisher{margin:14px 0 6px}
 .moverow{display:flex;align-items:stretch;border:var(--b);border-bottom:0;background:var(--paper)}
 .moverow:last-of-type,.moverow.last{border-bottom:var(--b)}
 .move{display:flex;align-items:center;gap:10px;padding:10px 12px;background:none;border:0;text-align:left;min-height:52px;width:100%}
@@ -159,7 +160,8 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 .move small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
 .move .rx{font-family:var(--mono);font-weight:800;white-space:nowrap;font-size:15px}
 .vids{display:flex;align-items:center;border-left:var(--b)}
-.vids a{font-family:var(--mono);font-weight:800;font-size:12px;color:#fff;background:var(--cobalt);text-decoration:none;padding:0 10px;height:100%;display:flex;align-items:center;white-space:nowrap}
+.vids a{font-family:var(--mono);font-weight:800;font-size:15px;color:var(--cobalt);background:none;text-decoration:none;padding:0 12px;min-width:44px;height:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.vids a:hover{background:#2563EB14}
 
 /* ---------- card polish ---------- */
 .mod-h.tight{margin-bottom:4px}
@@ -285,6 +287,10 @@ details[open] summary::after{content:'−'}
 .tcard .big{font-family:var(--mono);font-weight:800;font-size:24px;line-height:1}
 .tcard .top{font-family:var(--head);text-transform:uppercase;font-size:14px;line-height:1.1}
 .lootline{border-top:1px solid #12121226;padding-top:8px;display:grid;gap:2px;font-size:15px;line-height:1.2}
+.trends{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.trend{border-top:var(--b);padding-top:8px}
+.trend-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:16px;line-height:1.15}
+.trend svg{width:100%;height:auto;display:block;margin:4px 0;overflow:visible}
 .prrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #12121226}
 
 /* ---------- nav ---------- */
@@ -626,8 +632,19 @@ const sessionOn = date => S.sessions.some(x => x.date === date);
 const dayInWeek = (wk, day) => addDays(wk, (day + 6) % 7);       // wk is that week's Monday
 const fullWeek = wk => Object.keys(PLAN_DAYS).every(d => sessionOn(dayInWeek(wk, +d)));
 const armored = wk => S.armoredWeeks.includes(wk);
-// Full weeks in a row. A week protected by Streak Armor neither adds to the count nor breaks it.
-function fullStreak(wk) { let n = 0; while (fullWeek(wk) || armored(wk)) { if (fullWeek(wk)) n++; wk = addDays(wk, -7); } return n; }
+// The prize ladder: full weeks counted up to the end of week wk. A full week climbs one step.
+// A missed week drops you back to the last prize you reached (every BIG_EVERY weeks), not to zero;
+// each further missed week in a row drops one more prize. Streak Armor makes a week count as neither.
+function fullStreak(wk) {
+  const first = S.sessions.reduce((m, x) => (x.date < m ? x.date : m), todayISO());
+  let n = 0, misses = 0;
+  for (let w = weekKey(first); w <= wk; w = addDays(w, 7)) {
+    if (fullWeek(w)) { n++; misses = 0; }
+    else if (armored(w)) continue;
+    else { misses++; n = misses === 1 ? n - (n % BIG_EVERY) : Math.max(0, n - BIG_EVERY); }
+  }
+  return n;
+}
 function currentFullStreak() { const wk = weekKey(todayISO()); return fullWeek(wk) ? fullStreak(wk) : fullStreak(addDays(wk, -7)); }
 function awardBonus(date) {                                       // at most one bonus per week
   const week = weekKey(date);
@@ -650,16 +667,17 @@ function armorOffer() {
   if (S.armor < 1) return null;
   const wk = weekKey(todayISO()), last = addDays(wk, -7);
   const open = w => !fullWeek(w) && !armored(w) && !S.armorSkipped.includes(w);
-  if (open(last) && fullStreak(addDays(last, -7)) > 0) return { week: last, n: fullStreak(addDays(last, -7)) };
+  const atRisk = n => n % BIG_EVERY > 0;                          // a miss only costs the steps since your last prize
+  if (open(last) && atRisk(fullStreak(addDays(last, -7)))) return { week: last, n: fullStreak(addDays(last, -7)) };
   const missed = Object.keys(PLAN_DAYS).some(d => { const date = dayInWeek(wk, +d); return date < todayISO() && !sessionOn(date); });
-  if (missed && open(wk) && fullStreak(last) > 0) return { week: wk, n: fullStreak(last) };
+  if (missed && open(wk) && atRisk(fullStreak(last))) return { week: wk, n: fullStreak(last) };
   return null;
 }
 function armorStatus() {
   const offer = armorOffer(), wk = weekKey(todayISO());
   let h = `<div class="armor ${S.armor ? 'on' : ''}">${ICON.shield(S.armor > 0)}<span>${S.armor ? 'Streak Armor ready' : `No armor · earn 1 every ${BIG_EVERY} full weeks`}</span></div>`;
   if (armored(wk)) h += '<p class="lbl" style="margin:6px 0 0">This week is protected by Streak Armor</p>';
-  if (offer) h += `<div class="prize"><b>${offer.week === wk ? 'You missed a day this week.' : 'Last week wasn’t complete.'}</b> Use your Streak Armor to keep your ${offer.n}-week streak? You won’t get that week’s treat.
+  if (offer) h += `<div class="prize"><b>${offer.week === wk ? 'You missed a day this week.' : 'Last week wasn’t complete.'}</b> Use your Streak Armor to keep ${offer.n % BIG_EVERY} week${offer.n % BIG_EVERY === 1 ? '' : 's'} of progress toward your next prize? Without it you drop back to ${offer.n - offer.n % BIG_EVERY}. You won’t get that week’s treat.
     <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm lime" data-act="armor" data-week="${offer.week}">Use armor</button><button class="btn sm" data-act="armorskip" data-week="${offer.week}">Let it go</button></div></div>`;
   return h;
 }
@@ -689,12 +707,12 @@ function catchUp() {
 }
 function chestHTML(b) {
   const tier = prizeTier(b.n), list = b.big ? S.bigTreats[tier] : S.treats;
-  return `<b>${b.n} FULL WEEK${b.n > 1 ? 'S IN A ROW' : ''}</b><div class="lbl" style="margin:4px 0 8px">${b.big ? `Prize ${PRIZE_CAPS[tier]}` : 'Treat under $10'} · pick one</div>
+  return `<b>${b.n} FULL WEEK${b.n > 1 ? 'S ON THE LADDER' : ''}</b><div class="lbl" style="margin:4px 0 8px">${b.big ? `Prize ${PRIZE_CAPS[tier]}` : 'Treat under $10'} · pick one</div>
     <ul class="picks">${list.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
 }
 function bonusHTML(b) {
   const list = b.big ? S.bigTreats[prizeTier(b.n)] : S.treats;
-  return `<b>${b.n} FULL WEEK${b.n > 1 ? 'S IN A ROW' : ''}!</b><br>${b.big ? `Prize ${PRIZE_CAPS[prizeTier(b.n)]}` : 'Treat under $10'}. Pick one: <b>${list.map(esc).join(' · ') || 'none listed yet'}</b>`;
+  return `<b>${b.n} FULL WEEK${b.n > 1 ? 'S ON THE LADDER' : ''}!</b><br>${b.big ? `Prize ${PRIZE_CAPS[prizeTier(b.n)]}` : 'Treat under $10'}. Pick one: <b>${list.map(esc).join(' · ') || 'none listed yet'}</b>`;
 }
 
 const ACH = [
@@ -813,6 +831,9 @@ function stepsFor(day) {
   });
   return (STEP_CACHE[day] = steps);
 }
+// Optional finisher blocks: do them if you have time; skipping them still completes the workout.
+const FINISHERS = { 6: 'E' };
+const isFinisher = (day, group) => FINISHERS[day] === group;
 // Swaps apply to this session only; the superset order and progress stay as planned.
 const ALTS = {
   'Neck isometric': [['Banded neck isometric', 'bands'], ['Chin tuck hold, lying on your back', 'bodyweight']],
@@ -1108,7 +1129,7 @@ function sessionModule() {
     const d = new Date().getDay(), today = S.sessions.filter(x => x.date === todayISO());
     if (today.length) {                                               // today's workout is already logged
       const xp = today.reduce((a, x) => a + x.xp, 0), sets = today.reduce((a, x) => a + x.sets.length, 0);
-      const what = today.map(x => x.label).filter(Boolean).join(' · ') || `${sets} sets logged`;
+      const what = today.map(x => x.label).filter(Boolean).join(' · ') || `${sets} set${sets === 1 ? '' : 's'} logged`;
       return `<section class="mod lime">
       <div class="mod-h"><h2>Workout complete</h2><span class="chip">+${xp} XP</span></div>
       <p><b>${esc(what)}</b></p>
@@ -1177,7 +1198,7 @@ function guideCard(c) {
   const links = st.videos.map(([label, id]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(`${st.ex}: ${label} video on YouTube`)}">▶ ${label.toUpperCase()}</a>`).join('');
   const up = progression(st), w = up ? up.w : lastWeight(st.ex, st.round), step = S.unit === 'kg' ? 2 : 5;
   return `<section class="mod" id="guide">
-    <div class="mod-h"><h2>Superset ${st.group} · Round ${st.round}/${st.rounds}</h2><span class="chip">+${previewXP(c)} XP</span></div>
+    <div class="mod-h"><h2>${isFinisher(c.day, st.group) ? 'Finisher · optional' : `Superset ${st.group}`} · Round ${st.round}/${st.rounds}</h2><span class="chip">+${previewXP(c)} XP</span></div>
     ${makeupTag(c)}${wProg(c, steps)}<div class="pills">${pills}</div>
     <div class="gmove"><div class="gname">${esc(st.ex)}</div>${st.from ? `<small>Swapped from ${esc(st.from)}</small>` : st.note ? `<small>${esc(st.note)}</small>` : ''}
       <div class="gtarget"><span class="mono">SET ${st.round} OF ${st.sets} · ${target}${lastSessionSummary(st.ex) ? `<span class="last">LAST: ${esc(lastSessionSummary(st.ex))}</span>` : ''}${up ? `<span class="up">↑ UP FROM ${up.from}: you hit every rep last time</span>` : ''}</span>${links}</div></div>
@@ -1198,6 +1219,7 @@ function guideCard(c) {
     </form>
     <p class="small hint">${hint}${st.each ? ' Log once, after both sides.' : ''}</p>
     <div class="row" style="gap:8px"><button class="btn sm grow" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo</button><button class="btn sm grow" data-act="skip">Skip</button><button class="btn sm grow" data-act="swap">Swap</button><button class="btn sm grow" data-act="free" aria-label="Log a different move">Other move</button></div>
+    ${isFinisher(c.day, st.group) ? '<button class="btn sm" data-act="skipfinisher" style="width:100%;margin-top:8px">Skip the finisher</button>' : ''}
     ${logged}${ends}</section>`;
 }
 
@@ -1208,13 +1230,13 @@ function planBody(day) {
     const steps = c && c.day === day ? stepsFor(day) : null, cur = guided ? stepOf(c) : null;
     const rows = LIFTS[day].map(([code, ex, rx, note, videos], i, arr) => {
       const tag = mode === 'none' ? 'div' : 'button';
-      const links = videos.map(([label, id]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(`${ex}: ${label} video on YouTube`)}">▶ ${label.toUpperCase()}</a>`).join('');
+      const links = videos.map(([label, id]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(`${ex}: ${label} video on YouTube`)}" title="${esc(label)} video">▶</a>`).join('');
       const lastInBlock = !arr[i + 1] || arr[i + 1][0].endsWith('1');
       const total = steps ? steps.filter(s => s.code === code).length : 0, count = steps ? c.done.filter(k => steps[k].code === code).length : 0;
       const state = steps ? `${total && count >= total ? 'done' : ''} ${cur && cur.code === code ? 'cur' : ''}` : '';
       const attrs = mode === 'jump' ? `type="button" data-act="jump" data-code="${code}"` : mode === 'pick' ? `type="button" data-act="pick" data-ex="${esc(ex)}" data-rx="${rx}"` : '';
       const right = steps ? `${count >= total ? '✓' : `${count}/${total}`}` : rx;
-      return `${code.endsWith('1') && i ? '<div class="block"></div>' : ''}<div class="moverow ${lastInBlock ? 'last' : ''} ${state}"><${tag} class="move grow" ${attrs}><span class="code">${code}</span><span class="grow"><span class="name">${esc(c?.swaps?.[code] || ex)}</span>${c?.swaps?.[code] ? `<small>Swapped from ${esc(ex)}</small>` : note ? `<small>${esc(note)}</small>` : ''}</span><span class="rx">${right}</span></${tag}><span class="vids">${links}</span></div>`;
+      return `${code.endsWith('1') && i ? (isFinisher(day, code[0]) ? '<p class="lbl finisher">Finisher · optional</p>' : '<div class="block"></div>') : ''}<div class="moverow ${lastInBlock ? 'last' : ''} ${state}"><${tag} class="move grow" ${attrs}><span class="code">${code}</span><span class="grow"><span class="name">${esc(c?.swaps?.[code] || ex)}</span>${c?.swaps?.[code] ? `<small>Swapped from ${esc(ex)}</small>` : note ? `<small>${esc(note)}</small>` : ''}</span><span class="rx">${right}</span></${tag}><span class="vids">${links}</span></div>`;
     }).join('');
     const date = dayInWeek(weekKey(todayISO()), day), late = !c && canMakeUp(date);
     const tip = mode === 'jump' ? 'Tap a move to jump to it.' : mode === 'pick' ? 'Tap an exercise to load it into the logger.' : c ? 'Finish today’s workout to see its progress here.'
@@ -1299,9 +1321,9 @@ function questsSide() {
   const n = currentFullStreak(), into = n % BIG_EVERY;
   const skillsDone = S.skills.filter(k => k.done).length;
   return `<section class="mod"><div class="mod-h tight"><h3>Active quests</h3><button class="btn sm" data-tab="quests">All</button></div>
-    <p class="small muted mod-sub">Boss lifts to beat, skills to unlock and your big-prize streak.</p>
+    <p class="small muted mod-sub">Boss lifts to beat, skills to unlock and your prize ladder.</p>
     ${open.map(bossCard).join('')}
-    <div class="quest"><span class="qname">Big prize streak</span><div class="lbl" style="margin-top:4px">${into}/${BIG_EVERY} full weeks · next ${PRIZE_CAPS[prizeTier(n - into + BIG_EVERY)]}</div>${bar(into / BIG_EVERY * 100, 'cobalt')}</div>
+    <div class="quest"><span class="qname">Prize ladder</span><div class="lbl" style="margin-top:4px">${into}/${BIG_EVERY} full weeks · next ${PRIZE_CAPS[prizeTier(n - into + BIG_EVERY)]}</div>${bar(into / BIG_EVERY * 100, 'cobalt')}</div>
     <div class="quest ${skillsDone === S.skills.length && S.skills.length ? 'done' : ''}">${skillsDone === S.skills.length && S.skills.length ? '<span class="stamp">COMPLETE</span>' : ''}<span class="qname">Skill tree</span><div class="lbl" style="margin-top:4px">${skillsDone}/${S.skills.length} unlocked · +${XP.skill} XP each</div>${bar(S.skills.length ? skillsDone / S.skills.length * 100 : 0)}</div>
     ${open.length ? '' : '<p class="small muted">No open boss fights. Summon one in Quests.</p>'}
   </section>`;
@@ -1314,8 +1336,7 @@ function bountiesSide() {
   let body;
   if (LIFTS[today]) {
     const moves = LIFTS[today], done = moves.filter(m => did.has(norm(m[1]))).length;
-    body = `${bar(done / moves.length * 100)}<div class="lbl">${done}/${moves.length} moves · today’s plan</div>
-      <div style="margin-top:8px">${moves.map(m => `<div class="bounty ${did.has(norm(m[1])) ? 'done' : ''}"><span class="box">${did.has(norm(m[1])) ? ICON.check : ''}</span><span class="t grow">${esc(m[1])}</span><span class="mono small">${m[2]}</span></div>`).join('')}</div>`;
+    body = `${bar(done / moves.length * 100)}<div class="lbl">${done}/${moves.length} moves · today’s plan</div>`;   // the moves themselves are in the plan card
   } else if (NO_SET_DAYS[today]) {
     const done = sessionOn(todayISO());
     body = `<div class="bounty ${done ? 'done' : ''}"><span class="box">${done ? ICON.check : ''}</span><span class="t grow">${NO_SET_DAYS[today]}</span></div>`;
@@ -1324,7 +1345,7 @@ function bountiesSide() {
   const pCount = PERFECT_DAYS.filter(d => sessionOn(dayInWeek(wk, d))).length, perfectDone = S.perfectWeeks.includes(wk);
   const waiting = S.bonuses.filter(b => !b.claimed).map(b => `<div class="prize">${bonusHTML(b)}<br><button class="btn sm lime" data-act="claim" data-week="${b.week}" style="margin-top:8px">I picked my treat</button></div>`).join('');
   return `<section class="mod"><div class="mod-h tight"><h3>Daily bounties</h3><span class="chip ghost">${DAY_NAMES[today].slice(0, 3).toUpperCase()}</span></div>
-    <p class="small muted mod-sub">Today’s moves to check off, plus your week’s streak and Perfect Week.</p>
+    <p class="small muted mod-sub">Today’s progress, this week’s workouts and Perfect Week.</p>
     ${body}
     <div class="lbl" style="margin-top:14px">This week · all four = treat + ${XP.lockIn} XP lock-in</div><div class="ticks">${ticks}</div>
     ${armorStatus()}
@@ -1448,10 +1469,10 @@ function viewQuests() {
         <div class="ach">${ACH.map(a => `<div class="badge ${S.ach[a.id] ? 'on' : ''}">${S.ach[a.id] ? '<span class="stamp" style="font-size:11px;top:8px;animation:none">GOT IT</span>' : ''}${ICON.medal(!!S.ach[a.id])}<b>${a.name}</b><span class="small">${a.desc}</span></div>`).join('')}</div></section>
     </div>
     <div class="col">
-      <section class="mod dark"><div class="mod-h"><h3>Full-week streak</h3><span class="chip">${n} WK</span></div>
+      <section class="mod dark"><div class="mod-h"><h3>Prize ladder</h3><span class="chip">${n} WK</span></div>
         <div class="ticks">${Object.entries(PLAN_DAYS).map(([d, name]) => { const ok = sessionOn(dayInWeek(weekKey(todayISO()), +d)); return `<span class="tick ${ok ? 'done' : ''}">${name.toUpperCase()}</span>`; }).join('')}</div>
         ${bar((BIG_EVERY - toBig) / BIG_EVERY * 100)}
-        <p class="small muted">Log all four on their own days for a treat under $10 and +${XP.lockIn} XP. ${toBig === 1 ? 'The next full week' : `${toBig} more full weeks in a row`} earns a prize ${PRIZE_CAPS[prizeTier(n + toBig)]} and Streak Armor.</p>
+        <p class="small muted">Log all four on their own days for a treat under $10 and +${XP.lockIn} XP. ${toBig === 1 ? 'The next full week' : `${toBig} more full weeks`} earns a prize ${PRIZE_CAPS[prizeTier(n + toBig)]} and Streak Armor. Miss a week and you drop back to your last prize, not to zero.</p>
         ${armorStatus()}</section>
     </div></div>`;
 }
@@ -1498,6 +1519,32 @@ function volumeChart() {
   }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly volume for the last 10 weeks"><line x1="10" y1="180" x2="${W - 10}" y2="180" stroke="#F4F4F0" stroke-width="2"/>${bars}</svg>`;
 }
+// The heavy bone-loading lifts: every move in the plan whose note starts with "Heavy".
+const HEAVY_LIFTS = () => [...new Set(Object.values(LIFTS).flat().filter(m => /^Heavy/.test(m[3])).map(m => m[1]))];
+// Heaviest weight per week for one lift over the last 12 weeks (null where it wasn't done).
+function topSets(ex) {
+  const wk0 = weekKey(todayISO());
+  return Array.from({ length: 12 }, (_, i) => {
+    const wk = addDays(wk0, -7 * (11 - i));
+    const sets = S.sessions.filter(x => weekKey(x.date) === wk).flatMap(x => x.sets).filter(s => norm(s.ex) === norm(ex) && +s.w > 0);
+    if (!sets.length) return { wk, w: null };
+    const top = sets.reduce((a, s) => (+s.w > +a.w || (+s.w === +a.w && +s.r > +a.r) ? s : a));
+    return { wk, w: +top.w, r: +top.r };
+  });
+}
+function liftTrend(ex) {
+  const pts = topSets(ex), have = pts.filter(p => p.w != null);
+  if (!have.length) return `<div class="trend"><div class="trend-h"><b>${esc(ex)}</b><span class="lbl">No sets in 12 weeks</span></div></div>`;
+  const first = have[0], last = have[have.length - 1], diff = last.w - first.w;
+  const W = 240, H = 56, pad = 6, lo = Math.min(...have.map(p => p.w)), hi = Math.max(...have.map(p => p.w));
+  const x = i => pad + i * (W - 2 * pad) / 11, y = w => hi === lo ? H / 2 : H - pad - (w - lo) / (hi - lo) * (H - 2 * pad);
+  const line = have.map((p, k) => `${k ? 'L' : 'M'}${x(pts.indexOf(p)).toFixed(1)} ${y(p.w).toFixed(1)}`).join('');
+  const dots = have.map(p => `<circle cx="${x(pts.indexOf(p)).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="${p === last ? 5 : 3.5}" fill="${p === last ? '#CCFF00' : '#121212'}" stroke="#121212" stroke-width="2"><title>Week of ${shortDate(p.wk)}: ${p.w} ${S.unit} × ${p.r}</title></circle>`).join('');
+  const change = have.length < 2 ? 'first logged' : diff > 0 ? `+${diff} ${S.unit} in 12 wk` : diff < 0 ? `${diff} ${S.unit} in 12 wk` : 'flat for 12 wk';
+  return `<div class="trend"><div class="trend-h"><b>${esc(ex)}</b><span class="mono">${last.w} ${S.unit} × ${last.r}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ex)} top set by week: ${have.map(p => `${shortDate(p.wk)} ${p.w}`).join(', ')}"><line x1="0" x2="${W}" y1="${H - 1}" y2="${H - 1}" stroke="#12121233" stroke-width="1"/><path d="${line}" fill="none" stroke="#121212" stroke-width="2"/>${dots}</svg>
+    <div class="lbl">${change}</div></div>`;
+}
 function viewHistory() {
   const total = S.sessions.reduce((a, x) => a + vol(x), 0);
   const cards = [...S.sessions].reverse().sort((a, b) => b.date.localeCompare(a.date)).map(x => {   // by workout date; make-ups slot into their day
@@ -1516,7 +1563,10 @@ function viewHistory() {
     const bw = k.endsWith('|bw'), n = names.get(bw ? k.slice(0, -3) : k) || k;
     return `<div class="prrow"><span>${esc(n)}</span><span class="mono">${bw ? `${v} REPS` : `~${Math.round(v)} ${S.unit.toUpperCase()} 1RM`}</span></div>`;
   }).join('');
-  return `<section class="mod dark chart" style="margin-bottom:18px"><div class="mod-h"><h2>Activity volume</h2><span class="lbl">10 weeks · orange = PR week</span></div>${volumeChart()}
+  return `<section class="mod" style="margin-bottom:18px"><div class="mod-h"><h2>Heavy lifts</h2><span class="lbl">Top set · 12 weeks</span></div>
+      <p class="small muted mod-sub">The bone-loading lifts. Heaviest set each week; hover or tap a dot for the week.</p>
+      <div class="trends">${HEAVY_LIFTS().map(liftTrend).join('')}</div></section>
+    <section class="mod dark chart" style="margin-bottom:18px"><div class="mod-h"><h2>Activity volume</h2><span class="lbl">10 weeks · orange = PR week</span></div>${volumeChart()}
       <div class="row between lbl" style="margin-top:6px"><span>${S.sessions.length} sessions</span><span>${Math.round(total).toLocaleString()} ${S.unit} lifetime</span></div></section>
     <div class="bento">
       <div class="col"><section class="mod"><div class="mod-h"><h2>Session cards</h2><span class="chip">${S.sessions.length}</span></div>
@@ -1719,6 +1769,11 @@ document.addEventListener('click', e => {
     $('#modal').close(); save(); render(); toast(a.dataset.alt ? 'Swapped for this workout' : 'Back to the plan');
   }
   else if (act === 'undo') { if (S.current.sets.length) delSet(S.current.sets.length - 1); }
+  else if (act === 'skipfinisher') {
+    const c = S.current, g = stepOf(c); if (!g || !isFinisher(c.day, g.group)) return;
+    stepsFor(c.day).forEach((x, i) => { if (x.group === g.group && !c.done.includes(i)) c.done.push(i); });
+    c.cur = nextUndone(c, g.idx); c.hold = false; save(); render();
+  }
   else if (act === 'skip') {
     const c = S.current, g = stepOf(c); if (!g) return;
     c.done.push(g.idx); c.cur = nextUndone(c, g.idx);

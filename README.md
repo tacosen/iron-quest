@@ -6,8 +6,8 @@ A gamified weightlifting tracker in a single HTML file. No accounts, no server, 
 - **XP & levels**: +10 per lifting session, +1 per set (combo up to 2x), +10 per PR, +25 per achievement, +50 per skill, +100 per boss. Level 2 at 450 XP (about 2 weeks), level 3 at 950, then every 1,200 XP (roughly every 5–6 weeks).
 - **PR detection**: tracks estimated 1RM per exercise (Epley formula); bodyweight moves track reps.
 - **Weekly streak**: one automatic freeze per month covers a single missed week.
-- **Full-week streak bonus**: log Tuesday, Thursday, Friday and Saturday in one week for a treat under $10 and a +15 XP Full Week Lock-In, opened from a treasure chest; every 4th full week in a row earns a bigger prize that grows with the streak.
-- **Streak Armor**: earn one every 4 full weeks in a row (hold 1 at a time). Spend it on a missed week to keep the streak; that week earns no treat.
+- **Full-week streak bonus**: log Tuesday, Thursday, Friday and Saturday in one week for a treat under $10 and a +15 XP Full Week Lock-In, opened from a treasure chest; each full week climbs the prize ladder, and every 4th step earns a bigger prize that grows as you climb. A missed week drops you back to the last prize you reached, not to zero; each further missed week in a row drops one more prize.
+- **Streak Armor**: earn one at every 4th step of the ladder (hold 1 at a time). Spend it on a missed week to keep your progress toward the next prize; that week earns no treat.
 - **Perfect Week**: log every day Monday to Saturday, boxing included, for +25 XP.
 - **Loot drop**: draw a random free treat after every session. Some cards are perks instead: XP Surge (+15 XP next session), Extended Grace (+60s combo window next lift) and the rare Armor Drop (1 Streak Armor, or +50 XP if you already hold one). What you drew is saved with the session in History.
 - **Guided workouts**: start a Tuesday, Thursday or Saturday lift, or Friday's stretch & yoga flow, and it walks you through each superset (A1, A2, A3, then rest, then repeat), filling in your weight and reps.
