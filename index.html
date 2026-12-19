@@ -178,6 +178,9 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 .altrow{display:flex;gap:10px}
 .altrow .btn{flex:1;min-width:0}
 .row.pair{align-items:stretch}
+.wprog{margin:-2px 0 12px}
+.wprog .bar{height:12px;margin:0 0 4px}
+.focus-toggle{text-align:center;margin:-10px 0 30px}
 .row.pair .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;padding-left:10px;padding-right:10px}
 .row.pair .btn:last-child{flex-grow:1.5}
 .side{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted);margin-left:6px;vertical-align:2px;letter-spacing:.04em}
@@ -817,6 +820,7 @@ function lastWeight(ex, setNo) {
 let editBoss = null, editSkill = null;
 let lastSummary = '';                                 // plain-text recap of the session that just finished
 let planOpen = false;                                 // whether today's routine is expanded after the workout
+let showAll = false;                                                  // focus mode: hide quests, bounties & timer mid-workout
 let tab = 'train', planDay = null, keepDraft = false, newRow = -1, shownXP = null;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2400); }
 const fmt = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
@@ -1002,7 +1006,10 @@ function viewTrain() {
   const group = (n, title, sub, body, cls = '') => `<section class="group">
       ${S.current && n === '01' ? '' : `<div class="ghead"><span class="gnum">${n}</span><div><h2>${title}</h2><p class="small muted">${sub}</p></div></div>`}
       <div class="${cls}">${body}</div></section>`;
-  return (S.current ? '' : backupReminder()) + perkStrip() + group('01', ...(!S.current && sessionOn(todayISO()) ? ['Today’s workout', 'Logged. The routine is folded away below.'] : ['Start & track a session', 'Start here. The workout walks you through each move, then you finish for loot.']), sessionModule() + planCard(), 'grid2') +
+  if (S.current) return perkStrip() + `<section class="group"><div class="grid2">${sessionModule()}${routineCard()}</div></section>`
+    + (showAll ? group('02', 'Your progress', 'Quests, today’s bounties and this week’s streak.', questsSide() + bountiesSide(), 'grid2') + group('03', 'Fight rounds', 'Boxing-style work/rest timer for conditioning or circuits.', timerCard(), 'solo') : '')
+    + `<p class="focus-toggle"><button class="ghostlink" data-act="showall">${showAll ? 'Hide quests, bounties & timer' : 'Show quests, bounties & timer'}</button></p>`;
+  return backupReminder() + perkStrip() + group('01', ...(!S.current && sessionOn(todayISO()) ? ['Today’s workout', 'Logged. The routine is folded away below.'] : ['Start & track a session', 'Start here. The workout walks you through each move, then you finish for loot.']), sessionModule() + planCard(), 'grid2') +
     group('02', 'Your progress', 'Quests, today’s bounties and this week’s streak.', questsSide() + bountiesSide(), 'grid2') +
     group('03', 'Fight rounds', 'Boxing-style work/rest timer for conditioning or circuits.', timerCard(), 'solo');
 }
@@ -1062,12 +1069,15 @@ function sessionModule() {
 const setsList = (c, prs = sessionPRs(c)) => `<ol class="sets">${c.sets.map((s, i) => `<li class="${i === newRow ? 'new' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(s.ex)}${s.each ? '<span class="side">×2 SIDES</span>' : ''}${prs.has(i) ? '<span class="badge-pr">PR</span>' : ''}${(s.combo || 1) > 1 ? `<span class="badge-x">${s.combo}x</span>` : ''}</span><span class="v">${+s.w ? `${s.w}` : 'BW'} × ${s.r}</span><button class="x" data-act="delset" data-i="${i}" aria-label="Delete set">×</button></li>`).reverse().join('') || '<li><span></span><span class="muted">No sets yet. Log your first one.</span></li>'}</ol>`;
 
 // One move at a time, in superset order. Weight and reps are filled in for you.
+const wProg = (c, steps, cls = '') => { const n = c.done.length, t = steps.length, moves = new Set(steps.map(x => x.code)).size,
+  left = new Set(steps.filter((x, i) => !c.done.includes(i)).map(x => x.code)).size;
+  return `<div class="wprog">${bar(n / t * 100, cls)}<div class="lbl">${n}/${t} sets · ${left ? `${left} of ${moves} moves to go` : 'all moves done'}</div></div>`; };
 function guideCard(c) {
   const steps = stepsFor(c.day), st = stepOf(c), prs = sessionPRs(c);
   const logged = `<details class="logged"><summary>Logged sets · ${c.sets.length}</summary>${setsList(c, prs)}</details>`;
   const ends = `<div class="row" style="margin-top:12px"><button class="btn" data-act="cancel">Discard</button><button class="btn orange grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish · loot</button></div>`;
   if (!st) return `<section class="mod lime" id="guide"><div class="mod-h"><h2>Workout complete</h2><span class="chip">+${previewXP(c)} XP</span></div>
-    ${makeupTag(c)}<p><b>Every move is done. Nice work.</b></p>
+    ${makeupTag(c)}${wProg(c, steps, 'cobalt')}<p><b>Every move is done. Nice work.</b></p>
     <button class="btn ink xl wrap" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot</button>
     <div class="row pair" style="margin-top:12px"><button class="btn" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo last</button><button class="btn" data-act="free">Add another exercise</button></div>${logged}</section>`;
   const done = new Set(c.done), round = steps.filter(x => x.group === st.group && x.round === st.round);
@@ -1080,7 +1090,7 @@ function guideCard(c) {
   const w = lastWeight(st.ex, st.round), step = S.unit === 'kg' ? 2 : 5;
   return `<section class="mod" id="guide">
     <div class="mod-h"><h2>Superset ${st.group} · Round ${st.round}/${st.rounds}</h2><span class="chip">+${previewXP(c)} XP</span></div>
-    ${makeupTag(c)}<div class="pills">${pills}</div>
+    ${makeupTag(c)}${wProg(c, steps)}<div class="pills">${pills}</div>
     <div class="gmove"><div class="gname">${esc(st.ex)}</div>${st.from ? `<small>Swapped from ${esc(st.from)}</small>` : st.note ? `<small>${esc(st.note)}</small>` : ''}
       <div class="gtarget"><span class="mono">SET ${st.round} OF ${st.sets} · ${target}${lastSessionSummary(st.ex) ? `<span class="last">LAST: ${esc(lastSessionSummary(st.ex))}</span>` : ''}</span>${links}</div></div>
     <form id="setForm">
@@ -1212,6 +1222,14 @@ function cFinish() {
   finish({ date: dayInWeek(weekKey(todayISO()), 5), sets: [] }, meta);
 }
 
+// While a workout is open: the whole routine with done / now / to-go, and no weekly-plan chips.
+function routineCard() {
+  const c = S.current, day = c.day ?? new Date().getDay();
+  if (!LIFTS[day]) return '';
+  const steps = c.day === day && !c.free ? stepsFor(day) : null;
+  const chip = steps ? `<span class="chip ghost">${c.done.length}/${steps.length} sets</span>` : '<span class="lbl">Today’s plan</span>';
+  return `<section class="mod" id="planCard"><div class="mod-h"><h2>${DAY_NAMES[day]}’s workout</h2>${chip}</div>${planBody(day)}</section>`;
+}
 function planCard() {
   const today = new Date().getDay(), day = planDay ?? today;
   return `<section class="mod" id="planCard"><div class="mod-h"><h2>${DAY_NAMES[day]}${day === today ? ' · today' : ''}</h2><span class="lbl">Weekly plan</span></div>
@@ -1657,6 +1675,7 @@ document.addEventListener('click', e => {
     if (g.last && c.hold) { c.hold = false; c.lastAt = Date.now(); restBeeped = false; }   // skipping the last move of a round starts the rest
     save(); render();
   }
+  else if (act === 'showall') { showAll = !showAll; render(); }
   else if (act === 'free' || act === 'unfree') { S.current.free = act === 'free'; save(); render(); }
   else if (act === 'jump') {
     const c = S.current, steps = stepsFor(c.day), i = steps.findIndex((x, k) => x.code === a.dataset.code && !c.done.includes(k));
