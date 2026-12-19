@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Iron Quest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Iron Quest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +49,7 @@ header.top{position:sticky;top:0;z-index:8;background:var(--bg);border-bottom:va
 .topbar{gap:10px}
 @media (max-width:420px){.combo{font-size:11px;padding:4px 7px}}
 .combo.hot{background:var(--lime);animation:pulse 1.1s var(--spring) infinite}
-.combo.fire{background:var(--orange);color:#fff;animation:pulse .7s var(--spring) infinite}
+.combo.fire{background:var(--orange);color:var(--ink);animation:pulse .7s var(--spring) infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .xpbar{position:relative;height:24px;border-top:var(--b);background:var(--paper)}
 .xpbar i{position:absolute;left:0;top:0;bottom:0;background:var(--lime);border-right:var(--b);transition:width .8s var(--spring)}
@@ -64,7 +65,7 @@ main{max-width:1080px;margin:0 auto;padding:18px 14px calc(170px + var(--safe-b)
 .mod.lime{background:var(--lime)}
 .mod-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .chip{font-family:var(--mono);font-weight:800;font-size:12px;border:var(--b);padding:3px 8px;background:var(--lime);white-space:nowrap}
-.chip.orange{background:var(--orange);color:#fff}
+.chip.orange{background:var(--orange);color:var(--ink)}
 .chip.ghost{background:var(--paper)}
 .dark .chip.ghost{background:transparent;color:#F4F4F0;border-color:#F4F4F0}
 
@@ -82,7 +83,7 @@ main{max-width:1080px;margin:0 auto;padding:18px 14px calc(170px + var(--safe-b)
 /* ---------- buttons & inputs ---------- */
 .btn{appearance:none;border:var(--b);background:var(--paper);box-shadow:var(--sh-s);padding:12px 16px;min-height:48px;font-family:var(--head);font-size:15px;text-transform:uppercase;letter-spacing:.01em;cursor:pointer;transition:transform .14s var(--spring),box-shadow .14s;white-space:nowrap;border-radius:0}
 .btn:active,.tbtn:active,.tab:active,.chips button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.btn.lime{background:var(--lime)} .btn.orange{background:var(--orange);color:#fff} .btn.ink{background:var(--ink);color:var(--lime)}
+.btn.lime{background:var(--lime)} .btn.orange{background:var(--orange);color:var(--ink)} .btn.ink{background:var(--ink);color:var(--lime)}
 .btn.cobalt{background:var(--cobalt);color:#fff}
 .btn.xl{width:100%;font-size:21px;min-height:62px}
 .btn.sm{min-height:40px;padding:8px 12px;font-size:13px}
@@ -91,19 +92,19 @@ main{max-width:1080px;margin:0 auto;padding:18px 14px calc(170px + var(--safe-b)
 .dark .btn.lime{background:var(--lime);color:var(--ink);border-color:var(--ink)}
 /* anything lime always gets dark text, wherever it sits */
 .btn.lime,.chip:not(.orange):not(.ghost),.tab.on,.chips button.on,.note.lime,.tick.done,.badge.on,.badge-x{color:var(--ink)!important}
-.dark .btn.orange{background:var(--orange);color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 #F4F4F0}
+.dark .btn.orange{background:var(--orange);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 #F4F4F0}
 input,select{border:var(--b);background:var(--paper);padding:10px 12px;min-height:48px;width:100%;border-radius:0;min-width:0;font-size:18px}
 input:focus,select:focus{outline:3px solid var(--lime);outline-offset:0}
 .dark select{background:#1E1E1E;color:#F4F4F0;border-color:#F4F4F0}
 .x{background:none;border:0;font-family:var(--mono);font-weight:800;font-size:20px;padding:4px 8px;cursor:pointer;line-height:1}
-.armed{background:var(--orange)!important;color:#fff!important}
+.armed{background:var(--orange)!important;color:var(--ink)!important}
 
 /* ---------- logger ---------- */
 .viz{background:var(--bg);border:var(--b);height:120px;display:flex;align-items:center;justify-content:center;margin:12px 0}
 .viz svg{height:100%;max-width:100%}
 .steppers{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:14px}
 .stepper .ctrl{display:flex;align-items:stretch;margin-top:4px}
-.tbtn{width:52px;flex:none;min-height:56px;border:var(--b);background:var(--orange);color:#fff;font-family:var(--mono);font-weight:800;font-size:26px;box-shadow:var(--sh-s);cursor:pointer;transition:transform .14s var(--spring);border-radius:0;padding:0}
+.tbtn{width:52px;flex:none;min-height:56px;border:var(--b);background:var(--orange);color:var(--ink);font-family:var(--mono);font-weight:800;font-size:26px;box-shadow:var(--sh-s);cursor:pointer;transition:transform .14s var(--spring);border-radius:0;padding:0}
 .stepper input{font-family:var(--mono);font-weight:800;font-size:26px;text-align:center;border-left:0;border-right:0;padding:6px 4px;-moz-appearance:textfield}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stepper .tbtn:first-child{box-shadow:none}
@@ -114,7 +115,7 @@ input:focus,select:focus{outline:3px solid var(--lime);outline-offset:0}
 .sets .v{font-family:var(--mono);font-weight:800;white-space:nowrap}
 .sets li.new{animation:stampRow .45s var(--spring)}
 @keyframes stampRow{0%{transform:scale(1.15) rotate(-2deg);background:var(--lime)}100%{transform:none;background:transparent}}
-.badge-pr{font-family:var(--mono);font-size:10px;font-weight:800;background:var(--orange);color:#fff;padding:2px 5px;margin-left:6px;vertical-align:2px}
+.badge-pr{font-family:var(--mono);font-size:10px;font-weight:800;background:var(--orange);color:var(--ink);padding:2px 5px;margin-left:6px;vertical-align:2px}
 .badge-x{font-family:var(--mono);font-size:10px;font-weight:800;background:var(--lime);border:1.5px solid var(--ink);padding:1px 4px;margin-left:4px;vertical-align:2px}
 
 /* ---------- plan ---------- */
@@ -126,10 +127,6 @@ input:focus,select:focus{outline:3px solid var(--lime);outline-offset:0}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .tag{border:var(--b);background:var(--paper);font-family:var(--mono);font-weight:800;font-size:13px;padding:8px 12px;min-height:40px;cursor:pointer;border-radius:0}
 .tag.on{background:var(--lime)}
-.cond{background:var(--ink);color:#F4F4F0;border:var(--b);padding:14px;margin-top:12px}
-.cond .lbl{color:#9C9C94}
-.cond .btn{border-color:#F4F4F0;color:#F4F4F0;background:transparent;box-shadow:3px 3px 0 var(--lime)}
-.cond .btn.orange{background:var(--orange);color:#fff;border-color:var(--ink)}
 .armor{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-top:4px}
 .armor svg{width:20px;height:20px;flex:none}
 .armor.on{color:var(--cobalt)}
@@ -184,6 +181,9 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 .row.pair .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;padding-left:10px;padding-right:10px}
 .row.pair .btn:last-child{flex-grow:1.5}
 .side{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted);margin-left:6px;vertical-align:2px;letter-spacing:.04em}
+.gtarget .up{display:inline-block;margin-top:4px;font-size:12px;background:var(--lime);border:2px solid var(--ink);padding:2px 6px;white-space:normal}
+.gtarget > span.mono{min-width:0}
+.row .btn.sm.grow{white-space:normal;line-height:1.1;padding-left:6px;padding-right:6px}
 .gtarget .last{display:block;margin-top:4px;color:var(--muted);font-size:12px}
 .restbar .t{cursor:pointer}
 .restbar .btn{min-height:36px;padding:2px 10px;font-size:13px;box-shadow:none;border-color:#F4F4F0;color:#F4F4F0;background:transparent}
@@ -195,7 +195,7 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 /* ---------- guided workout ---------- */
 #guide{scroll-margin-top:76px}
 @media (max-width:520px){
-  #guide .viz{height:72px;margin:8px 0}
+  #guide .viz{display:none}                          /* the weight field already says it; keeps Log set on screen */
   #guide .steppers{grid-template-columns:1.35fr 1fr;gap:8px;margin-bottom:10px}
   #guide .tbtn{width:44px;min-height:52px;font-size:22px}
   #guide .stepper input{font-size:22px;padding:6px 2px}
@@ -255,7 +255,7 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 .restbar .t{font-size:22px;font-variant-numeric:tabular-nums}
 .restbar .t.go{color:var(--lime)} .restbar .t.over{color:#9C9C94}
 .restbar .m{font-size:16px;padding:3px 8px;border:2px solid var(--lime);color:var(--lime)}
-.restbar .m.fire{background:var(--orange);border-color:var(--orange);color:#fff}
+.restbar .m.fire{background:var(--orange);border-color:var(--orange);color:var(--ink)}
 .restbar .m.bump{animation:bump .5s var(--spring)}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 .restbar select{width:auto;min-height:36px;padding:2px 8px;font-size:14px;background:#1E1E1E;color:#F4F4F0;border-color:#F4F4F0;font-family:var(--mono)}
@@ -265,7 +265,7 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 .ticket{position:relative;border:var(--b);background:var(--paper);padding:10px 12px 10px 54px;min-height:56px;display:flex;align-items:center;box-shadow:var(--sh-s);counter-increment:tk;font-weight:600;line-height:1.15}
 .ticket::before{content:var(--n, counter(tk));position:absolute;left:0;top:0;bottom:0;width:42px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:13px;background:var(--lime);border-right:2px dashed var(--ink)}
 .ticket::after{content:'';position:absolute;left:35px;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:var(--b)}
-.tickets.orange .ticket::before{background:var(--orange);color:#fff}
+.tickets.orange .ticket::before{background:var(--orange);color:var(--ink)}
 .tickets.cobalt .ticket::before{background:var(--cobalt);color:#fff}
 .tickets.ink .ticket::before{background:var(--ink);color:var(--lime)}
 details{border-top:var(--b);padding:10px 0}
@@ -280,10 +280,11 @@ details[open] summary::after{content:'−'}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .tcard{border:var(--b);background:var(--paper);box-shadow:var(--sh-s);display:flex;flex-direction:column}
 .tcard .head{background:var(--ink);color:var(--lime);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-weight:800;font-size:13px}
-.tcard.pr .head{background:var(--orange);color:#fff}
+.tcard.pr .head{background:var(--orange);color:var(--ink)}
 .tcard .body{padding:12px;display:grid;gap:8px}
 .tcard .big{font-family:var(--mono);font-weight:800;font-size:24px;line-height:1}
 .tcard .top{font-family:var(--head);text-transform:uppercase;font-size:14px;line-height:1.1}
+.lootline{border-top:1px solid #12121226;padding-top:8px;display:grid;gap:2px;font-size:15px;line-height:1.2}
 .prrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #12121226}
 
 /* ---------- nav ---------- */
@@ -298,7 +299,7 @@ dialog{border:var(--b);box-shadow:6px 6px 0 var(--ink);background:var(--paper);c
 dialog::backdrop{background:#121212B3}
 .big-xp{font-family:var(--mono);font-weight:800;font-size:52px;text-align:center;line-height:1;margin:8px 0}
 .note{border:var(--b);padding:10px 12px;margin:10px 0;background:var(--bg)}
-.note.lime{background:var(--lime)} .note.orange{background:var(--orange);color:#fff}
+.note.lime{background:var(--lime)} .note.orange{background:var(--orange);color:var(--ink)}
 .catchup{margin-top:14px;padding-top:12px;border-top:var(--b)}
 .catchup .row{flex-wrap:wrap;gap:8px;margin-top:6px}
 .makeup{margin:0 0 10px}
@@ -309,12 +310,14 @@ dialog::backdrop{background:#121212B3}
 .loot .front{background:repeating-linear-gradient(45deg,var(--lime),var(--lime) 12px,#B8E600 12px,#B8E600 24px);font-size:18px}
 .loot .back{background:var(--paper);transform:rotateY(180deg);font-size:19px;box-shadow:inset 0 0 0 6px var(--lime)}
 .loot .back.uncommon{box-shadow:inset 0 0 0 6px var(--cobalt)}
-.loot .back.rare{background:var(--orange);color:#fff;box-shadow:inset 0 0 0 6px var(--ink)}
+.loot .back.rare{background:var(--orange);color:var(--ink);box-shadow:inset 0 0 0 6px var(--ink)}
 .loot .tier{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.18em;margin-bottom:8px}
 .toast{position:fixed;left:50%;top:calc(90px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--ink);color:var(--lime);border:var(--b);box-shadow:var(--sh-s);padding:10px 16px;font-family:var(--head);text-transform:uppercase;font-size:14px;opacity:0;transition:.35s var(--spring);z-index:40;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .xproll{display:inline-block}
 .xproll.bump{animation:bump .5s var(--spring)}
+.restbar.bell{animation:bell 1.4s steps(2,jump-none) 2}
+@keyframes bell{0%,100%{background:var(--ink)}50%{background:var(--lime)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- phone fit: thumb-size targets, no iOS zoom, no wrapping bars ---------- */
@@ -400,7 +403,7 @@ const STARTER_SKILLS = [
 const RETIRED_SKILLS = ['Bodyweight back squat', 'First power clean', '1.5× bodyweight deadlift', 'Turkish get-up, each side'];
 const DEFAULTS = () => ({
   xp: 0, sessions: [], prs: {}, prCount: 0, ach: {}, lootOpened: 0,
-  current: null, unit: 'lb', bosses: [], bonuses: [], lastBackup: null,
+  current: null, unit: 'lb', restSec: 90, bosses: [], bonuses: [], lastBackup: null,
   armor: 0, armoredWeeks: [], armorSkipped: [], perks: [], perfectWeeks: [], starterSeeded: false,
   // Each system has one kind of prize: streaks are things you buy, level-ups are
   // big experiences, loot is free. A prize belongs in only one list.
@@ -470,13 +473,80 @@ const DEFAULTS = () => ({
 });
 // Reward lists are defined only in this file (read-only in the app), so they always load from here.
 const LIST_KEYS = ['rewards', 'treats', 'bigTreats', 'lootTiers'];
+// Saved data is checked field by field: wrong types fall back to safe values, so one bad value
+// can't blank the page, hang it, or slip markup into it.
+const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : (typeof v === 'string' && v.trim() !== '' && Number.isFinite(+v) ? +v : d));
+const str = (v, d = '') => (typeof v === 'string' ? v : d);
+const day = v => (typeof v === 'string' && ISO_RE.test(v) ? v : null);
+const arr = v => (Array.isArray(v) ? v : []);
+const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+function cleanSet(x) {
+  x = obj(x);
+  const s = { ex: str(x.ex), w: Math.max(0, num(x.w)), r: Math.max(0, num(x.r)) };
+  if (num(x.combo, 1) > 1) s.combo = num(x.combo, 1);
+  if (x.each) s.each = true;
+  if (typeof x.for === 'string') s.for = x.for;
+  if (Number.isInteger(x.step)) s.step = x.step;
+  return s;
+}
+function sanitize(saved) {
+  const def = DEFAULTS(), s = { ...def, ...obj(saved) };
+  s.xp = Math.max(0, num(s.xp)); s.prCount = Math.max(0, num(s.prCount)); s.lootOpened = Math.max(0, num(s.lootOpened));
+  s.armor = Math.min(1, Math.max(0, num(s.armor)));
+  s.unit = s.unit === 'kg' ? 'kg' : 'lb';
+  s.restSec = [60, 90, 120, 180].includes(num(s.restSec)) ? num(s.restSec) : 90;
+  if (s.levelSeen != null) s.levelSeen = Math.max(1, Math.floor(num(s.levelSeen, 1)));
+  s.sessions = arr(s.sessions).filter(x => day(obj(x).date)).map(x => {
+    const o = { id: str(x.id, uid()), date: x.date, sets: arr(x.sets).map(cleanSet), xp: num(x.xp), prs: Math.max(0, num(x.prs)) };
+    if (typeof x.label === 'string') o.label = x.label;
+    if (x.alt) o.alt = true;
+    if (x.rounds != null) o.rounds = num(x.rounds);
+    if (Array.isArray(x.tags)) o.tags = x.tags.filter(t => typeof t === 'string');
+    if (typeof x.loot === 'string') o.loot = x.loot;
+    if (['common', 'uncommon', 'rare'].includes(x.lootTier)) o.lootTier = x.lootTier;
+    return o;
+  });
+  s.prs = Object.fromEntries(Object.entries(obj(s.prs)).filter(([, v]) => Number.isFinite(v)));
+  s.ach = Object.fromEntries(Object.entries(obj(s.ach)).filter(([, v]) => day(v)));
+  s.bosses = arr(s.bosses).map(obj).filter(b => typeof b.name === 'string' && typeof b.ex === 'string')
+    .map(b => ({ id: str(b.id, uid()), name: b.name, ex: b.ex, w: Math.max(0, num(b.w)), r: Math.max(1, Math.floor(num(b.r, 1))), due: day(b.due), beaten: day(b.beaten), ...(b.starter && { starter: true }) }));
+  s.bonuses = arr(s.bonuses).map(obj).filter(b => day(b.week))
+    .map(b => ({ week: b.week, n: Math.max(1, Math.floor(num(b.n, 1))), big: !!b.big, claimed: !!b.claimed, ...(b.armor && { armor: true }) }));
+  s.skills = arr(s.skills).map(obj).filter(k => typeof k.name === 'string').map(k => ({ id: str(k.id, uid()), name: k.name, done: !!k.done, ...(k.starter && { starter: true }) }));
+  ['armoredWeeks', 'armorSkipped', 'perfectWeeks'].forEach(k => { s[k] = arr(s[k]).filter(day); });
+  s.perks = arr(s.perks).map(obj).filter(p => ['surge', 'grace', 'shield'].includes(p.type)).map(p => ({ type: p.type, on: day(p.on) || todayISO() }));
+  s.lastBackup = day(s.lastBackup);
+  const c = s.current && obj(s.current);
+  s.current = c && day(c.date) ? {
+    date: c.date, sets: arr(c.sets).map(cleanSet), combo: Math.min(3, Math.max(0, Math.floor(num(c.combo)))), lastAt: c.lastAt == null ? null : num(c.lastAt, null),
+    grace: Math.max(0, num(c.grace)), rest: c.rest == null ? undefined : num(c.rest, undefined),
+    ...(LIFTS[c.day] && { day: c.day, done: arr(c.done).filter(Number.isInteger), cur: Number.isInteger(c.cur) ? c.cur : 0, free: !!c.free, hold: !!c.hold, swaps: Object.fromEntries(Object.entries(obj(c.swaps)).filter(([, v]) => typeof v === 'string')) }),
+  } : null;
+  const d = s.drive && obj(s.drive);
+  s.drive = d && typeof d.folderId === 'string' ? { folderId: d.folderId, folderName: str(d.folderName, DRIVE_FOLDER), fileId: typeof d.fileId === 'string' ? d.fileId : null, lastOk: day(d.lastOk) } : null;
+  LIST_KEYS.forEach(k => { s[k] = def[k]; });
+  if (!(num(s.skillsV) >= 2)) migrateSkills(s);
+  return s;
+}
+// Shaped like a backup: an object with a session list and a number for XP.
+const looksLikeBackup = x => !!x && typeof x === 'object' && !Array.isArray(x) && Array.isArray(x.sessions) && Number.isFinite(x.xp);
+const UNREADABLE_KEY = KEY + '.unreadable', BEFORE_IMPORT_KEY = KEY + '.before-import';
+let loadProblem = false;
 function load() {
-  const def = DEFAULTS();
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) {}
+  if (!raw) return DEFAULTS();
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) { const saved = JSON.parse(raw), s = { ...def, ...saved }; LIST_KEYS.forEach(k => { s[k] = def[k]; }); if (!(saved.skillsV >= 2)) migrateSkills(s); return s; }
-  } catch (e) {}
-  return def;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object');
+    return sanitize(parsed);
+  } catch (e) {
+    // Never write over progress we couldn't read: keep the raw text aside and say so.
+    try { if (!localStorage.getItem(UNREADABLE_KEY)) localStorage.setItem(UNREADABLE_KEY, raw); } catch (e2) {}
+    loadProblem = true;
+    return DEFAULTS();
+  }
 }
 // One-time swap of the old barbell skills for equipment-appropriate ones. Skills already checked off are kept.
 function migrateSkills(s) {
@@ -485,13 +555,12 @@ function migrateSkills(s) {
   STARTER_SKILLS.forEach(name => { if (!have.has(norm(name))) s.skills.push({ id: uid(), name, done: false }); });
   s.skillsV = 2;
 }
-let S = load();
-if (!S.restSec) S.restSec = 90;
-if (S.levelSeen == null) S.levelSeen = Math.floor(S.xp / OLD_XP_PER_LEVEL) + 1;   // the level the old curve last showed
+let S;                                                // loaded at the bottom of the script, once every rule is defined
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save — storage blocked'); } }
 
 /* ---------- game math ---------- */
 function levelInfo(xp) {
+  xp = Number.isFinite(xp) ? Math.max(0, xp) : 0;                 // a bad value can never hang the page
   let L = 1, floor = 0;
   for (;;) {
     const cost = LEVEL_COSTS[L - 1] ?? LATE_LEVEL_COST;
@@ -535,10 +604,18 @@ function streak(s) {
 }
 
 /* ---------- combo & rest ---------- */
+// Heavy bone-loading blocks (moves whose note starts with "Heavy") get a longer rest after each round.
+const HEAVY_REST = 150;
+const heavyGroup = (day, group) => (LIFTS[day] || []).some(m => m[0][0] === group && /^Heavy/.test(m[3]));
+const restLen = c => (c?.heavy ? Math.max(S.restSec, HEAVY_REST) : S.restSec);
+const restAfter = st => (st && heavyGroup(S.current?.day, st.group) ? Math.max(S.restSec, HEAVY_REST) : S.restSec);
+// Combo climbs when you start the next set on the bell: inside a superset, or within a few seconds of rest ending.
+// Starting a rest set early keeps your combo but doesn't climb it.
+const EARLY_OK = 5;
 function comboState() {
   const c = S.current;
   if (!c || !c.lastAt) return { step: 0, left: null, grace: GRACE + (c?.grace || 0) };
-  const left = Math.ceil((c.lastAt + S.restSec * 1000 - Date.now()) / 1000);
+  const left = Math.ceil((c.lastAt + restLen(c) * 1000 - Date.now()) / 1000);
   const grace = GRACE + (c.grace || 0), alive = left > -grace;
   return { step: alive ? (c.combo || 0) : 0, left, alive, grace };
 }
@@ -591,16 +668,17 @@ function lockInHint(day) {
   const wk = weekKey(todayISO());
   if (!PLAN_DAYS[day] || fullWeek(wk)) return '';
   const left = Object.keys(PLAN_DAYS).filter(d => !sessionOn(dayInWeek(wk, +d)));
-  return left.length === 1 && +left[0] === day ? `<div class="note lime small">Last box this week. Closing it locks in your full week: +${XP.lockIn} XP and your treat chest.</div>` : '';
+  return left.length === 1 && +left[0] === day ? `<div class="note lime small">Last workout this week. Finishing it locks in your full week: +${XP.lockIn} XP and your treat chest.</div>` : '';
 }
-// Make-ups: a planned day earlier this week that was never logged can be done later and counts for its own day.
-const canMakeUp = date => !!date && date < todayISO() && weekKey(date) === weekKey(todayISO()) && !sessionOn(date);
+// Make-ups: a planned workout this week that isn't logged yet can be done on another day this week,
+// earlier (missed it) or ahead of time (busy that day), and it counts for its own day.
+const canMakeUp = date => !!date && date !== todayISO() && weekKey(date) === weekKey(todayISO()) && !sessionOn(date);
 const isMakeup = c => !!c && c.date !== todayISO();
-const makeupTag = c => isMakeup(c) ? `<p class="lbl makeup">Make-up · counts for ${prettyDate(c.date)}</p>` : '';
+const makeupTag = c => isMakeup(c) ? `<p class="lbl makeup">${c.date > todayISO() ? 'Done early' : 'Make-up'} · counts for ${prettyDate(c.date)}</p>` : '';
 function missedDays() {
   const wk = weekKey(todayISO());
   return WEEK_DAYS.filter(d => LIFTS[d] || (CHECKINS[d] && !CHECKINS[d].optional))
-    .map(d => ({ d, date: dayInWeek(wk, d) })).filter(x => canMakeUp(x.date));
+    .map(d => ({ d, date: dayInWeek(wk, d) })).filter(x => x.date < todayISO() && canMakeUp(x.date));
 }
 const makeupLabel = d => `Do ${DAY_NAMES[d]}’s ${d === 5 ? 'stretch & yoga' : 'workout'}`;
 function catchUp() {
@@ -807,6 +885,16 @@ function lastSessionSets(ex) {
 }
 const lastSessionSummary = ex => lastSessionSets(ex).map(s => `${+s.w ? s.w : 'BW'} × ${s.r}`).join(', ');
 // Weight for the next set: what you've been using today, else the same set number last time, else your heaviest set last time.
+// Double progression: if every set of this move hit its target reps last time, at one weight,
+// suggest the next increment before today's first set. Timed holds and bodyweight moves are left alone.
+function progression(st) {
+  if (st.timed || (S.current?.sets || []).some(s => norm(s.ex) === norm(st.ex))) return null;
+  const prev = lastSessionSets(st.ex);
+  if (prev.length < st.sets || prev.some(s => !(+s.w > 0) || +s.r < st.reps)) return null;
+  const top = Math.max(...prev.map(s => +s.w));
+  if (prev.some(s => +s.w !== top)) return null;
+  return { from: top, w: top + (S.unit === 'kg' ? 2 : 5) };
+}
 function lastWeight(ex, setNo) {
   const today = (S.current?.sets || []).filter(s => norm(s.ex) === norm(ex) && +s.w > 0);
   if (today.length) return today[today.length - 1].w;
@@ -841,7 +929,7 @@ function render() {
   if (keepDraft) draft.forEach(([id, v]) => { if (v != null && $('#' + id)) $('#' + id).value = v; });
   keepDraft = false; newRow = -1;
   if ($('#w')) updViz();
-  renderHeader(); renderRest();
+  renderHeader(); renderRest(); syncWakeLock();
   if (driveReady() && (S.drive || tab === 'history')) loadScript(GSI).catch(() => {});   // warm up so the sign-in window can open from a tap
 }
 
@@ -1028,8 +1116,8 @@ function sessionModule() {
     }
     if (LIFTS[d]) return `<section class="mod lime">
       <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">+${XP.session} XP</span></div>
-      <p><b>Today is ${d === 5 ? 'a stretch & yoga day' : 'a lifting day'}: ${LIFTS[d].length} moves.</b></p>
-      <ol class="steps"><li>Tap <b>Start workout</b></li><li>Do the move on screen. Moves with the same letter (B1, B2, B3) run back to back, then rest</li><li>Tap <b>Log set</b> to move on. Your weight fills in</li></ol>
+      <p><b>${DAY_NAMES[d]} · ${d === 5 ? 'stretch & yoga' : 'lifting'} · ${LIFTS[d].length} moves · ${stepsFor(d).length} sets</b></p>
+      ${S.sessions.length >= 6 ? '' : `<ol class="steps"><li>Tap <b>Start workout</b></li><li>Do the move on screen. Moves with the same letter (B1, B2, B3) run back to back, then rest</li><li>Tap <b>Log set</b> to move on. Your weight fills in</li></ol>`}
       <button class="btn ink xl" data-act="start" data-day="${d}" style="margin-top:12px">Start workout</button>${catchUp()}</section>`;
     const what = CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
       : 'Nothing planned today.';
@@ -1084,15 +1172,15 @@ function guideCard(c) {
   const pills = round.map(x => `<span class="pill ${x.idx === st.idx ? 'on' : done.has(x.idx) ? 'done' : ''}">${x.code}</span>`).join('<span class="arrow">→</span>');
   const nxt = swapped(c, steps[nextUndone(c, st.idx)]);
   const hint = !st.last ? `Next: ${nxt.code} · ${esc(nxt.ex)}. No rest yet.`
-    : nxt ? `Then rest ${S.restSec}s, then ${nxt.group !== st.group ? `superset ${nxt.group}` : `round ${nxt.round}`}.` : 'Last set of the workout.';
+    : nxt ? `Then rest ${restAfter(st)}s, then ${nxt.group !== st.group ? `superset ${nxt.group}` : `round ${nxt.round}`}.` : 'Last set of the workout.';
   const target = st.timed ? `${st.reps} SEC HOLD${st.each ? ' EACH SIDE' : ''}` : `${st.reps} REPS${st.each ? ' EACH SIDE' : ''}`;
   const links = st.videos.map(([label, id]) => `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(`${st.ex}: ${label} video on YouTube`)}">▶ ${label.toUpperCase()}</a>`).join('');
-  const w = lastWeight(st.ex, st.round), step = S.unit === 'kg' ? 2 : 5;
+  const up = progression(st), w = up ? up.w : lastWeight(st.ex, st.round), step = S.unit === 'kg' ? 2 : 5;
   return `<section class="mod" id="guide">
     <div class="mod-h"><h2>Superset ${st.group} · Round ${st.round}/${st.rounds}</h2><span class="chip">+${previewXP(c)} XP</span></div>
     ${makeupTag(c)}${wProg(c, steps)}<div class="pills">${pills}</div>
     <div class="gmove"><div class="gname">${esc(st.ex)}</div>${st.from ? `<small>Swapped from ${esc(st.from)}</small>` : st.note ? `<small>${esc(st.note)}</small>` : ''}
-      <div class="gtarget"><span class="mono">SET ${st.round} OF ${st.sets} · ${target}${lastSessionSummary(st.ex) ? `<span class="last">LAST: ${esc(lastSessionSummary(st.ex))}</span>` : ''}</span>${links}</div></div>
+      <div class="gtarget"><span class="mono">SET ${st.round} OF ${st.sets} · ${target}${lastSessionSummary(st.ex) ? `<span class="last">LAST: ${esc(lastSessionSummary(st.ex))}</span>` : ''}${up ? `<span class="up">↑ UP FROM ${up.from}: you hit every rep last time</span>` : ''}</span>${links}</div></div>
     <form id="setForm">
       <input id="ex" type="hidden" value="${esc(st.ex)}">
       <div class="viz" id="viz" aria-hidden="true"></div>
@@ -1109,7 +1197,7 @@ function guideCard(c) {
       <button class="btn lime xl">Log set ✓</button>
     </form>
     <p class="small hint">${hint}${st.each ? ' Log once, after both sides.' : ''}</p>
-    <div class="row" style="gap:8px"><button class="btn sm grow" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo</button><button class="btn sm grow" data-act="skip">Skip</button><button class="btn sm grow" data-act="swap">Swap</button><button class="btn sm grow" data-act="free">Other</button></div>
+    <div class="row" style="gap:8px"><button class="btn sm grow" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo</button><button class="btn sm grow" data-act="skip">Skip</button><button class="btn sm grow" data-act="swap">Swap</button><button class="btn sm grow" data-act="free" aria-label="Log a different move">Other move</button></div>
     ${logged}${ends}</section>`;
 }
 
@@ -1130,7 +1218,7 @@ function planBody(day) {
     }).join('');
     const date = dayInWeek(weekKey(todayISO()), day), late = !c && canMakeUp(date);
     const tip = mode === 'jump' ? 'Tap a move to jump to it.' : mode === 'pick' ? 'Tap an exercise to load it into the logger.' : c ? 'Finish today’s workout to see its progress here.'
-      : late ? `Missed this one? Do it now and it counts for ${DAY_NAMES[day]}.` : 'Start a workout and it walks you through these moves.';
+      : late ? (date > todayISO() ? `Busy on ${DAY_NAMES[day]}? Do it today and it counts for ${DAY_NAMES[day]}.` : `Missed this one? Do it now and it counts for ${DAY_NAMES[day]}.`) : 'Start a workout and it walks you through these moves.';
     return `<div style="margin-top:12px">${rows}</div><p class="small muted">${tip}</p>${late ? `<button class="btn lime xl" data-act="start" data-day="${day}" data-date="${date}">${makeupLabel(day)}</button>` : ''}`;
   }
   if (CHECKINS[day]) return checkinBody(day);
@@ -1159,67 +1247,13 @@ function checkinBody(day) {
     : date > todayISO() ? `<p class="lbl">You can log this on ${DAY_NAMES[day]}</p>`
     : day === today && !S.current ? '<p class="lbl">Log it in the card above</p>'
     : `<p class="lbl">Not logged yet. Did it? Log it here</p>${checkinActions(day, 'ink')}`;   // earlier this week: allow a late log
-  const role = PLAN_DAYS[day] ? 'Solo box' : ci.optional ? 'Bonus day' : 'Counts toward Perfect Week';
+  const role = PLAN_DAYS[day] ? 'Counts toward your full week' : ci.optional ? 'Bonus day' : 'Counts toward Perfect Week';
   return `<p style="margin-top:12px"><b>${ci.label}:</b> <span class="mono">${ci.desc.toUpperCase()}</span><br><span class="lbl">${role}</span></p>${lockInHint(day)}${status}`;
 }
 function checkIn(day) {
   const ci = CHECKINS[day];
   finish({ date: dayInWeek(weekKey(todayISO()), day), sets: [] }, { label: ci.label, xp: ci.xp, tags: [...ciTags] });
   ciTags = new Set();
-}
-
-/* ---------- Friday conditioning: intervals that log themselves ---------- */
-const C = { work: 20, rest: 10, total: 12, phase: 'idle', done: 0, step: 0, xp: 0, left: 20, end: 0, int: null, resume: null, lastBeep: -1 };
-const condLive = () => C.phase === 'work' || C.phase === 'rest';
-const condXP = () => XP.session + C.xp;
-const condLabel = () => ({ work: `ROUND ${C.done + 1} · SPRINT`, rest: `ROUND ${C.done + 1} · REST`, paused: 'PAUSED · COMBO RESET', done: 'ALL ROUNDS DONE' })[C.phase] || '';
-function condBody() {
-  const date = dayInWeek(weekKey(todayISO()), 5);
-  const head = `<p style="margin-top:12px"><b>Conditioning:</b> sprint outside or jump rope (a treadmill, bike or rower also works). <span class="mono">${C.total} × :${C.work} ON / :${String(C.rest).padStart(2, '0')} OFF</span><br><span class="lbl">Solo box</span></p>${lockInHint(5)}`;
-  if (C.phase === 'idle') {
-    if (sessionOn(date)) return head + '<p class="lbl">✓ Logged this week</p>';
-    if (date > todayISO()) return head + '<p class="lbl">You can start this on Friday</p>';
-    return head + `<p class="small muted">Each finished round earns XP. Keep going without pausing and your combo climbs to 2.0x.</p><button class="btn lime xl" data-act="cstart">Start conditioning</button>`;
-  }
-  return head + `<div class="cond">
-    <div class="row between"><span class="lbl" id="cLabel">${condLabel()}</span><span class="chip" id="cCombo">${COMBO[C.step].toFixed(1)}x</span></div>
-    <div class="clock ${C.phase === 'work' ? 'work' : 'rest'}" id="cClock">${fmt2(C.left)}</div>
-    <div class="row between mono"><span id="cRounds">${C.done}/${C.total} ROUNDS</span><span id="cXP">+${condXP()} XP</span></div>
-    <div class="row" style="margin-top:12px">${C.phase === 'done' ? '' : `<button class="btn" data-act="${C.phase === 'paused' ? 'cresume' : 'cpause'}">${C.phase === 'paused' ? 'Resume' : 'Pause'}</button>`}
-      <button class="btn orange grow" data-act="cfinish" ${C.done ? '' : 'disabled'}>Finish · loot</button></div></div>`;
-}
-function updCond() {
-  const el = $('#cClock'); if (!el) return;
-  el.textContent = fmt2(C.left); el.className = 'clock ' + (C.phase === 'work' ? 'work' : 'rest');
-  $('#cLabel').textContent = condLabel(); $('#cCombo').textContent = COMBO[C.step].toFixed(1) + 'x';
-  $('#cRounds').textContent = `${C.done}/${C.total} ROUNDS`; $('#cXP').textContent = `+${condXP()} XP`;
-  const f = $('[data-act=cfinish]'); if (f) f.disabled = !C.done;
-}
-function cRun(phase, secs) { C.phase = phase; C.left = secs; C.end = Date.now() + secs * 1000; C.lastBeep = -1; }
-function cStart() {
-  Object.assign(C, { done: 0, step: 0, xp: 0 }); cRun('work', C.work);
-  clearInterval(C.int); C.int = setInterval(cTick, 200); beep(880); planDay = 5; render();
-}
-function cTick() {
-  if (!condLive()) return;
-  C.left = Math.max(0, Math.ceil((C.end - Date.now()) / 1000));
-  if (C.left > 0) { if (C.left <= 3 && C.lastBeep !== C.left) { C.lastBeep = C.left; beep(660, .06); } return updCond(); }
-  if (C.phase === 'work') {                                       // a round is finished: bank it at the current combo
-    C.xp += Math.round(XP.set * COMBO[C.step]); C.done++;
-    C.step = Math.min(C.step + 1, COMBO.length - 1);
-    beep(440, .3); buzz([200]);
-    if (C.done >= C.total) { C.phase = 'done'; clearInterval(C.int); beep(1046, .3); return render(); }
-    cRun('rest', C.rest);
-  } else { cRun('work', C.work); beep(880); buzz([80, 60, 80]); }
-  updCond(); renderRest();
-}
-function cPause() { C.resume = C.phase; C.phase = 'paused'; C.step = 0; render(); }
-function cResume() { cRun(C.resume || 'work', C.left || C.work); render(); }
-function cFinish() {
-  clearInterval(C.int);
-  const meta = { label: 'Conditioning', xp: condXP(), rounds: C.done, comboBonus: C.xp - C.done * XP.set };
-  Object.assign(C, { phase: 'idle', done: 0, step: 0, xp: 0, left: C.work });
-  finish({ date: dayInWeek(weekKey(todayISO()), 5), sets: [] }, meta);
 }
 
 // While a workout is open: the whole routine with done / now / to-go, and no weekly-plan chips.
@@ -1234,7 +1268,7 @@ function planCard() {
   const today = new Date().getDay(), day = planDay ?? today;
   return `<section class="mod" id="planCard"><div class="mod-h"><h2>${DAY_NAMES[day]}${day === today ? ' · today' : ''}</h2><span class="lbl">Weekly plan</span></div>
     <div class="chips">${WEEK_DAYS.map(d => `<button type="button" class="${d === day ? 'on' : ''} ${PLAN_DAYS[d] ? '' : CHECKINS[d]?.optional ? 'opt' : 'team'} ${sessionOn(dayInWeek(weekKey(todayISO()), d)) ? 'done' : ''}" data-act="planday" data-day="${d}" aria-label="${DAY_NAMES[d]}${sessionOn(dayInWeek(weekKey(todayISO()), d)) ? ', logged' : ''}">${SHORT[d].slice(0, 2)}</button>`).join('')}</div>
-    <p class="lbl legend">Solid = solo boxes · dashed = boxing class · dotted = optional</p>
+    <p class="lbl legend">Solid = your workouts · Dashed = boxing class · Dotted = optional</p>
     ${day === today && sessionOn(todayISO()) && !S.current
       ? `<details class="plan-fold" id="planDetails" ${planOpen ? 'open' : ''}><summary>Today’s routine${LIFTS[day] ? ` · ${LIFTS[day].length} moves` : ''}</summary>${planBody(day)}</details>`
       : planBody(day)}</section>`;
@@ -1288,7 +1322,7 @@ function bountiesSide() {
   } else body = '<p class="small muted">No bounty today. Rest counts as training.</p>';
   const ticks = Object.entries(PLAN_DAYS).map(([d, name]) => { const ok = sessionOn(dayInWeek(wk, +d)); return `<span class="tick ${ok ? 'done' : ''}">${ok ? '✓ ' : ''}${name.toUpperCase()}</span>`; }).join('');
   const pCount = PERFECT_DAYS.filter(d => sessionOn(dayInWeek(wk, d))).length, perfectDone = S.perfectWeeks.includes(wk);
-  const waiting = S.bonuses.filter(b => !b.claimed).map(b => `<div class="prize">${bonusHTML(b)}<br><button class="btn sm lime" data-act="claim" data-week="${b.week}" style="margin-top:8px">Claimed it</button></div>`).join('');
+  const waiting = S.bonuses.filter(b => !b.claimed).map(b => `<div class="prize">${bonusHTML(b)}<br><button class="btn sm lime" data-act="claim" data-week="${b.week}" style="margin-top:8px">I picked my treat</button></div>`).join('');
   return `<section class="mod"><div class="mod-h tight"><h3>Daily bounties</h3><span class="chip ghost">${DAY_NAMES[today].slice(0, 3).toUpperCase()}</span></div>
     <p class="small muted mod-sub">Today’s moves to check off, plus your week’s streak and Perfect Week.</p>
     ${body}
@@ -1343,7 +1377,7 @@ function tTick() {
 let restBeeped = false, lastStep = 0;
 function renderRest() {
   const rb = $('#restbar'), pill = $('#comboPill'), st = comboState();
-  const step = condLive() ? C.step : st.step;
+  const step = st.step;
   pill.textContent = comboText(step);
   pill.className = 'combo' + (step === 3 ? ' fire' : step > 0 ? ' hot' : '');
   if (!S.current) { rb.hidden = true; return; }                       // shown on every tab while a session is open
@@ -1367,9 +1401,23 @@ function renderRest() {
 setInterval(() => {
   if (!S.current) return;
   const st = comboState();
-  if (st.left === 0 && !restBeeped && !S.current.hold) { restBeeped = true; beep(990, .12); setTimeout(() => beep(1320, .18), 140); buzz([120]); }
+  // Fires on the first check after rest ends, even if a check was missed (phone busy or tab throttled).
+  if (st.left != null && st.left <= 0 && st.alive && !restBeeped && !S.current.hold) {
+    restBeeped = true; beep(990, .12); setTimeout(() => beep(1320, .18), 140); buzz([120]);
+    const rb = $('#restbar'); rb.classList.remove('bell'); void rb.offsetWidth; rb.classList.add('bell');
+  }
   if (document.activeElement?.id !== 'restSel') renderRest();
 }, 500);
+
+// Keep the screen on while a workout is open, and catch up the moment you come back to the app.
+let wakeLock = null;
+async function syncWakeLock() {
+  const want = !!S.current && document.visibilityState === 'visible';
+  if (want && !wakeLock && navigator.wakeLock) {
+    try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } catch (e) {}
+  } else if (!want && wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => { syncWakeLock(); if (document.visibilityState === 'visible' && S.current) renderRest(); });
 
 /* ---------- Quests ---------- */
 function viewQuests() {
@@ -1456,10 +1504,11 @@ function viewHistory() {
     const top = x.sets.filter(s => +s.w > 0).sort((a, b) => score(b) - score(a))[0];
     return `<div class="tcard ${x.prs ? 'pr' : ''}"><div class="head"><span>${prettyDate(x.date).toUpperCase()}</span><span>+${x.xp} XP</span></div>
       <div class="body">
-        ${x.label ? `<div class="top">${esc(x.label)}</div><div class="lbl">${x.alt ? 'Alternative workout' : x.rounds != null ? `${x.rounds} rounds` : (x.tags || []).join(' · ') || 'Logged'}</div>` : `
+        ${x.label ? `<div class="top">${esc(x.label)}</div><div class="lbl">${x.alt ? 'Alternative workout' : x.rounds != null ? `${x.rounds} rounds` : esc((x.tags || []).join(' · ')) || 'Logged'}</div>` : `
         <div><div class="lbl">Volume</div><div class="big">${Math.round(vol(x)).toLocaleString()}<span class="lbl"> ${S.unit}</span></div></div>
         <div><div class="lbl">Top lift</div><div class="top">${top ? `${esc(top.ex)} <span class="mono">${top.w}×${top.r}</span>` : 'Bodyweight'}</div></div>
         <div class="row lbl"><span>${x.sets.length} sets</span>${x.prs ? `<span class="chip orange">${x.prs} PR</span>` : ''}</div>`}
+        ${x.loot ? `<div class="lootline"><span class="lbl">Loot${x.lootTier && x.lootTier !== 'common' ? ` · ${x.lootTier}` : ''}</span><span>${esc(x.loot)}</span></div>` : ''}
       </div></div>`;
   }).join('');
   const names = new Map(); S.sessions.forEach(x => x.sets.forEach(s => names.set(norm(s.ex), s.ex)));
@@ -1477,6 +1526,8 @@ function viewHistory() {
         <section class="mod"><div class="mod-h"><h3>Backup</h3></div><p class="small muted">Your progress is stored only in this browser. ${backupStatus()} ${driveOn() ? `Drive folder: ${esc(S.drive.folderName)}${S.drive.lastOk ? `, saved ${prettyDate(S.drive.lastOk)}` : ''}. It saves when you finish a workout.` : driveReady() ? 'Connect Google Drive to save backups to an Iron Quest folder in your Drive.' : 'Back up weekly to iCloud Drive or Google Drive.'}</p>
           <div class="row" style="flex-wrap:wrap">${driveReady() && !driveOn() ? '<button class="btn lime" data-act="driveconnect">Connect Google Drive</button>' : ''}<button class="btn ${driveReady() && !driveOn() ? '' : 'lime'}" data-act="backup">Back up now</button>${driveOn() ? '<button class="btn" data-act="backupfile">Save a file copy</button>' : ''}<button class="btn" data-act="import">Import</button><button class="btn" data-act="reset">Reset</button></div>
           ${driveOn() ? '<div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-act="drivedisconnect">Disconnect Drive</button></div>' : ''}
+          ${hasKey(BEFORE_IMPORT_KEY) ? '<div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-act="undoimport">Undo last import</button></div>' : ''}
+          ${hasKey(UNREADABLE_KEY) ? '<div class="note small">Some saved progress couldn’t be read and was kept aside. <button class="ghostlink" data-act="unreadable">Download it</button> and send it to Claude to recover.</div>' : ''}
           <input type="file" id="importFile" accept="application/json" hidden></section>
       </div></div>`;
 }
@@ -1514,9 +1565,10 @@ function finish(c = S.current, meta = {}) {
   S.lootOpened++;
   let lootText = loot.text;
   if (loot.perk === 'shield') {
-    if (S.armor < 1) { S.armor = 1; lootText = 'Streak Shield: you now hold 1 Streak Armor'; }
-    else { S.xp += XP.shield; lootText = `Streak Shield: armor already full, so +${XP.shield} XP`; }
+    if (S.armor < 1) { S.armor = 1; lootText = 'Armor Drop: you now hold 1 Streak Armor'; }
+    else { S.xp += XP.shield; lootText = `Armor Drop: you already hold Streak Armor, so +${XP.shield} XP`; }
   } else if (loot.perk) S.perks.push({ type: loot.perk, on: todayISO() });
+  const rec = S.sessions[S.sessions.length - 1]; rec.loot = lootText; rec.lootTier = loot.tier;   // kept, so closing early never loses it
   const fresh = checkAch();
   save(); render();
   const total = xp + (bonus ? XP.lockIn : 0) + (perfect ? XP.perfect : 0) + fresh.length * XP.achievement;
@@ -1542,7 +1594,7 @@ function finish(c = S.current, meta = {}) {
     ${levelUps()}
     ${perfect ? `<div class="note gold"><b>PERFECT WEEK!</b> Every day Mon–Sat. +${XP.perfect} XP</div>` : ''}
     ${bonus ? `<div class="note lime"><b>FULL WEEK LOCKED IN</b> +${XP.lockIn} XP${bonus.armor ? ' · <b>Streak Armor earned</b>' : ''}</div>
-      <div class="chest" id="chest">${CHEST_SVG}<span class="hint">Tap to unlock your treat</span><div class="in">${chestHTML(bonus)}</div></div>` : ''}
+      <div class="chest" id="chest">${CHEST_SVG}<span class="hint">Tap to pick a treat</span><div class="in">${chestHTML(bonus)}</div></div>` : ''}
     <div class="loot" id="lootCard"><div class="inner"><div class="face front">Tap to open your loot</div><div class="face back ${loot.tier} ${loot.perk ? 'perk' : ''}"><div><span class="tier">${loot.perk ? 'PERK · ' : ''}${TIER_LABEL[loot.tier]}</span>${esc(lootText)}</div></div></div></div>
     <button class="btn" data-act="copysummary" style="width:100%;margin-bottom:10px">Copy summary</button>
     <button class="btn ink xl" data-act="closemodal">Nice</button>`;
@@ -1557,7 +1609,7 @@ const TIER_LABEL = { common: 'Common', uncommon: '✦ Uncommon', rare: '★ Rare
 const PERKS = {
   surge:  { name: 'XP Surge',       desc: `+${XP.surge} bonus XP on your next session`, short: 'next session', tier: 'uncommon' },
   grace:  { name: 'Extended Grace', desc: `+${EXTRA_GRACE}s combo grace on your next lifting session`, short: 'next lift', tier: 'uncommon' },
-  shield: { name: 'Streak Shield',  desc: `1 Streak Armor, or +${XP.shield} XP if you already hold one`, short: '', tier: 'rare' },
+  shield: { name: 'Armor Drop',     desc: `1 Streak Armor, or +${XP.shield} XP if you already hold one`, short: '', tier: 'rare' },
 };
 const PERK_SHARE = { uncommon: 0.5, rare: 1 / 3 };   // chance a draw from that tier is a perk instead of a treat
 function drawLoot() {
@@ -1579,11 +1631,13 @@ function logSet() {
   if (!ex) { toast('Pick an exercise'); $('#ex').focus(); return; }
   if (!(r > 0)) { toast('Add your reps'); $('#r').focus(); return; }
   const st = comboState();
-  const step = c.lastAt && st.alive ? Math.min((c.combo || 0) + 1, COMBO.length - 1) : 0;
+  const onBell = c.hold || st.left <= EARLY_OK;
+  const step = c.lastAt && st.alive ? (onBell ? Math.min((c.combo || 0) + 1, COMBO.length - 1) : (c.combo || 0)) : 0;
   const wasPR = sessionPRs(c).size;
   c.sets.push({ ex, w, r, combo: COMBO[step], ...(g && { step: g.idx }), ...(g?.each && { each: true }), ...(g?.from && { for: g.from }) });
   c.combo = step; c.lastAt = Date.now(); restBeeped = false;
   if (g) { c.done.push(g.idx); c.cur = nextUndone(c, g.idx); c.hold = !g.last; }   // rest only after the last move of a round
+  c.heavy = !!(g && g.last && heavyGroup(c.day, g.group));
   save(); newRow = c.sets.length - 1;
   const before = { ex, w: $('#w').value, r };
   render();
@@ -1617,17 +1671,13 @@ document.addEventListener('click', e => {
     S.current = { date, sets: [], combo: 0, lastAt: null, grace: g > -1 ? EXTRA_GRACE : 0, ...(LIFTS[day] && { day, done: [], cur: 0, free: false, hold: false }) };
     if (LIFTS[day]) planDay = day;
     if (g > -1) { S.perks.splice(g, 1); toast(`Extended Grace on: +${EXTRA_GRACE}s combo window`); }
-    else if (date !== todayISO()) toast(`Make-up: counts for ${DAY_NAMES[parseISO(date).getDay()]}`);
+    else if (date !== todayISO()) toast(`${date > todayISO() ? 'Done early' : 'Make-up'}: counts for ${DAY_NAMES[parseISO(date).getDay()]}`);
     save(); render();
     if (date !== todayISO()) { const gd = $('#guide'); gd ? gd.scrollIntoView({ block: 'start' }) : window.scrollTo(0, 0); }
   }
   else if (act === 'checkin') checkIn(+a.dataset.day);
   else if (act === 'altlog') { if (confirmLite(a, 'Tap again')) altCheckIn(+a.dataset.day, a.dataset.kind); }
   else if (act === 'citag') { const t = a.dataset.tag; ciTags.has(t) ? ciTags.delete(t) : ciTags.add(t); render(); }
-  else if (act === 'cstart') cStart();
-  else if (act === 'cpause') cPause();
-  else if (act === 'cresume') cResume();
-  else if (act === 'cfinish') cFinish();
   else if (act === 'armor') { if (S.armor > 0) { S.armor = 0; S.armoredWeeks.push(a.dataset.week); save(); render(); toast('Streak protected'); } }
   else if (act === 'armorskip') { S.armorSkipped.push(a.dataset.week); save(); render(); }
   else if (act === 'editboss') { editBoss = a.dataset.id; render(); $('#bossForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -1639,7 +1689,7 @@ document.addEventListener('click', e => {
     f.value = a.dataset.f === 'r' ? Math.max(1, Math.round(v)) : (v || '');
     if (a.dataset.f === 'w') updViz();
   }
-  else if (act === 'delset') { if (confirmLite(a, '×?')) delSet(+a.dataset.i); }
+  else if (act === 'delset') { if (confirmLite(a, 'Delete?')) delSet(+a.dataset.i); }
   else if (act === 'copysummary') {
     const done = () => { a.textContent = 'Copied ✓'; setTimeout(() => { if (a.isConnected) a.textContent = 'Copy summary'; }, 1800); };
     const fallback = () => { const t = document.createElement('textarea'); t.value = lastSummary; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Couldn’t copy'); } t.remove(); };
@@ -1649,7 +1699,7 @@ document.addEventListener('click', e => {
   else if (act === 'rest30') {
     const c = S.current, st = comboState(); if (!c?.lastAt) return;
     if (!st.alive) return toast('Rest is already over');
-    c.lastAt = st.left > 0 ? c.lastAt + 30000 : Date.now() - S.restSec * 1000 + 30000;   // a one-off 30s; your saved rest length stays the same
+    c.lastAt = st.left > 0 ? c.lastAt + 30000 : Date.now() - restLen(c) * 1000 + 30000;   // a one-off 30s; your saved rest length stays the same
     restBeeped = false; save(); renderRest(); toast('+30s rest');
   }
   else if (act === 'swap') {
@@ -1672,7 +1722,7 @@ document.addEventListener('click', e => {
   else if (act === 'skip') {
     const c = S.current, g = stepOf(c); if (!g) return;
     c.done.push(g.idx); c.cur = nextUndone(c, g.idx);
-    if (g.last && c.hold) { c.hold = false; c.lastAt = Date.now(); restBeeped = false; }   // skipping the last move of a round starts the rest
+    if (g.last && c.hold) { c.hold = false; c.lastAt = Date.now(); c.heavy = heavyGroup(c.day, g.group); restBeeped = false; }   // skipping the last move of a round starts the rest
     save(); render();
   }
   else if (act === 'showall') { showAll = !showAll; render(); }
@@ -1689,8 +1739,8 @@ document.addEventListener('click', e => {
   else if (act === 'pick') pickMove(a.dataset.ex, a.dataset.rx);
   else if (act === 'tstart') tStart();
   else if (act === 'tstop') tStop();
-  else if (act === 'delboss') { if (confirmLite(a, '?')) { S.bosses = S.bosses.filter(b => b.id !== a.dataset.id); save(); render(); } }
-  else if (act === 'delskill') { if (confirmLite(a, '?')) { const k = S.skills.find(k => k.id === a.dataset.id); if (k?.done) S.xp = Math.max(0, S.xp - XP.skill); S.skills = S.skills.filter(k => k.id !== a.dataset.id); save(); render(); } }
+  else if (act === 'delboss') { if (confirmLite(a, 'Delete?')) { S.bosses = S.bosses.filter(b => b.id !== a.dataset.id); save(); render(); } }
+  else if (act === 'delskill') { if (confirmLite(a, 'Delete?')) { const k = S.skills.find(k => k.id === a.dataset.id); if (k?.done) S.xp = Math.max(0, S.xp - XP.skill); S.skills = S.skills.filter(k => k.id !== a.dataset.id); save(); render(); } }
   else if (act === 'skill') {
     const k = S.skills.find(k => k.id === a.dataset.id); if (!k) return;
     k.done = a.checked; S.xp = Math.max(0, S.xp + (k.done ? XP.skill : -XP.skill));
@@ -1702,6 +1752,9 @@ document.addEventListener('click', e => {
   else if (act === 'driveconnect') driveConnect();
   else if (act === 'drivedisconnect') { S.drive = null; gToken = null; save(); render(); toast('Drive disconnected'); }
   else if (act === 'import') $('#importFile').click();
+  else if (act === 'doimport') doImport();
+  else if (act === 'undoimport') { if (confirmLite(a, 'Tap again to undo')) undoImport(); }
+  else if (act === 'unreadable') downloadUnreadable();
   else if (act === 'reset') { if (confirmLite(a, 'Tap again to erase')) { S = { ...DEFAULTS(), restSec: 90, levelSeen: 1 }; shownXP = null; save(); render(); toast('Fresh start'); } }
 });
 
@@ -1709,9 +1762,14 @@ document.addEventListener('click', e => {
 function confirmLite(el, msg) {
   if (el.dataset.armed) return true;
   el.dataset.armed = '1'; const old = el.textContent; el.textContent = msg; el.classList.add('armed');
-  setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.textContent = old; el.classList.remove('armed'); } }, 2500);
+  setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.textContent = old; el.classList.remove('armed'); } }, 4000);
   return false;
 }
+
+// Elements that act as buttons but aren't <button> (the rest bar's time) work from the keyboard too.
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[role=button][data-act]')) { e.preventDefault(); e.target.click(); }
+});
 
 document.addEventListener('toggle', e => { if (e.target.id === 'planDetails') planOpen = e.target.open; }, true);
 
@@ -1740,10 +1798,56 @@ document.addEventListener('change', e => {
   else if (el.id === 'tWork') { T.work = +el.value; updTimer(); }
   else if (el.id === 'tRest') { T.rest = +el.value; }
   else if (el.id === 'importFile' && el.files[0]) {
-    el.files[0].text().then(txt => { S = { ...DEFAULTS(), ...JSON.parse(txt), drive: S.drive }; LIST_KEYS.forEach(k => { S[k] = DEFAULTS()[k]; }); if (!S.restSec) S.restSec = 90; if (S.levelSeen == null) S.levelSeen = level(S.xp); shownXP = null; save(); render(); toast('Backup restored'); })
-      .catch(() => toast('That file didn’t look like a backup'));
+    const file = el.files[0]; el.value = '';                          // so picking the same file again still fires
+    file.text().then(txt => {
+      const data = JSON.parse(txt);
+      if (!looksLikeBackup(data)) throw new Error('not a backup');
+      pendingImport = sanitize(data);
+      confirmImport(pendingImport, file.name);
+    }).catch(() => toast('That file isn’t an Iron Quest backup. Nothing changed'));
   }
 });
+
+// Import: show what the file holds and ask before replacing anything. The progress it replaces is kept.
+let pendingImport = null;
+function confirmImport(b, name) {
+  const last = b.sessions.map(x => x.date).sort().pop();
+  const m = $('#modal');
+  m.innerHTML = `<div class="lbl">Import a backup</div><h2 style="margin-top:4px">Replace your progress?</h2>
+    <p class="small muted">${esc(name)}</p>
+    <div class="note"><b>In this file:</b> level ${level(b.xp)}, ${b.sessions.length} session${b.sessions.length === 1 ? '' : 's'}${last ? `, last on ${prettyDate(last)}` : ''}.<br>
+    <b>On this phone now:</b> level ${level(S.xp)}, ${S.sessions.length} session${S.sessions.length === 1 ? '' : 's'}.</div>
+    <p class="small">Your current progress is kept aside, so you can undo this from History.</p>
+    <button class="btn lime xl wrap" data-act="doimport" style="margin-top:6px">Replace my progress</button>
+    <button class="btn" data-act="closemodal" style="width:100%;margin-top:10px">Cancel</button>`;
+  m.showModal();
+}
+function doImport() {
+  if (!pendingImport) return;
+  try { localStorage.setItem(BEFORE_IMPORT_KEY, JSON.stringify(S)); } catch (e) {}
+  const drive = S.drive;
+  S = { ...pendingImport, drive };
+  if (S.levelSeen == null) S.levelSeen = level(S.xp);
+  pendingImport = null; shownXP = null; save(); $('#modal').close(); render(); toast('Backup restored');
+}
+function undoImport() {
+  let prev = null;
+  try { prev = JSON.parse(localStorage.getItem(BEFORE_IMPORT_KEY)); } catch (e) {}
+  if (!looksLikeBackup(prev)) return toast('Nothing to undo');
+  const drive = S.drive;
+  S = { ...sanitize(prev), drive };
+  try { localStorage.removeItem(BEFORE_IMPORT_KEY); } catch (e) {}
+  shownXP = null; save(); render(); toast('Back to what you had before the import');
+}
+// Saved data that couldn't be read is kept as text; this downloads it so nothing is lost.
+function downloadUnreadable() {
+  let raw = null; try { raw = localStorage.getItem(UNREADABLE_KEY); } catch (e) {}
+  if (!raw) return toast('Nothing kept aside');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([raw], { type: 'text/plain' })); link.download = `iron-quest-unreadable-${todayISO()}.txt`; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+const hasKey = k => { try { return !!localStorage.getItem(k); } catch (e) { return false; } };
 
 // Give the long loop something to chase on day one. Runs once; everything stays editable.
 function seedStarters() {
@@ -1755,8 +1859,11 @@ function seedStarters() {
   if (!S.skills.some(k => !k.done)) ['Strict pull-up', '20 strict push-ups', '60-second hollow hold'].forEach(name => S.skills.push({ id: uid(), name, done: false, starter: true }));
   S.starterSeeded = true; save();
 }
+S = load();
+if (S.levelSeen == null) S.levelSeen = Math.floor(S.xp / OLD_XP_PER_LEVEL) + 1;   // the level the old curve last showed
 seedStarters();
 render();
+if (loadProblem) toast('Saved progress couldn’t be read. It’s kept aside: see History');
 // Celebrate levels reached under the new, faster early curve.
 (function () {
   const ups = levelUps(); if (!ups) return;
