@@ -326,7 +326,8 @@ dialog::backdrop{background:#121212B3}
 body.inworkout nav.tabs{display:none}
 body.inworkout .restbar{bottom:0;padding-bottom:var(--safe-b)}
 body.inworkout main{padding-bottom:calc(110px + var(--safe-b))}
-body.inworkout .toast{bottom:calc(84px + var(--safe-b))}
+body.inworkout .toast{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0;border:0}
+.restbar .t.flash{color:var(--lime);white-space:normal;font-size:15px;line-height:1.15;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .restbar.bell{animation:bell 1.4s steps(2,jump-none) 2}
 @keyframes bell{0%,100%{background:var(--ink)}50%{background:var(--lime)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -936,7 +937,12 @@ let lastSummary = '';                                 // plain-text recap of the
 let planOpen = false;                                 // whether today's routine is expanded after the workout
 let showAll = false;                                                  // focus mode: hide quests, bounties & timer mid-workout
 let tab = 'train', planDay = null, keepDraft = false, newRow = -1, shownXP = null;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2400); }
+let flash = null;                                                     // mid-workout messages show inside the rest bar, never over Log set
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h);
+  if (S && S.current) { flash = { msg, until: Date.now() + 2400 }; renderRest(); toast.h = setTimeout(() => { t.classList.remove('show'); renderRest(); }, 2450); }
+  else toast.h = setTimeout(() => t.classList.remove('show'), 2400);
+}
 const fmt = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 const fmt2 = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 const bar = (pct, cls = '') => `<div class="bar ${cls}"><i style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"></i></div>`;
@@ -1417,7 +1423,7 @@ function renderRest() {
   if (!S.current) { rb.hidden = true; return; }                       // shown on every tab while a session is open
   rb.hidden = false;
   let t, cls;
-  if (S.current.hold && stepOf(S.current)) { t = `NEXT ${stepOf(S.current).code} · NO REST`; cls = 'go'; }
+  if (S.current.hold && stepOf(S.current)) { t = `NO REST: ${stepOf(S.current).code}`; cls = 'go'; }
   else if (st.left == null) { t = 'READY'; cls = 'over'; }
   else if (st.left > 0) { t = `REST ${fmt2(st.left)}`; cls = ''; }
   else if (st.alive) { t = `GO! COMBO ${fmt2(st.grace + st.left)}`; cls = 'go'; }
@@ -1426,6 +1432,7 @@ function renderRest() {
     const opts = [60, 90, 120, 180].map(v => `<option value="${v}">${v}S</option>`).join('');
     rb.innerHTML = `<div class="in"><span class="t" id="restT" data-act="gotoguide" role="button" tabindex="0" title="Back to your workout"></span><span class="row"><button type="button" class="btn" id="rest30" data-act="rest30">+30s</button><select id="restSel" aria-label="Rest length">${opts}</select><span class="m" id="restM"></span></span></div>`;
   }
+  if (flash && Date.now() < flash.until) { t = flash.msg; cls = 'flash'; } else flash = null;
   const tEl = $('#restT'); tEl.textContent = t; tEl.className = 't ' + cls;
   const sel = $('#restSel'); if (document.activeElement !== sel && +sel.value !== S.restSec) sel.value = S.restSec;
   $('#rest30').disabled = !S.current.lastAt;
