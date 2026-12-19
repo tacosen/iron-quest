@@ -177,6 +177,9 @@ button.move{cursor:pointer} button.move:hover{background:#CCFF0055}
 .altcap{margin:14px 0 6px}
 .altrow{display:flex;gap:10px}
 .altrow .btn{flex:1;min-width:0}
+.row.pair{align-items:stretch}
+.row.pair .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;padding-left:10px;padding-right:10px}
+.row.pair .btn:last-child{flex-grow:1.5}
 .side{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted);margin-left:6px;vertical-align:2px;letter-spacing:.04em}
 .gtarget .last{display:block;margin-top:4px;color:var(--muted);font-size:12px}
 .restbar .t{cursor:pointer}
@@ -1065,8 +1068,8 @@ function guideCard(c) {
   const ends = `<div class="row" style="margin-top:12px"><button class="btn" data-act="cancel">Discard</button><button class="btn orange grow" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish · loot</button></div>`;
   if (!st) return `<section class="mod lime" id="guide"><div class="mod-h"><h2>Workout complete</h2><span class="chip">+${previewXP(c)} XP</span></div>
     ${makeupTag(c)}<p><b>Every move is done. Nice work.</b></p>
-    <button class="btn ink xl" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot</button>
-    <div class="row" style="margin-top:12px"><button class="btn" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo last</button><button class="btn" data-act="free">Add another exercise</button></div>${logged}</section>`;
+    <button class="btn ink xl wrap" data-act="finish" ${c.sets.length ? '' : 'disabled'}>Finish & open loot</button>
+    <div class="row pair" style="margin-top:12px"><button class="btn" data-act="undo" ${c.sets.length ? '' : 'disabled'}>Undo last</button><button class="btn" data-act="free">Add another exercise</button></div>${logged}</section>`;
   const done = new Set(c.done), round = steps.filter(x => x.group === st.group && x.round === st.round);
   const pills = round.map(x => `<span class="pill ${x.idx === st.idx ? 'on' : done.has(x.idx) ? 'done' : ''}">${x.code}</span>`).join('<span class="arrow">→</span>');
   const nxt = swapped(c, steps[nextUndone(c, st.idx)]);
