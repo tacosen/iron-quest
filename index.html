@@ -33,6 +33,7 @@ p{margin:6px 0}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700}
 .lbl{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .dark .lbl{color:#9C9C94}
+.lbl.say,.armor.say{font-family:inherit;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none}
 .muted{color:var(--muted)} .dark .muted{color:#B4B4AC}
 .small{font-size:15px}
 .row{display:flex;gap:10px;align-items:center}
@@ -50,6 +51,13 @@ header.top{position:sticky;top:0;z-index:8;background:var(--bg);border-bottom:va
 @media (max-width:420px){.combo{font-size:11px;padding:4px 7px}}
 .combo.hot{background:var(--lime);animation:pulse 1.1s var(--spring) infinite}
 .combo.fire{background:var(--orange);color:var(--ink);animation:pulse .7s var(--spring) infinite}
+/* header: full outside a workout; one compact row during one. Combo only shows mid-workout. */
+.lvlmini{display:none;font-size:13px;margin-right:auto;white-space:nowrap}
+body:not(.inworkout) .combo{display:none}
+body.inworkout .topbar{padding:6px 14px}
+body.inworkout .wordmark{font-size:0;gap:0}
+body.inworkout .lvlmini{display:block}
+body.inworkout .xpbar{display:none}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .xpbar{position:relative;height:24px;border-top:var(--b);background:var(--paper)}
 .xpbar i{position:absolute;left:0;top:0;bottom:0;background:var(--lime);border-right:var(--b);transition:width .8s var(--spring)}
@@ -74,6 +82,7 @@ main{max-width:1080px;margin:0 auto;padding:18px 14px calc(170px + var(--safe-b)
 .ghead h2{font-size:24px}
 .ghead p{margin:2px 0 0}
 .gnum{font-family:var(--mono);font-weight:800;font-size:18px;background:var(--ink);color:var(--lime);padding:6px 9px;line-height:1;flex:none}
+@media (max-width:520px){.ghead{display:none}}                  /* phones: card titles lead */
 .grid2{display:grid;gap:18px;grid-template-columns:1fr}
 @media (min-width:760px){.grid2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
 .solo{max-width:560px}
@@ -104,7 +113,7 @@ input:focus,select:focus{outline:3px solid var(--lime);outline-offset:0}
 .viz svg{height:100%;max-width:100%}
 .steppers{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:14px}
 .stepper .ctrl{display:flex;align-items:stretch;margin-top:4px}
-.tbtn{width:52px;flex:none;min-height:56px;border:var(--b);background:var(--orange);color:var(--ink);font-family:var(--mono);font-weight:800;font-size:26px;box-shadow:var(--sh-s);cursor:pointer;transition:transform .14s var(--spring);border-radius:0;padding:0}
+.tbtn{width:52px;flex:none;min-height:56px;border:var(--b);background:var(--paper);color:var(--ink);font-family:var(--mono);font-weight:800;font-size:26px;box-shadow:var(--sh-s);cursor:pointer;transition:transform .14s var(--spring);border-radius:0;padding:0}
 .stepper input{font-family:var(--mono);font-weight:800;font-size:26px;text-align:center;border-left:0;border-right:0;padding:6px 4px;-moz-appearance:textfield}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stepper .tbtn:first-child{box-shadow:none}
@@ -322,7 +331,7 @@ body.inworkout nav.tabs{display:none}
 body.inworkout .restbar{bottom:0;padding-bottom:var(--safe-b)}
 body.inworkout main{padding-bottom:calc(110px + var(--safe-b))}
 body.inworkout .toast{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0;border:0}
-.restbar .t.flash{color:var(--lime);white-space:normal;font-size:15px;line-height:1.15;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.restbar .t.flash{color:var(--lime);white-space:normal;font-size:14px;line-height:1.1;padding:4px 0;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .restbar.bell{animation:bell 1.4s steps(2,jump-none) 2}
 @keyframes bell{0%,100%{background:var(--ink)}50%{background:var(--lime)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -350,7 +359,7 @@ summary{min-height:44px}
 <header class="top">
   <div class="topbar">
     <div class="wordmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M8 12h8M4 8v8M7 6v12M17 6v12M20 8v8"/></svg>IRON QUEST</div>
-    <div class="combo" id="comboPill">COMBO 1.0x XP</div>
+    <span class="lvlmini mono" id="lvlMini"></span><div class="combo" id="comboPill">COMBO ○○○</div>
   </div>
   <div class="xpbar" id="xpbar"><i style="width:0"></i><div class="in"><span id="lvlLabel">LV 1</span><span><span class="xproll" id="xpNum">0</span> / <span id="xpCost">450</span> XP</span></div></div>
 </header>
@@ -678,8 +687,8 @@ function armorOffer() {
 }
 function armorStatus() {
   const offer = armorOffer(), wk = weekKey(todayISO());
-  let h = `<div class="armor ${S.armor ? 'on' : ''}">${ICON.shield(S.armor > 0)}<span>${S.armor ? 'Streak Armor ready' : `No armor · earn 1 every ${BIG_EVERY} full weeks`}</span></div>`;
-  if (armored(wk)) h += '<p class="lbl" style="margin:6px 0 0">This week is protected by Streak Armor</p>';
+  let h = `<div class="armor say ${S.armor ? 'on' : ''}">${ICON.shield(S.armor > 0)}<span>${S.armor ? 'Streak Armor ready' : `No armor yet. You earn one every ${BIG_EVERY} full weeks.`}</span></div>`;
+  if (armored(wk)) h += '<p class="lbl say" style="margin:6px 0 0">This week is protected by Streak Armor</p>';
   if (offer) h += `<div class="prize"><b>${offer.week === wk ? 'You missed a day this week.' : 'Last week wasn’t complete.'}</b> Use your Streak Armor to keep ${offer.n % BIG_EVERY} week${offer.n % BIG_EVERY === 1 ? '' : 's'} of progress toward your next prize? Without it you drop back to ${offer.n - offer.n % BIG_EVERY}. You won’t get that week’s treat.
     <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm lime" data-act="armor" data-week="${offer.week}">Use armor</button><button class="btn sm" data-act="armorskip" data-week="${offer.week}">Let it go</button></div></div>`;
   return h;
@@ -707,7 +716,7 @@ function missedDays() {
 const makeupLabel = d => `Do ${DAY_NAMES[d]}’s ${d === 5 ? 'stretch & yoga' : 'workout'}`;
 function catchUp() {
   const m = missedDays(); if (!m.length) return '';
-  return `<div class="catchup"><p class="lbl">Missed earlier this week · still counts for that day</p><div class="row">${m.map(x => LIFTS[x.d]
+  return `<div class="catchup"><p class="lbl say">Missed earlier this week · still counts for that day</p><div class="row">${m.map(x => LIFTS[x.d]
     ? `<button class="btn sm" data-act="start" data-day="${x.d}" data-date="${x.date}">${makeupLabel(x.d)}</button>`
     : `<button class="btn sm" data-act="planday" data-day="${x.d}" data-scroll="1">Log ${DAY_NAMES[x.d]}’s class</button>`).join('')}</div></div>`;
 }
@@ -939,7 +948,7 @@ function lastWeight(ex, setNo) {
 let editBoss = null, editSkill = null;
 let lastSummary = '';                                 // plain-text recap of the session that just finished
 let planOpen = false;                                 // whether today's routine is expanded after the workout
-let showAll = false;                                                  // focus mode: hide quests & timer mid-workout
+let showAll = false, questEdit = false;                                // questEdit: show edit/delete on Quests                                                  // focus mode: hide quests & timer mid-workout
 let tab = 'train', planDay = null, keepDraft = false, newRow = -1, shownXP = null;
 let flash = null;                                                     // mid-workout messages show inside the rest bar, never over Log set
 function toast(msg) {
@@ -974,6 +983,7 @@ function renderHeader() {
   $('#xpbar i').style.width = (p / cost * 100) + '%';
   $('#xpCost').textContent = cost.toLocaleString();
   $('#lvlLabel').textContent = `LV ${L} → ${L + 1}`;
+  $('#lvlMini').textContent = `LV ${L} · ${p.toLocaleString()}/${cost.toLocaleString()} XP`;
   const el = $('#xpNum');
   const from = shownXP == null ? S.xp : shownXP;
   shownXP = S.xp;
@@ -1158,14 +1168,14 @@ function sessionModule() {
       <p class="small">Nice work. Rest up and come back for the next one. <button class="ghostlink" data-act="start">Start another session</button></p>${catchUp()}</section>`;
     }
     if (LIFTS[d]) return `<section class="mod lime">
-      <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">+${XP.session} XP</span></div>
+      <div class="mod-h"><h2>Your move</h2><span class="chip ghost">+${XP.session} XP</span></div>
       <p><b>${DAY_NAMES[d]} · ${d === 5 ? 'stretch & yoga' : 'lifting'} · ${LIFTS[d].length} moves · ${stepsFor(d).length} sets</b></p>
       ${S.sessions.length >= 6 ? '' : `<ol class="steps"><li>Tap <b>Start workout</b></li><li>Do the move on screen. Moves with the same letter (B1, B2, B3) run back to back, then rest</li><li>Tap <b>Log set</b> to move on. Your weight fills in</li></ol>`}
       <button class="btn ink xl" data-act="start" data-day="${d}" style="margin-top:12px">Start workout</button>${catchUp()}</section>`;
     const what = CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
       : 'Nothing planned today.';
     return `<section class="mod lime">
-      <div class="mod-h"><h2>Ready, player one?</h2><span class="chip ghost">${SHORT[d].toUpperCase()}</span></div>
+      <div class="mod-h"><h2>Your move</h2><span class="chip ghost">${SHORT[d].toUpperCase()}</span></div>
       <p><b>${what}</b></p>
       ${CHECKINS[d] ? checkinActions(d, 'ink') : ''}
       <p class="small">Want to lift anyway? <button class="ghostlink" data-act="start" data-day="2">Tuesday’s workout</button> · <button class="ghostlink" data-act="start" data-day="4">Thursday’s workout</button> · <button class="ghostlink" data-act="start">Free-form</button></p>${catchUp()}</section>`;
@@ -1274,10 +1284,10 @@ let ciTags = new Set();
 function checkinActions(day, tone = 'ink') {
   const ci = CHECKINS[day], date = dayInWeek(weekKey(todayISO()), day);
   if (sessionOn(date)) return '<p class="lbl">✓ Logged this week</p>';
-  if (date > todayISO()) return `<p class="lbl">You can log this on ${DAY_NAMES[day]}</p>`;
+  if (date > todayISO()) return `<p class="lbl say">You can log this on ${DAY_NAMES[day]}</p>`;
   let h = `${ci.extras ? `<div class="tags">${ci.extras.map(x => `<button type="button" class="tag ${ciTags.has(x) ? 'on' : ''}" data-act="citag" data-tag="${esc(x)}">${ciTags.has(x) ? '✓ ' : ''}${esc(x)}</button>`).join('')}</div>` : ''}
     <button class="btn ${tone} xl wrap" data-act="checkin" data-day="${day}">Log ${ci.label} · +${ci.xp} XP</button>`;
-  if (ci.alt) h += `<p class="lbl altcap">Missed the gym? Log instead · +${ci.alt.xp} XP</p>
+  if (ci.alt) h += `<p class="lbl say altcap">Missed the gym? Log instead · +${ci.alt.xp} XP</p>
     <div class="altrow">${ALT_PRESETS.map(x => `<button type="button" class="btn" data-act="altlog" data-day="${day}" data-kind="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   return h;
 }
@@ -1289,11 +1299,11 @@ function altCheckIn(day, kind) {
 function checkinBody(day) {
   const ci = CHECKINS[day], date = dayInWeek(weekKey(todayISO()), day), today = new Date().getDay();
   const status = sessionOn(date) ? '<p class="lbl">✓ Logged this week</p>'
-    : date > todayISO() ? `<p class="lbl">You can log this on ${DAY_NAMES[day]}</p>`
-    : day === today && !S.current ? '<p class="lbl">Log it in the card above</p>'
-    : `<p class="lbl">Not logged yet. Did it? Log it here</p>${checkinActions(day, 'ink')}`;   // earlier this week: allow a late log
+    : date > todayISO() ? `<p class="lbl say">You can log this on ${DAY_NAMES[day]}</p>`
+    : day === today && !S.current ? '<p class="lbl say">Log it in the card above</p>'
+    : `<p class="lbl say">Not logged yet. Did it? Log it here</p>${checkinActions(day, 'ink')}`;   // earlier this week: allow a late log
   const role = PLAN_DAYS[day] ? 'Counts toward your full week' : ci.optional ? 'Bonus day' : 'Counts toward Perfect Week';
-  return `<p style="margin-top:12px"><b>${ci.label}:</b> <span class="mono">${ci.desc.toUpperCase()}</span><br><span class="lbl">${role}</span></p>${lockInHint(day)}${status}`;
+  return `<p style="margin-top:12px"><b>${ci.label}:</b> <span class="mono">${ci.desc.toUpperCase()}</span><br><span class="lbl say">${role}</span></p>${lockInHint(day)}${status}`;
 }
 function checkIn(day) {
   const ci = CHECKINS[day];
@@ -1313,7 +1323,7 @@ function planCard() {
   const today = new Date().getDay(), day = planDay ?? today;
   return `<section class="mod" id="planCard"><div class="mod-h"><h2>${DAY_NAMES[day]}${day === today ? ' · today' : ''}</h2><span class="lbl">Weekly plan</span></div>
     <div class="chips">${WEEK_DAYS.map(d => `<button type="button" class="${d === day ? 'on' : ''} ${PLAN_DAYS[d] ? '' : CHECKINS[d]?.optional ? 'opt' : 'team'} ${sessionOn(dayInWeek(weekKey(todayISO()), d)) ? 'done' : ''}" data-act="planday" data-day="${d}" aria-label="${DAY_NAMES[d]}${sessionOn(dayInWeek(weekKey(todayISO()), d)) ? ', logged' : ''}">${SHORT[d].slice(0, 2)}</button>`).join('')}</div>
-    <p class="lbl legend">Solid = your workouts · Dashed = boxing class · Dotted = optional</p>
+    <p class="lbl say legend">Solid = your workouts · Dashed = boxing class · Dotted = optional</p>
     ${day === today && sessionOn(todayISO()) && !S.current
       ? `<details class="plan-fold" id="planDetails" ${planOpen ? 'open' : ''}><summary>Today’s routine${LIFTS[day] ? ` · ${LIFTS[day].length} moves` : ''}</summary>${planBody(day)}</details>`
       : planBody(day)}</section>`;
@@ -1339,7 +1349,7 @@ function bossCard(b) {
   const days = b.due ? Math.round((parseISO(b.due) - parseISO(todayISO())) / 864e5) : null;
   return `<div class="quest ${pct >= 100 ? 'done' : ''}">
     ${pct >= 100 ? '<span class="stamp">COMPLETE</span>' : ''}
-    <div class="row between"><span class="qname">${esc(b.name)}</span>${tab === 'quests' ? `<span class="row" style="gap:0">${b.beaten ? '' : `<button class="x" data-act="editboss" data-id="${b.id}" aria-label="Edit boss" title="Edit">✎</button>`}<button class="x" data-act="delboss" data-id="${b.id}" aria-label="Delete boss">×</button></span>` : b.starter ? '<button class="x" data-tab="quests" title="Edit in Quests">✎</button>' : ''}</div>
+    <div class="row between"><span class="qname">${esc(b.name)}</span>${tab === 'quests' ? (questEdit ? `<span class="row" style="gap:0">${b.beaten ? '' : `<button class="x" data-act="editboss" data-id="${b.id}" aria-label="Edit boss" title="Edit">✎</button>`}<button class="x" data-act="delboss" data-id="${b.id}" aria-label="Delete boss">×</button></span>` : '') : b.starter ? '<button class="x" data-tab="quests" title="Edit in Quests">✎</button>' : ''}</div>
     <div class="lbl" style="margin-top:4px">${esc(b.ex)} · ${bw ? `${b.r} reps` : `${b.w} ${S.unit} × ${b.r}`}</div>
     ${bar(pct, pct >= 100 ? '' : 'orange')}
     <div class="row between lbl"><span>Best ${bw ? `${best} reps` : `${best} ${S.unit}`}</span><span>${b.beaten ? `Beat ${shortDate(b.beaten)}` : days != null ? (days >= 0 ? `${days}d left` : `${-days}d over`) : `+${XP.boss} XP`}</span></div>
@@ -1367,7 +1377,7 @@ function weekSide() {
     <div class="ticks">${ticks}</div>
     <div class="quest"><span class="qname">Prize ladder</span><div class="lbl" style="margin-top:4px">${into}/${BIG_EVERY} full weeks · next ${PRIZE_CAPS[prizeTier(n - into + BIG_EVERY)]}</div>${bar(into / BIG_EVERY * 100, 'cobalt')}</div>
     ${armorStatus()}
-    <div class="lbl" style="margin-top:14px">Perfect week · Mon–Sat incl. boxing · ${pCount}/6${perfectDone ? ' · DONE' : ` · +${XP.perfect} XP`}</div>${bar(pCount / 6 * 100, perfectDone ? '' : 'cobalt')}
+    <div class="lbl say" style="margin-top:14px">Perfect week · Mon–Sat incl. boxing · ${pCount}/6${perfectDone ? ' · DONE' : ` · +${XP.perfect} XP`}</div>${bar(pCount / 6 * 100, perfectDone ? '' : 'cobalt')}
     ${waiting}</section>`;
 }
 
@@ -1465,16 +1475,16 @@ function viewQuests() {
   const skills = S.skills.map(k => `<div class="skill ${k.done ? 'done' : ''}">
       <input type="checkbox" data-act="skill" data-id="${k.id}" ${k.done ? 'checked' : ''} aria-label="${esc(k.name)}">${editSkill === k.id
         ? `<form id="skillEdit" class="row grow"><input id="skEdit" value="${esc(k.name)}" required><button class="btn sm lime">Save</button></form>`
-        : `<span class="t grow">${esc(k.name)}</span><span class="mono small">+${XP.skill}</span><button class="x" data-act="editskill" data-id="${k.id}" aria-label="Edit skill" title="Edit">✎</button>`}<button class="x" data-act="delskill" data-id="${k.id}" aria-label="Delete skill">×</button></div>`).join('');
+        : `<span class="t grow">${esc(k.name)}</span>${questEdit ? `<button class="x" data-act="editskill" data-id="${k.id}" aria-label="Edit ${esc(k.name)}" title="Edit">✎</button>` : ''}`}${questEdit ? `<button class="x" data-act="delskill" data-id="${k.id}" aria-label="Delete ${esc(k.name)}">×</button>` : ''}</div>`).join('');
   const eb = S.bosses.find(b => b.id === editBoss);
   const got = ACH.filter(a => S.ach[a.id]).length;
   const n = currentFullStreak(), toBig = BIG_EVERY - (n % BIG_EVERY);
   return `<div class="bento">
     <div class="col">
-      <section class="mod"><div class="mod-h"><h2>Skill tree</h2><span class="chip">+${XP.skill} XP</span></div>
+      <section class="mod"><div class="mod-h"><h2>Skill tree</h2><span class="row" style="gap:8px"><span class="chip">+${XP.skill} XP EACH</span><button class="btn sm" data-act="questedit" aria-pressed="${questEdit}">${questEdit ? 'Done' : 'Edit'}</button></span></div>
         ${skills}
         <form id="skillForm" class="row" style="margin-top:12px"><input id="skName" placeholder="Add a skill" required><button class="btn lime">Add</button></form></section>
-      <section class="mod"><div class="mod-h"><h2>Boss fights</h2><span class="chip orange">+${XP.boss} XP EACH</span></div>
+      <section class="mod"><div class="mod-h"><h2>Boss fights</h2><span class="row" style="gap:8px"><span class="chip orange">+${XP.boss} XP EACH</span>${S.bosses.length ? `<button class="btn sm" data-act="questedit" aria-pressed="${questEdit}">${questEdit ? 'Done' : 'Edit'}</button>` : ''}</span></div>
         <p class="small muted">Pick a test with a deadline. Hit it in any logged set to win.</p>
         ${S.bosses.map(bossCard).join('')}
         <form id="bossForm" class="form">
@@ -1498,6 +1508,10 @@ function viewQuests() {
 }
 
 /* ---------- Rewards ---------- */
+function nextReward(L) {
+  const { into, cost } = levelInfo(S.xp), next = S.rewards[L - 1];   // rewards start at level 2
+  return `<div class="prize"><span class="lbl">Next at level ${L + 1} · ${(cost - into).toLocaleString()} XP to go</span><br><b>${next ? esc(next) : 'A treat of your choice'}</b></div>`;
+}
 function viewRewards() {
   const L = level(S.xp);
   const tickets = (items, cls = '', from = 0) => items.length
@@ -1507,6 +1521,7 @@ function viewRewards() {
     <div class="col">
       <section class="mod"><div class="mod-h"><h2>Level-up rewards</h2><span class="chip">YOU’RE LV ${L}</span></div>
         <p class="small muted">Level 2 at ${LEVEL_COSTS[0]} XP, level 3 at ${LEVEL_COSTS[0] + LEVEL_COSTS[1]} XP, then every ${LATE_LEVEL_COST.toLocaleString()} XP.</p>
+        ${nextReward(L)}
         <details><summary>All ${S.rewards.length} rewards</summary>${tickets(S.rewards, 'ink', 2)}</details></section>
       <section class="mod"><div class="mod-h"><h2>Loot deck</h2><span class="chip ghost">${S.lootOpened} OPENED</span></div>
         <p class="small muted">Free treats. After every session: Common 70%, Uncommon 25%, Rare 5%.</p>
@@ -1586,7 +1601,7 @@ function viewHistory() {
   return `<section class="mod" style="margin-bottom:18px"><div class="mod-h"><h2>Heavy lifts</h2><span class="lbl">Top set · 12 weeks</span></div>
       <p class="small muted mod-sub">The bone-loading lifts. Heaviest set each week; hover or tap a dot for the week.</p>
       <div class="trends">${HEAVY_LIFTS().map(liftTrend).join('')}</div></section>
-    <section class="mod dark chart" style="margin-bottom:18px"><div class="mod-h"><h2>Activity volume</h2><span class="lbl">10 weeks · orange = PR week</span></div>${volumeChart()}
+    <section class="mod dark chart" style="margin-bottom:18px"><div class="mod-h"><h2>Activity volume</h2><span class="lbl say">10 weeks · orange = PR week</span></div>${volumeChart()}
       <div class="row between lbl" style="margin-top:6px"><span>${S.sessions.length} sessions</span><span>${Math.round(total).toLocaleString()} ${S.unit} lifetime</span></div></section>
     <div class="bento">
       <div class="col"><section class="mod"><div class="mod-h"><h2>Session cards</h2><span class="chip">${S.sessions.length}</span></div>
@@ -1802,6 +1817,7 @@ document.addEventListener('click', e => {
     save(); render();
   }
   else if (act === 'showall') { showAll = !showAll; render(); }
+  else if (act === 'questedit') { questEdit = !questEdit; editSkill = null; render(); }
   else if (act === 'free' || act === 'unfree') { S.current.free = act === 'free'; save(); render(); }
   else if (act === 'jump') {
     const c = S.current, steps = stepsFor(c.day), i = steps.findIndex((x, k) => x.code === a.dataset.code && !c.done.includes(k));
