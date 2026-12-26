@@ -319,8 +319,10 @@ dialog::backdrop{background:#121212B3}
 .big-xp{font-family:var(--mono);font-weight:800;font-size:52px;text-align:center;line-height:1;margin:8px 0}
 .note{border:var(--b);padding:10px 12px;margin:10px 0;background:var(--bg)}
 .note.lime{background:var(--lime)} .note.orange{background:var(--orange);color:var(--ink)}
-.catchup{margin-top:14px;padding-top:12px;border-top:var(--b)}
-.catchup .row{flex-wrap:wrap;gap:8px;margin-top:6px}
+.catchup{margin-top:14px;padding-top:12px;border-top:var(--b);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.catchup .lbl{flex-basis:100%}
+.catchup .btn.team{border-style:dashed}
+.catchup .btn.sm{padding-left:12px;padding-right:12px}
 .makeup{margin:0 0 10px}
 .loot{perspective:900px;margin:16px 0;height:150px;cursor:pointer}
 .loot .inner{position:relative;width:100%;height:100%;transition:transform .7s var(--spring);transform-style:preserve-3d}
@@ -739,9 +741,10 @@ function missedDays() {
 const makeupLabel = d => `Do ${DAY_NAMES[d]}’s ${d === 5 ? 'stretch & yoga' : 'workout'}`;
 function catchUp() {
   const m = missedDays(); if (!m.length) return '';
-  return `<div class="catchup"><p class="lbl say">Missed earlier this week · still counts for that day</p><div class="row">${m.map(x => LIFTS[x.d]
-    ? `<button class="btn sm" data-act="start" data-day="${x.d}" data-date="${x.date}">${makeupLabel(x.d)}</button>`
-    : `<button class="btn sm" data-act="planday" data-day="${x.d}" data-scroll="1">Log ${DAY_NAMES[x.d]}’s class</button>`).join('')}</div></div>`;
+  // One compact row: a chip per missed day (counts for that day). Lifting days start the make-up; class days open the plan to log them.
+  return `<div class="catchup"><span class="lbl say">Catch up on a missed day · counts for that day</span>${m.map(x => LIFTS[x.d]
+    ? `<button class="btn sm" data-act="start" data-day="${x.d}" data-date="${x.date}" aria-label="${makeupLabel(x.d)}. Counts for ${DAY_NAMES[x.d]}">${SHORT[x.d]}</button>`
+    : `<button class="btn sm team" data-act="planday" data-day="${x.d}" data-scroll="1" aria-label="Log ${DAY_NAMES[x.d]}’s class">${SHORT[x.d]}</button>`).join('')}</div>`;
 }
 function chestHTML(b) {
   const tier = prizeTier(b.n), list = b.big ? S.bigTreats[tier] : S.treats;
@@ -1194,7 +1197,7 @@ function sessionModule() {
     if (LIFTS[d]) return `<section class="mod lime">
       <div class="mod-h"><h2>Your move</h2><span class="chip ghost">+${XP.session} XP</span></div>
       <p><b>${DAY_NAMES[d]} · ${d === 5 ? 'stretch & yoga' : 'lifting'} · ${LIFTS[d].length} moves · ${stepsFor(d).length} sets</b></p>
-      ${S.sessions.length >= 6 ? '' : `<ol class="steps"><li>Tap <b>Start workout</b></li><li>Do the move on screen. Moves with the same letter (B1, B2, B3) run back to back, then rest</li><li>Tap <b>Log set</b> to move on. Your weight fills in</li></ol>`}
+      ${S.sessions.length ? '' : `<p class="small">The workout shows one move at a time. Tap <b>Log set</b> after each set; same-letter moves (B1, B2) run back to back.</p>`}
       <button class="btn ink xl" data-act="start" data-day="${d}" style="margin-top:12px">Start workout</button>${catchUp()}</section>`;
     const what = CHECKINS[d] ? `Today is ${CHECKINS[d].label.toLowerCase()}${CHECKINS[d].optional ? ' (optional)' : ''}.`
       : 'Nothing planned today.';
