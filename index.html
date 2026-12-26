@@ -62,6 +62,10 @@ body.inworkout .xpbar{display:none}
 .xpbar{position:relative;height:24px;border-top:var(--b);background:var(--paper)}
 .xpbar i{position:absolute;left:0;top:0;bottom:0;background:var(--lime);border-right:var(--b);transition:width .8s var(--spring)}
 .xpbar .in{position:relative;display:flex;justify-content:space-between;max-width:1080px;margin:0 auto;padding:0 14px;font-family:var(--mono);font-weight:800;font-size:12px;line-height:22px}
+/* labels sit on solid chips so the fill's edge never cuts through the numbers */
+.xpbar .in>span{padding:0 8px}
+.xpbar .in>span:first-child{background:var(--lime);margin-left:-14px;padding-left:14px;border-right:var(--b)}
+.xpbar .in>span:last-child{background:var(--paper);margin-right:-14px;padding-right:14px;border-left:var(--b)}
 
 /* ---------- layout ---------- */
 main{max-width:1080px;margin:0 auto;padding:18px 14px calc(170px + var(--safe-b))}
@@ -317,6 +321,20 @@ nav.tabs .in{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:
 dialog{border:var(--b);box-shadow:6px 6px 0 var(--ink);background:var(--paper);color:var(--ink);padding:20px;width:min(92vw,440px);border-radius:0;max-height:88vh;max-height:88dvh;overflow-y:auto}
 dialog::backdrop{background:#121212B3}
 .big-xp{font-family:var(--mono);font-weight:800;font-size:52px;text-align:center;line-height:1;margin:8px 0}
+/* Session complete: the body scrolls, the buttons stay put */
+dialog.done{padding:0;display:flex;flex-direction:column;overflow:hidden}
+dialog.done:not([open]){display:none}
+dialog.done .mbody{padding:16px 18px 8px;overflow-y:auto}
+dialog.done .mfoot{display:flex;gap:10px;padding:12px 18px 16px;border-top:var(--b);background:var(--paper)}
+dialog.done .big-xp{font-size:44px;margin:4px 0}
+dialog.done .note{margin:8px 0;padding:8px 10px}
+dialog.done .loot{height:104px;margin:10px 0}
+dialog.done .loot .back{font-size:15px}
+.gains small{color:var(--muted);font-size:14px}
+dialog.done .loot .face{padding:10px}
+.gains{list-style:none;margin:10px 0 4px;padding:0;border-top:1px solid #12121233}
+.gains li{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid #12121233;font-size:16px;line-height:1.2}
+.gains li.boss b{background:var(--orange);padding:0 4px}
 .note{border:var(--b);padding:10px 12px;margin:10px 0;background:var(--bg)}
 .note.lime{background:var(--lime)} .note.orange{background:var(--orange);color:var(--ink)}
 .catchup{margin-top:14px;padding-top:12px;border-top:var(--b);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -1178,8 +1196,10 @@ function viewTrain() {
 function staleNote() {
   const c = S.current; if (!isStale(c)) return '';
   const n = c.sets.length, when = Date.now() - (c.lastAt || c.startedAt) > 36e5 * 20 ? prettyDate(iso(new Date(c.lastAt || c.startedAt))) : 'earlier today';
-  return `<section class="group"><div class="note" role="status"><b>${DAY_NAMES[parseISO(c.date).getDay()]}’s workout is still open</b> (${n} set${n === 1 ? '' : 's'}, last touched ${when}).
-    ${n ? 'Finish it to keep those sets, or discard it.' : 'Nothing was logged, so you can discard it.'}
+  return `<section class="group"><div class="note" role="status"><b>${prettyDate(c.date)} workout is still open</b> (${n} set${n === 1 ? '' : 's'}, last touched ${when}).
+    ${!n ? 'Nothing was logged, so you can discard it.' : weekKey(c.date) < weekKey(todayISO())
+      ? `It’s from an earlier week: finishing files it under ${prettyDate(c.date)} and doesn’t count toward this week. Discard it unless you want that.`
+      : `Finishing counts it for ${prettyDate(c.date)}. Or discard it.`}
     <div class="row" style="margin-top:10px"><button class="btn" data-act="cancel">Discard</button>${n ? '<button class="btn orange grow" data-act="finish">Finish · loot</button>' : ''}</div></div></section>`;
 }
 function sessionModule() {
@@ -1697,21 +1717,23 @@ function finish(c = S.current, meta = {}) {
     `XP earned: +${total}`,
     `Loot: ${loot.tier}${loot.perk ? ' perk' : ''} · ${lootText}`].filter(Boolean).join('\n');
   const m = $('#modal');
-  m.innerHTML = `<div class="lbl" style="text-align:center">Session complete</div>
+  // Compact: one line per bonus; big moments (level, full week, Perfect Week) keep their banners. Buttons stay pinned at the bottom.
+  const gains = [
+    ...(surgeUsed ? [['XP Surge', '', XP.surge]] : []),
+    ...beaten.map(b => ['Boss defeated', esc(b.name), XP.boss, 'boss']),
+    ...fresh.map(a => ['Achievement', a.name, XP.achievement]),
+  ];
+  m.innerHTML = `<div class="mbody"><div class="lbl" style="text-align:center">Session complete</div>
     <div class="big-xp">+${total} XP</div>
-    <div class="lbl" style="text-align:center">${esc(sub)}${keys.size ? ` · ${keys.size} PR${keys.size > 1 ? 's' : ''}` : ''}</div>
-    ${c.date !== todayISO() ? `<div class="note">Counted for <b>${prettyDate(c.date)}</b></div>` : ''}
-    ${surgeUsed ? `<div class="note">XP Surge used: +${XP.surge} XP</div>` : ''}
-    ${beaten.map(b => `<div class="note orange">Boss defeated: <b>${esc(b.name)}</b> +${XP.boss} XP</div>`).join('')}
-    ${fresh.map(a => `<div class="note">Achievement: <b>${a.name}</b> +${XP.achievement} XP</div>`).join('')}
+    <div class="lbl" style="text-align:center">${esc(sub)}${keys.size ? ` · ${keys.size} PR${keys.size > 1 ? 's' : ''}` : ''}${c.date !== todayISO() ? ` · counts for ${prettyDate(c.date)}${weekKey(c.date) < weekKey(todayISO()) ? ' (an earlier week)' : ''}` : ''}</div>
+    ${gains.length ? `<ul class="gains">${gains.map(([k, v, xp, cls]) => `<li class="${cls || ''}"><span>${v ? `<b>${v}</b> <small>${k.toLowerCase()}</small>` : `<b>${k}</b>`}</span><span class="mono">+${xp}</span></li>`).join('')}</ul>` : ''}
     ${levelUps()}
     ${perfect ? `<div class="note gold"><b>PERFECT WEEK!</b> Every day Mon–Sat. +${XP.perfect} XP</div>` : ''}
     ${bonus ? `<div class="note lime"><b>FULL WEEK LOCKED IN</b> +${XP.lockIn} XP${bonus.armor ? ' · <b>Streak Armor earned</b>' : ''}</div>
       <div class="chest" id="chest">${CHEST_SVG}<span class="hint">Tap to pick a treat</span><div class="in">${chestHTML(bonus)}</div></div>` : ''}
     <div class="loot" id="lootCard"><div class="inner"><div class="face front">Tap to open your loot</div><div class="face back ${loot.tier} ${loot.perk ? 'perk' : ''}"><div><span class="tier">${loot.perk ? 'PERK · ' : ''}${TIER_LABEL[loot.tier]}</span>${esc(lootText)}</div></div></div></div>
-    <button class="btn" data-act="copysummary" style="width:100%;margin-bottom:10px">Copy summary</button>
-    <button class="btn ink xl" data-act="closemodal">Nice</button>`;
-  m.showModal(); beep(660); setTimeout(() => beep(990), 150);
+    </div><div class="mfoot"><button class="btn" data-act="copysummary">Copy summary</button><button class="btn ink grow" data-act="closemodal">Nice</button></div>`;
+  m.classList.add('done'); m.showModal(); beep(660); setTimeout(() => beep(990), 150);
   if (driveOn()) driveBackup(true);                                     // runs from your Finish tap, so Google can ask if it needs to
 }
 
@@ -1895,6 +1917,7 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[role=button][data-act]')) { e.preventDefault(); e.target.click(); }
 });
 
+$('#modal').addEventListener('close', e => e.target.classList.remove('done'));
 document.addEventListener('toggle', e => { if (e.target.id === 'planDetails') planOpen = e.target.open; if (e.target.id === 'routineDetails') routineOpen = e.target.open; if (e.target.id === 'achDetails') achOpen = e.target.open; }, true);
 
 document.addEventListener('submit', e => {
